@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Pablex">
     <link rel="manifest" href="/manifest.json">
-    <title>Pablex</title>
+    <title>Pablex Exchange - Real BSC Crypto Trading</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -102,2090 +102,872 @@
             animation: pulse 0.8s infinite;
         }
         
-        .account-type {
-            background: #f0b90b;
-            color: #0b0e11;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 700;
-        }
-        
         @keyframes pulse {
             0% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.7; transform: scale(1.2); }
             100% { opacity: 1; transform: scale(1); }
         }
-        
-        /* Price flash animation */
-        .price-flash {
-            animation: flash 0.3s ease-out;
-        }
-        
-        @keyframes flash {
-            0% { background-color: rgba(240, 185, 11, 0.3); }
-            100% { background-color: transparent; }
-        }
-        
-        /* Market Stats */
-        .market-stats {
-            background: #181a20;
-            border-bottom: 1px solid #2b3139;
-            padding: 16px 24px;
-            display: flex;
-            gap: 32px;
-            font-size: 13px;
-        }
-        
-        .stat-item {
-            display: flex;
-            gap: 8px;
-        }
-        
-        .stat-label {
-            color: #848e9c;
-        }
-        
-        .stat-value {
-            color: #eaecef;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-        
-        .stat-change {
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-        
-        .positive { color: #0ecb81; }
-        .negative { color: #f6465d; }
-        
-        .update-indicator {
-            font-size: 10px;
-            color: #848e9c;
-            margin-left: 8px;
-        }
-        
-        /* Main Layout */
+
+        /* Main Container */
         .main-container {
-            min-height: calc(100vh - 120px);
             padding: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
         }
-        
-        /* Deposit Section */
-        .deposit-section {
-            background: #181a20;
-            border-radius: 8px;
-            border: 1px solid #2b3139;
-            padding: 24px;
-            margin-bottom: 24px;
-            text-align: center;
-        }
-        
-        .deposit-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #eaecef;
-            margin-bottom: 12px;
-        }
-        
-        .deposit-description {
-            color: #848e9c;
-            margin-bottom: 20px;
-            font-size: 14px;
-        }
-        
-        .deposit-button {
-            background: #f0b90b;
-            color: #0b0e11;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 4px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.2s;
-        }
-        
-        .deposit-button:hover {
-            background: #e6a309;
-        }
-        
-        /* Deposit Modal */
-        .deposit-modal {
+
+        .section {
             display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 10000;
-            justify-content: center;
-            align-items: center;
+            padding: 20px 0;
         }
-        
-        .deposit-modal.show {
-            display: flex;
+
+        .section.active {
+            display: block;
         }
-        
-        .deposit-modal-content {
+
+        /* Auth Styles */
+        .auth-container {
+            max-width: 400px;
+            margin: 50px auto;
             background: #181a20;
-            border-radius: 12px;
-            border: 1px solid #2b3139;
-            padding: 32px;
-            width: 90%;
-            max-width: 500px;
-            max-height: 80vh;
-            overflow-y: auto;
-        }
-        
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #2b3139;
-        }
-        
-        .modal-title {
-            font-size: 20px;
-            font-weight: 700;
-            color: #eaecef;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        
-        .close-modal {
-            background: none;
-            border: none;
-            color: #848e9c;
-            font-size: 24px;
-            cursor: pointer;
-            transition: color 0.2s;
-        }
-        
-        .close-modal:hover {
-            color: #eaecef;
-        }
-        
-        .deposit-step {
-            margin-bottom: 24px;
-        }
-        
-        .step-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #f0b90b;
-            margin-bottom: 12px;
-        }
-        
-        .wallet-address {
-            background: #2b3139;
             border-radius: 8px;
-            padding: 16px;
-            margin: 12px 0;
-            border: 1px solid #3d3d3d;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         }
-        
-        .address-label {
-            font-size: 12px;
-            color: #848e9c;
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .auth-header h1 {
+            color: #f0b90b;
             margin-bottom: 8px;
-            text-transform: uppercase;
+            font-size: 32px;
         }
-        
-        .address-value {
-            font-family: 'Inter', monospace;
+
+        .auth-header p {
+            color: #848e9c;
             font-size: 14px;
-            color: #eaecef;
-            word-break: break-all;
-            background: #0b0e11;
-            padding: 12px;
-            border-radius: 4px;
-            border: 1px solid #2b3139;
-            position: relative;
         }
-        
-        .copy-btn {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            background: #f0b90b;
-            color: #0b0e11;
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 24px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #2b3139;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
             border: none;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 600;
+            color: #848e9c;
             cursor: pointer;
             transition: all 0.2s;
         }
-        
-        .copy-btn:hover {
-            background: #e6a309;
-        }
-        
-        .qr-code {
-            text-align: center;
-            margin: 16px 0;
-        }
-        
-        .qr-placeholder {
-            width: 180px;
-            height: 180px;
-            background: #2b3139;
-            border-radius: 8px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #848e9c;
-            font-size: 12px;
-            text-align: center;
-            border: 2px dashed #3d3d3d;
-        }
-        
-        #qrCodeImage {
-            display: block;
-            margin: 0 auto;
-            max-width: 180px;
-            max-height: 180px;
-        }
-        
-        .warning-box {
-            background: #3d1a1a;
-            border: 1px solid #f6465d;
-            border-radius: 8px;
-            padding: 16px;
-            margin: 16px 0;
-        }
-        
-        .warning-title {
-            color: #f6465d;
+
+        .auth-tab.active {
+            background: #f0b90b;
+            color: #0b0e11;
             font-weight: 600;
-            font-size: 14px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
-        
-        .warning-text {
+
+        .auth-form {
+            margin-bottom: 24px;
+        }
+
+        .auth-form h3 {
+            margin-bottom: 20px;
             color: #eaecef;
-            font-size: 13px;
-            line-height: 1.4;
         }
-        
-        .info-box {
-            background: #1a2d1a;
-            border: 1px solid #0ecb81;
-            border-radius: 8px;
-            padding: 16px;
-            margin: 16px 0;
-        }
-        
-        .info-title {
-            color: #0ecb81;
-            font-weight: 600;
-            font-size: 14px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .info-text {
-            color: #eaecef;
-            font-size: 13px;
-            line-height: 1.4;
-        }
-        
-        .deposit-form {
-            margin-top: 24px;
-        }
-        
-        .form-row {
-            display: flex;
-            gap: 12px;
+
+        .form-group {
             margin-bottom: 16px;
         }
-        
-        .form-row .form-input {
-            flex: 1;
-        }
-        
-        .confirm-deposit-btn {
-            width: 100%;
-            background: #0ecb81;
-            color: white;
-            border: none;
-            padding: 14px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-            margin-top: 16px;
-        }
-        
-        .confirm-deposit-btn:hover {
-            background: #0bb974;
-        }
-        
-        .confirm-deposit-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        
-        /* Trading Interface */
-        .trading-interface {
-            display: grid;
-            grid-template-columns: 1fr 320px;
-            gap: 24px;
-            height: calc(100vh - 180px);
-        }
-        
-        .chart-section {
-            background: #181a20;
-            border-radius: 8px;
-            border: 1px solid #2b3139;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #2b3139;
-        }
-        
-        .symbol-selector {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-        
-        .symbol-name {
-            font-size: 18px;
-            font-weight: 700;
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
             color: #eaecef;
-        }
-        
-        .symbol-price {
-            font-size: 18px;
-            font-weight: 700;
-            color: #0ecb81;
-            transition: all 0.2s;
-        }
-        
-        .price-change {
-            font-size: 14px;
-            font-weight: 600;
-            color: #0ecb81;
-            transition: all 0.2s;
-        }
-        
-        .timeframe-buttons {
-            display: flex;
-            gap: 2px;
-            background: #2b3139;
-            border-radius: 4px;
-            padding: 2px;
-        }
-        
-        .timeframe-btn {
-            background: none;
-            border: none;
-            color: #848e9c;
-            padding: 8px 12px;
-            border-radius: 2px;
-            cursor: pointer;
-            font-size: 12px;
             font-weight: 500;
-            transition: all 0.2s;
         }
-        
-        .timeframe-btn.active {
-            background: #f0b90b;
-            color: #0b0e11;
-        }
-        
-        /* Real-time Chart */
-        .chart-container {
-            flex: 1;
-            background: #0b0e11;
-            border-radius: 4px;
-            padding: 16px;
-            min-height: 400px;
-            position: relative;
-        }
-        
-        .price-chart {
+
+        .form-group input {
             width: 100%;
-            height: 100%;
-            min-height: 360px;
-        }
-        
-        .chart-grid {
-            stroke: #2b3139;
-            stroke-width: 1;
-        }
-        
-        .chart-line {
-            fill: none;
-            stroke: #0ecb81;
-            stroke-width: 2;
-            transition: all 0.3s ease;
-        }
-        
-        .chart-area {
-            fill: url(#gradient);
-            opacity: 0.3;
-            transition: all 0.3s ease;
-        }
-        
-        .chart-dot {
-            fill: #0ecb81;
-            stroke: #0b0e11;
-            stroke-width: 2;
-            animation: pulse 1s infinite;
-        }
-        
-        .chart-text {
-            fill: #848e9c;
-            font-size: 10px;
-            font-family: 'Inter', monospace;
-        }
-        
-        .api-status {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            background: #2b3139;
-            padding: 8px 12px;
-            border-radius: 4px;
-            font-size: 11px;
-            color: #848e9c;
-            transition: all 0.3s;
-        }
-        
-        .api-status.connected {
-            color: #0ecb81;
-        }
-        
-        .api-status.error {
-            color: #f6465d;
-        }
-        
-        .api-status.updating {
-            color: #f0b90b;
-        }
-        
-        /* Order Panel */
-        .order-panel {
-            background: #181a20;
-            border-radius: 8px;
-            border: 1px solid #2b3139;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .order-tabs {
-            display: flex;
-            border-bottom: 1px solid #2b3139;
-        }
-        
-        .order-tab {
-            flex: 1;
-            background: none;
-            border: none;
-            color: #848e9c;
-            padding: 16px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-        
-        .order-tab.active {
-            color: #eaecef;
-            border-bottom: 2px solid #f0b90b;
-        }
-        
-        .order-form {
-            padding: 24px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        
-        .form-label {
-            color: #848e9c;
-            font-size: 12px;
-            font-weight: 500;
-            text-transform: uppercase;
-        }
-        
-        .form-input, .form-select {
-            background: #2b3139;
-            border: 1px solid #2b3139;
-            border-radius: 4px;
             padding: 12px;
+            background: #2b3139;
+            border: 1px solid #373a41;
+            border-radius: 4px;
             color: #eaecef;
             font-size: 14px;
-            font-family: 'Inter', monospace;
         }
-        
-        .form-input:focus, .form-select:focus {
+
+        .form-group input:focus {
             outline: none;
             border-color: #f0b90b;
         }
-        
-        .balance-info {
-            background: #2b3139;
-            border-radius: 4px;
-            padding: 12px;
-            color: #eaecef;
-            font-weight: 500;
-        }
-        
-        .balance-info.insufficient {
-            background: #3d1a1a;
-            color: #f6465d;
-        }
-        
-        .order-summary {
-            background: #2b3139;
-            border-radius: 4px;
-            padding: 16px;
-            margin: 16px 0;
-        }
-        
-        .summary-row {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-size: 13px;
-        }
-        
-        .summary-row:last-child {
-            margin-bottom: 0;
-        }
-        
-        .summary-label {
-            color: #848e9c;
-        }
-        
-        .summary-value {
-            color: #eaecef;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-        
-        .order-buttons {
-            display: flex;
-            gap: 8px;
-            margin-top: 16px;
-        }
-        
-        .btn {
-            flex: 1;
+
+        .auth-button {
+            width: 100%;
             padding: 14px;
+            background: #f0b90b;
+            color: #0b0e11;
             border: none;
-            border-radius: 4px;
+            border-radius: 6px;
             font-weight: 600;
+            font-size: 16px;
             cursor: pointer;
             transition: all 0.2s;
-            font-size: 14px;
         }
-        
-        .btn:disabled {
-            opacity: 0.5;
+
+        .auth-button:hover {
+            background: #d4a007;
+        }
+
+        .auth-button:disabled {
+            background: #373a41;
+            color: #848e9c;
             cursor: not-allowed;
         }
-        
-        .btn-buy {
-            background: #0ecb81;
-            color: white;
+
+        .error-message {
+            color: #f6465d;
+            font-size: 12px;
+            margin-top: 8px;
+            min-height: 16px;
         }
-        
-        .btn-buy:hover:not(:disabled) {
-            background: #0bb974;
+
+        .auth-features {
+            background: #1e2329;
+            padding: 16px;
+            border-radius: 6px;
+            border: 1px solid #f0b90b;
         }
-        
-        .btn-sell {
+
+        .auth-features h4 {
+            color: #f0b90b;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .auth-features ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .auth-features li {
+            color: #848e9c;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        /* Portfolio Styles */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .balance-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 14px;
+        }
+
+        .logout-btn {
             background: #f6465d;
             color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
         }
-        
-        .btn-sell:hover:not(:disabled) {
-            background: #e63946;
-        }
-        
-        /* Portfolio Section */
-        .portfolio-section {
-            background: #0b0e11;
-            min-height: calc(100vh - 120px);
-        }
-        
-        .section-title {
-            font-size: 24px;
-            font-weight: 700;
-            color: #eaecef;
-            margin-bottom: 32px;
-        }
-        
+
         .portfolio-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 24px;
             margin-bottom: 32px;
         }
-        
-        .portfolio-card {
+
+        .crypto-card {
             background: #181a20;
-            border-radius: 8px;
-            padding: 24px;
             border: 1px solid #2b3139;
-            transition: border-color 0.2s;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.2s;
         }
-        
-        .portfolio-card:hover {
+
+        .crypto-card:hover {
             border-color: #f0b90b;
         }
-        
-        .portfolio-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+
+        .crypto-card.pablex {
+            border-color: #f0b90b;
+            background: linear-gradient(135deg, #1e2329 0%, #2b1810 100%);
         }
-        
-        .asset-info {
+
+        .crypto-header {
             display: flex;
             align-items: center;
             gap: 12px;
+            margin-bottom: 16px;
         }
-        
-        .asset-icon {
-            width: 40px;
-            height: 40px;
+
+        .crypto-icon {
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
+            background: #f0b90b;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 700;
-            color: white;
-            font-size: 18px;
+            color: #0b0e11;
         }
-        
-        .btc { background: #f7931a; }
-        .eth { background: #627eea; }
-        .ltc { background: #bfbbbb; color: #000; }
-        .usdt { background: #26a17b; }
-        
-        .asset-details {
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .asset-name {
-            font-weight: 600;
-            color: #eaecef;
+
+        .crypto-info h3 {
             font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
         }
-        
-        .asset-symbol {
-            color: #848e9c;
+
+        .crypto-info .symbol {
             font-size: 12px;
-        }
-        
-        .asset-balance-info {
-            text-align: right;
-        }
-        
-        .asset-balance {
-            font-size: 18px;
-            font-weight: 700;
-            color: #eaecef;
-            font-family: 'Inter', monospace;
-        }
-        
-        .asset-value {
             color: #848e9c;
-            margin-top: 4px;
-            font-size: 14px;
         }
-        
-        /* Order History */
-        .order-history {
-            background: #181a20;
-            border-radius: 8px;
-            border: 1px solid #2b3139;
-        }
-        
-        .history-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid #2b3139;
+
+        .crypto-price {
+            font-size: 18px;
             font-weight: 600;
-            color: #eaecef;
-            font-size: 16px;
+            margin-bottom: 8px;
         }
-        
-        .history-content {
-            min-height: 300px;
-        }
-        
-        .empty-state {
-            text-align: center;
-            padding: 80px 20px;
-            color: #848e9c;
-        }
-        
-        .empty-state h3 {
-            margin-bottom: 12px;
-            color: #eaecef;
-            font-size: 18px;
-        }
-        
-        .empty-state p {
+
+        .crypto-balance {
             font-size: 14px;
-        }
-        
-        .history-table {
-            width: 100%;
-        }
-        
-        .history-row {
-            display: grid;
-            grid-template-columns: 80px 80px 120px 140px 120px 120px 160px;
-            padding: 16px 24px;
-            border-bottom: 1px solid #2b3139;
-            font-size: 13px;
-            align-items: center;
-        }
-        
-        .history-header-row {
             color: #848e9c;
-            font-weight: 500;
-            background: #2b3139;
+            margin-bottom: 12px;
         }
-        
-        .status-badge {
+
+        .crypto-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0ecb81;
+        }
+
+        /* Deposit Address Section */
+        .deposit-address-section {
+            background: #1e2329;
+            border: 1px solid #f0b90b;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+
+        .deposit-address-section h4 {
+            color: #f0b90b;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .address-item {
+            background: #2b3139;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .address-label {
+            color: #f0b90b;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .address-value {
+            color: #eaecef;
+            font-family: monospace;
+            font-size: 13px;
+            word-break: break-all;
+            background: #181a20;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #373a41;
+            position: relative;
+        }
+
+        .copy-button {
             background: #0ecb81;
             color: white;
+            border: none;
             padding: 4px 8px;
-            border-radius: 12px;
-            font-size: 10px;
-            font-weight: 600;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-top: 6px;
+            float: right;
+        }
+
+        .loading {
             text-align: center;
-            display: inline-block;
-            min-width: 50px;
+            color: #848e9c;
+            padding: 40px;
         }
-        
-        .order-type {
-            font-weight: 600;
+
+        .status-message {
+            background: #0ecb81;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 16px 0;
+            text-align: center;
         }
-        
-        .buy-order { color: #0ecb81; }
-        .sell-order { color: #f6465d; }
-        
-        /* Section visibility */
-        .section {
-            display: none;
-        }
-        
-        .section.active {
-            display: block;
-        }
-        
+
         /* Mobile Responsive */
         @media (max-width: 768px) {
-            .trading-interface {
-                grid-template-columns: 1fr;
-            }
-            
-            .order-panel {
-                order: -1;
+            .header {
+                padding: 0 16px;
             }
             
             .nav-menu {
-                gap: 16px;
-            }
-            
-            .market-stats {
-                flex-wrap: wrap;
-                gap: 16px;
-            }
-            
-            .portfolio-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .history-row {
-                grid-template-columns: 1fr;
-                text-align: left;
-                gap: 8px;
-                padding: 12px 16px;
+                display: none;
             }
             
             .main-container {
                 padding: 16px;
             }
+            
+            .auth-container {
+                margin: 20px auto;
+                padding: 24px;
+            }
+            
+            .portfolio-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
+    <div class="header">
         <div class="header-left">
-            <div class="logo">Pablex</div>
-            <nav class="nav-menu">
-                <div class="nav-item active" data-section="trade">Trade</div>
-                <div class="nav-item" data-section="portfolio">Portfolio</div>
-                <div class="nav-item" data-section="history">Orders</div>
-                <div class="nav-item" data-section="deposit">Deposit</div>
+            <div class="logo">🌟 Pablex</div>
+            <nav class="nav-menu" id="navMenu" style="display: none;">
+                <a href="#" class="nav-item" onclick="switchView('portfolio')">Portfolio</a>
+                <a href="#" class="nav-item" onclick="switchView('deposit')">Deposit</a>
+                <a href="#" class="nav-item" onclick="switchView('trading')">Trading</a>
             </nav>
         </div>
         <div class="header-right">
-            <div class="account-type">REAL ACCOUNT</div>
             <div class="live-indicator">
                 <div class="live-dot"></div>
                 LIVE
             </div>
-            <div class="wallet-balance">
-                <span id="totalBalance">0.00</span> USDT
-            </div>
-        </div>
-    </header>
-
-    <!-- Market Stats -->
-    <div class="market-stats">
-        <div class="stat-item" style="border: 1px solid #f0b90b;">
-            <span class="stat-label" style="color: #f0b90b; font-weight: bold;">🌟 PABLEX/USDT</span>
-            <span class="stat-value" style="color: #f0b90b;" id="pablexPrice">Loading...</span>
-            <span class="stat-change" style="color: #0ecb81;" id="pablexChange">--</span>
-            <span class="update-indicator" id="pablexUpdate"></span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-label">BTC/USDT</span>
-            <span class="stat-value" id="btcPrice">Loading...</span>
-            <span class="stat-change" id="btcChange">--</span>
-            <span class="update-indicator" id="btcUpdate"></span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-label">ETH/USDT</span>
-            <span class="stat-value" id="ethPrice">Loading...</span>
-            <span class="stat-change" id="ethChange">--</span>
-            <span class="update-indicator" id="ethUpdate"></span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-label">Updated</span>
-            <span class="stat-value" id="lastUpdate">--</span>
         </div>
     </div>
 
     <!-- Main Content -->
     <div class="main-container">
-        <!-- Deposit Section -->
-        <div id="deposit" class="section">
-            <div class="portfolio-section">
-                <h2 class="section-title">Deposit Funds</h2>
-                
-                <div class="deposit-section">
-                    <div class="deposit-title">Real Crypto Deposits Only</div>
-                    <div class="deposit-description">
-                        Send real cryptocurrency from your wallet. NO demo or fake money. 
-                        You must transfer actual crypto to receive trading balance.
-                    </div>
+        
+        <!-- Login/Register Section -->
+        <div id="login" class="section active">
+            <div class="auth-container">
+                <div class="auth-header">
+                    <h1>🌟 Pablex Exchange</h1>
+                    <p>Exchange profesional de criptomonedas con depósitos reales BSC</p>
                 </div>
                 
-                <div class="portfolio-grid">
-                    <div class="portfolio-card" style="cursor: pointer; border: 2px solid #f0b90b;" onclick="showDepositModal('PABLEX')">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon" style="background: linear-gradient(45deg, #f0b90b, #ffd700); color: #000; font-weight: bold;">🌟</div>
-                                <div class="asset-details">
-                                    <div class="asset-name" style="color: #f0b90b; font-weight: bold;">Pablex Token</div>
-                                    <div class="asset-symbol" style="color: #f0b90b;">PABLEX</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="depositPablexBalance">0.00</div>
-                                <div class="asset-value" id="depositPablexValue">≈ $0.00</div>
-                                <div style="margin-top: 8px;">
-                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px; background: linear-gradient(45deg, #f0b90b, #ffd700); color: #000; font-weight: bold;">Deposit PABLEX</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('USDT')">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon usdt">₮</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">Tether USD</div>
-                                    <div class="asset-symbol">USDT</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="depositUsdtBalance">0.00</div>
-                                <div class="asset-value">≈ $0.00</div>
-                                <div style="margin-top: 8px;">
-                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit USDT</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('BNB')">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon" style="background: #f0b90b;">🔶</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">BNB</div>
-                                    <div class="asset-symbol">BNB</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="depositBnbBalance">0.00000000</div>
-                                <div class="asset-value" id="depositBnbValue">≈ $0.00</div>
-                                <div style="margin-top: 8px;">
-                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit BNB</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('BUSD')">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon" style="background: #f0b90b; color: #000;">$</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">Binance USD</div>
-                                    <div class="asset-symbol">BUSD</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="depositBusdBalance">0.00</div>
-                                <div class="asset-value" id="depositBusdValue">≈ $0.00</div>
-                                <div style="margin-top: 8px;">
-                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit BUSD</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('BTC')">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon btc">₿</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">Bitcoin (BEP-20)</div>
-                                    <div class="asset-symbol">BTC</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="depositBtcBalance">0.00000000</div>
-                                <div class="asset-value" id="depositBtcValue">≈ $0.00</div>
-                                <div style="margin-top: 8px;">
-                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit BTC</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('ETH')">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon eth">Ξ</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">Ethereum (BEP-20)</div>
-                                    <div class="asset-symbol">ETH</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="depositEthBalance">0.00000000</div>
-                                <div class="asset-value" id="depositEthValue">≈ $0.00</div>
-                                <div style="margin-top: 8px;">
-                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit ETH</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="switchAuthTab('login')">Iniciar Sesión</button>
+                    <button class="auth-tab" onclick="switchAuthTab('register')">Registrarse</button>
                 </div>
                 
-                <div class="deposit-section" style="margin-top: 32px; background: #2b3139;">
-                    <div class="deposit-title" style="color: #f0b90b;">🔶 BNB Smart Chain Network</div>
-                    <div class="deposit-description" style="text-align: left;">
-                        • <strong style="color: #f0b90b;">PABLEX (BEP-20):</strong> Native exchange token - Your official coin!<br>
-                        • <strong>USDT (BEP-20):</strong> Direct deposit via BSC - Fast & cheap fees<br>
-                        • <strong>BUSD (BEP-20):</strong> Binance USD stablecoin on BSC<br>
-                        • <strong>BNB (Native):</strong> Native Binance coin for lowest fees<br>
-                        • <strong>BTC/ETH (BEP-20):</strong> Wrapped versions on BSC network<br><br>
-                        <strong>🚀 Benefits:</strong> 1-3 minute confirmations, low fees (~$0.20)<br>
-                        <strong>💰 Minimum deposits:</strong> $10 equivalent in any token<br>
-                        <strong>📱 Compatible with:</strong> MetaMask, Trust Wallet, Binance, etc.
+                <!-- Login Form -->
+                <div id="loginForm" class="auth-form">
+                    <h3>Iniciar Sesión</h3>
+                    <div class="form-group">
+                        <label>Usuario</label>
+                        <input type="text" id="loginUsername" placeholder="Ingresa tu usuario" required>
                     </div>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña" required>
+                    </div>
+                    <button class="auth-button" onclick="handleLogin()">Iniciar Sesión</button>
+                    <div id="loginError" class="error-message"></div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Trade Section -->
-        <div id="trade" class="section active">
-            <div class="trading-interface">
-                <!-- Chart Section -->
-                <div class="chart-section">
-                    <div class="chart-header">
-                        <div class="symbol-selector">
-                            <span class="symbol-name" id="currentSymbol" style="color: #f0b90b; font-weight: bold;">🌟 PABLEX/USDT</span>
-                            <span class="symbol-price" id="currentPrice">Loading...</span>
-                            <span class="price-change" id="currentChange">--</span>
-                        </div>
-                        <div class="timeframe-buttons">
-                            <button class="timeframe-btn">15m</button>
-                            <button class="timeframe-btn">1h</button>
-                            <button class="timeframe-btn active">Real-Time</button>
-                            <button class="timeframe-btn">1d</button>
-                        </div>
+                
+                <!-- Register Form -->
+                <div id="registerForm" class="auth-form" style="display: none;">
+                    <h3>Crear Cuenta</h3>
+                    <div class="form-group">
+                        <label>Usuario</label>
+                        <input type="text" id="registerUsername" placeholder="Elige un usuario único" required>
                     </div>
-                    <div class="chart-container">
-                        <div class="api-status" id="apiStatus">Connecting...</div>
-                        <svg class="price-chart" id="priceChart" viewBox="0 0 800 360">
-                            <defs>
-                                <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                                    <stop offset="0%" style="stop-color:#0ecb81;stop-opacity:0.3" />
-                                    <stop offset="100%" style="stop-color:#0ecb81;stop-opacity:0" />
-                                </linearGradient>
-                            </defs>
-                            
-                            <!-- Grid lines -->
-                            <g class="grid">
-                                <line x1="0" y1="72" x2="800" y2="72" class="chart-grid"/>
-                                <line x1="0" y1="144" x2="800" y2="144" class="chart-grid"/>
-                                <line x1="0" y1="216" x2="800" y2="216" class="chart-grid"/>
-                                <line x1="0" y1="288" x2="800" y2="288" class="chart-grid"/>
-                                
-                                <line x1="160" y1="0" x2="160" y2="360" class="chart-grid"/>
-                                <line x1="320" y1="0" x2="320" y2="360" class="chart-grid"/>
-                                <line x1="480" y1="0" x2="480" y2="360" class="chart-grid"/>
-                                <line x1="640" y1="0" x2="640" y2="360" class="chart-grid"/>
-                            </g>
-                            
-                            <!-- Price line and area -->
-                            <path id="chartArea" class="chart-area"/>
-                            <path id="chartLine" class="chart-line"/>
-                            
-                            <!-- Current price dot -->
-                            <circle id="currentDot" class="chart-dot" r="4" cx="800" cy="180"/>
-                            
-                            <!-- Price labels -->
-                            <text id="highPrice" class="chart-text" x="10" y="20"></text>
-                            <text id="midPrice" class="chart-text" x="10" y="185"></text>
-                            <text id="lowPrice" class="chart-text" x="10" y="350"></text>
-                        </svg>
+                    <div class="form-group">
+                        <label>Contraseña</label>
+                        <input type="password" id="registerPassword" placeholder="Contraseña segura" required>
                     </div>
+                    <div class="form-group">
+                        <label>Confirmar Contraseña</label>
+                        <input type="password" id="confirmPassword" placeholder="Repite tu contraseña" required>
+                    </div>
+                    <button class="auth-button" onclick="handleRegister()">Crear Cuenta</button>
+                    <div id="registerError" class="error-message"></div>
                 </div>
-
-                <!-- Order Panel -->
-                <div class="order-panel">
-                    <div class="order-tabs">
-                        <button class="order-tab active">Real Trading</button>
-                    </div>
-                    
-                    <div class="order-form">
-                        <div class="form-group">
-                            <label class="form-label">Trading Pair</label>
-                            <select class="form-select" id="symbolSelect">
-                                <option value="pablex" style="color: #f0b90b; font-weight: bold;">🌟 PABLEX/USDT</option>
-                                <option value="bitcoin">BTC/USDT</option>
-                                <option value="ethereum">ETH/USDT</option>
-                                <option value="litecoin">LTC/USDT</option>
-                            </select>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Available Balance</label>
-                            <div class="balance-info" id="balanceInfo">
-                                <span id="availableBalance">0.00</span> USDT
-                            </div>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Amount (USDT)</label>
-                            <input type="number" class="form-input" id="orderAmount" placeholder="Minimum: 10 USDT" 
-                                   min="10" max="0" step="0.01">
-                        </div>
-                        
-                        <div class="order-summary">
-                            <div class="summary-row">
-                                <span class="summary-label">Live Price:</span>
-                                <span class="summary-value" id="orderPrice">Loading...</span>
-                            </div>
-                            <div class="summary-row">
-                                <span class="summary-label">You will receive:</span>
-                                <span class="summary-value" id="orderQuantity">0.00000000 BTC</span>
-                            </div>
-                            <div class="summary-row">
-                                <span class="summary-label">Trading Fee (0.25%):</span>
-                                <span class="summary-value" id="orderFee">0.00 USDT</span>
-                            </div>
-                            <div class="summary-row">
-                                <span class="summary-label">Total Cost:</span>
-                                <span class="summary-value" id="orderTotal">0.00 USDT</span>
-                            </div>
-                        </div>
-                        
-                        <div class="order-buttons">
-                            <button class="btn btn-buy" id="buyBtn" disabled>Buy BTC</button>
-                            <button class="btn btn-sell" id="sellBtn" disabled>Sell BTC</button>
-                        </div>
-                        
-                        <div style="text-align: center; margin-top: 16px; color: #848e9c; font-size: 12px;">
-                            <span id="insufficientFundsMsg">Insufficient funds. Please deposit USDT to start trading.</span>
-                        </div>
-                    </div>
+                
+                <div class="auth-features">
+                    <h4>🔒 Características de Seguridad:</h4>
+                    <ul>
+                        <li>✅ Direcciones BSC únicas por usuario</li>
+                        <li>✅ Depósitos reales detectados automáticamente</li>
+                        <li>✅ Trading con PABLEX real ($0.000169)</li>
+                        <li>✅ Sin MetaMask requerido</li>
+                    </ul>
                 </div>
             </div>
         </div>
 
         <!-- Portfolio Section -->
         <div id="portfolio" class="section">
-            <div class="portfolio-section">
-                <h2 class="section-title">My Real Portfolio</h2>
-                
-                <div class="portfolio-grid">
-                    <div class="portfolio-card" style="border: 2px solid #f0b90b;">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon" style="background: linear-gradient(45deg, #f0b90b, #ffd700); color: #000; font-weight: bold;">🌟</div>
-                                <div class="asset-details">
-                                    <div class="asset-name" style="color: #f0b90b; font-weight: bold;">Pablex Token</div>
-                                    <div class="asset-symbol" style="color: #f0b90b;">PABLEX</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="pablexBalance">0.00000000</div>
-                                <div class="asset-value" id="pablexValue">≈ $0.00</div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="portfolio-card">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon usdt">₮</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">Tether USD</div>
-                                    <div class="asset-symbol">USDT</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="usdtBalance">0.00</div>
-                                <div class="asset-value">≈ $0.00</div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="portfolio-card">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon btc">₿</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">Bitcoin</div>
-                                    <div class="asset-symbol">BTC</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="btcBalance">0.00000000</div>
-                                <div class="asset-value" id="btcValue">≈ $0.00</div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="portfolio-card">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon eth">Ξ</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">Ethereum</div>
-                                    <div class="asset-symbol">ETH</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="ethBalance">0.00000000</div>
-                                <div class="asset-value" id="ethValue">≈ $0.00</div>
-                            </div>
-                        </div>
-                    </div>
-                    
+            <div class="section-header">
+                <h2>Portfolio</h2>
+                <div class="balance-info">
+                    <span>Total Balance: <span id="totalBalance">$0.00</span></span>
+                    <span>Available: <span id="availableBalance">$0.00</span></span>
+                    <button class="logout-btn" onclick="handleLogout()">Cerrar Sesión</button>
+                </div>
+            </div>
+
+            <div class="portfolio-grid" id="portfolioGrid">
+                <!-- Crypto cards will be populated here -->
+            </div>
+
+            <!-- Real BSC Deposit Addresses Section -->
+            <div class="deposit-address-section">
+                <h4>📍 Tus Direcciones de Depósito BSC (Reales)</h4>
+                <div id="depositAddresses">
+                    <div class="loading">Cargando direcciones BSC únicas...</div>
                 </div>
             </div>
         </div>
 
-        <!-- Order History Section -->
-        <div id="history" class="section">
-            <div class="portfolio-section">
-                <h2 class="section-title">Trading History</h2>
-                
-                <div class="order-history">
-                    <div class="history-header">Real Money Trades</div>
-                    <div class="history-content">
-                        <div class="history-table">
-                            <div class="history-row history-header-row">
-                                <div>Status</div>
-                                <div>Side</div>
-                                <div>Pair</div>
-                                <div>Amount</div>
-                                <div>Price</div>
-                                <div>Total</div>
-                                <div>Time</div>
-                            </div>
-                            <div id="orderHistoryContent">
-                                <div class="empty-state">
-                                    <h3>No trading history</h3>
-                                    <p>Your real money trades will appear here</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <!-- Deposit Section -->
+        <div id="deposit" class="section">
+            <div class="section-header">
+                <h2>Depósitos Reales BSC</h2>
+            </div>
+            <div class="status-message">
+                🔥 Sistema BSC LIVE: Depósitos detectados automáticamente cada 30 segundos
+            </div>
+            <div id="depositContent">
+                <!-- Content populated from portfolio addresses -->
             </div>
         </div>
-    </div>
 
-    <!-- Deposit Modal -->
-    <div class="deposit-modal" id="depositModal">
-        <div class="deposit-modal-content">
-            <div class="modal-header">
-                <div class="modal-title">
-                    <span id="modalCurrencyIcon">₿</span>
-                    <span>Deposit <span id="modalCurrency">BTC</span></span>
-                </div>
-                <button class="close-modal" onclick="closeDepositModal()">×</button>
+        <!-- Trading Section -->
+        <div id="trading" class="section">
+            <div class="section-header">
+                <h2>Trading</h2>
             </div>
-            
-            <div class="deposit-step">
-                <div class="step-title">Step 1: Send to Wallet Address</div>
-                <div class="wallet-address">
-                    <div class="address-label">Deposit Address (<span id="modalNetwork">Bitcoin Network</span>)</div>
-                    <div class="address-value" id="walletAddress">
-                        1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
-                        <button class="copy-btn" onclick="copyAddress()">Copy</button>
-                    </div>
-                </div>
-                
-                <div class="qr-code">
-                    <img id="qrCodeImage" src="" alt="QR Code" style="width: 180px; height: 180px; border-radius: 8px; border: 2px solid #2b3139;">
-                    <div style="margin-top: 8px; font-size: 12px; color: #848e9c;">
-                        Scan with your wallet app
-                    </div>
-                </div>
-            </div>
-            
-            <div class="deposit-step">
-                <div class="step-title">Step 2: Transaction Details</div>
-                <div class="form-row">
-                    <div>
-                        <label class="form-label">Amount</label>
-                        <input type="number" class="form-input" id="depositAmountInput" placeholder="0.00" step="0.00000001" min="0">
-                    </div>
-                    <div style="min-width: 120px;">
-                        <label class="form-label">Currency</label>
-                        <div style="background: #2b3139; padding: 12px; border-radius: 4px; color: #eaecef; font-weight: 600;" id="currencyDisplay">BTC</div>
-                    </div>
-                </div>
-                
-                <div class="info-box">
-                    <div class="info-title">
-                        ℹ️ Transaction Info
-                    </div>
-                    <div class="info-text">
-                        • Minimum deposit: <span id="minDeposit">0.001 BTC</span><br>
-                        • Network: <span id="networkInfo">Bitcoin</span><br>
-                        • Contract Address: <span id="contractAddress" style="font-family: monospace; font-size: 11px;">N/A</span><br>
-                        • Confirmations required: <span id="confirmationsRequired">1</span><br>
-                        • Estimated time: <span id="estimatedTime">10-30 minutes</span><br>
-                        • Network Fee: <span id="networkFee">~$0.20</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="warning-box">
-                <div class="warning-title">
-                    ⚠️ Important Notice
-                </div>
-                <div class="warning-text">
-                    • Only send <span id="warningCurrency">BTC</span> to this address<br>
-                    • Sending other cryptocurrencies will result in permanent loss<br>
-                    • Ensure the network matches: <span id="warningNetwork">Bitcoin Network</span><br>
-                    • Double-check the address before sending
-                </div>
-            </div>
-            
-            <div class="deposit-form">
-                <button class="confirm-deposit-btn" onclick="submitRealDeposit()" id="confirmDepositBtn" disabled>
-                    Get Deposit Instructions
-                </button>
-                <div style="text-align: center; margin-top: 12px; font-size: 12px; color: #848e9c;">
-                    This will show real wallet instructions - NO automatic deposit
-                </div>
+            <div class="status-message">
+                💹 Trading en vivo disponible después del primer depósito
             </div>
         </div>
     </div>
 
     <script>
-        // Real account cryptocurrency exchange (no demo)
+        // Estado global de la aplicación
         const appState = {
+            currentView: 'login',
+            isLoggedIn: false,
+            currentUser: null,
+            depositAddresses: {},
             balances: {
-                PABLEX: 0.00000000,  // Your native token
-                USDT: 0.00,  // Start with 0 - real account
-                BTC: 0.00000000,
-                ETH: 0.00000000,
-                BNB: 0.00000000,
-                BUSD: 0.00
+                PABLEX: 0,
+                USDT: 0,
+                BTC: 0,
+                ETH: 0,
+                BNB: 0
             },
-            realPrices: {
-                pablex: 0.50,  // Fixed price for your native token
-                bitcoin: 0,
-                ethereum: 0,
-                litecoin: 0
-            },
-            previousPrices: {
-                pablex: 0.50,
-                bitcoin: 0,
-                ethereum: 0,
-                litecoin: 0
-            },
-            orders: [],
-            currentSymbol: 'pablex',  // Start with PABLEX as default
-            priceHistory: {
-                pablex: [],
-                bitcoin: [],
-                ethereum: [],
-                litecoin: []
-            },
-            apiConnected: false,
-            lastUpdate: null,
-            updateCounter: 0
+            realPrices: {}
         };
 
-        // DOM elements
-        const elements = {};
-
-        // Crypto to symbol mapping
-        const cryptoMap = {
-            pablex: 'PABLEX',
-            bitcoin: 'BTC',
-            ethereum: 'ETH',
-            litecoin: 'LTC'
+        // Crypto info mapping
+        const cryptoInfo = {
+            PABLEX: { 
+                name: 'Pablex Token', 
+                icon: 'P', 
+                color: '#f0b90b',
+                priceId: 'pablex'
+            },
+            USDT: { 
+                name: 'Tether USD', 
+                icon: 'U', 
+                color: '#26a17b',
+                priceId: 'tether'
+            },
+            BNB: { 
+                name: 'BNB', 
+                icon: 'B', 
+                color: '#f3ba2f',
+                priceId: 'binancecoin'
+            },
+            BTC: { 
+                name: 'Bitcoin', 
+                icon: '₿', 
+                color: '#f7931a',
+                priceId: 'bitcoin'
+            },
+            ETH: { 
+                name: 'Ethereum', 
+                icon: 'Ξ', 
+                color: '#627eea',
+                priceId: 'ethereum'
+            }
         };
 
-        // Initialize elements
-        function initElements() {
-            const ids = [
-                'totalBalance', 'availableBalance', 'btcPrice', 'ethPrice', 'ltcPrice',
-                'currentSymbol', 'currentPrice', 'currentChange', 'symbolSelect',
-                'orderAmount', 'orderPrice', 'orderQuantity', 'orderFee', 'orderTotal',
-                'buyBtn', 'sellBtn', 'pablexPrice', 'pablexChange', 'pablexUpdate', 'pablexBalance', 'pablexValue', 'usdtBalance', 'btcBalance', 'ethBalance',
-                'btcValue', 'ethValue', 'orderHistoryContent', 'btcChange', 
-                'ethChange', 'apiStatus', 'lastUpdate', 'btcUpdate', 'ethUpdate', 
-                'balanceInfo', 'insufficientFundsMsg', 'depositUsdtBalance',
-                'depositPablexBalance', 'depositBtcBalance', 'depositEthBalance', 'depositBnbBalance', 'depositBusdBalance', 
-                'depositPablexValue', 'depositBtcValue', 'depositEthValue', 'depositBnbValue', 'depositBusdValue'
-            ];
-            
-            ids.forEach(id => {
-                elements[id] = document.getElementById(id);
-            });
-        }
-
-        // Real BNB Smart Chain wallet addresses for receiving transfers
-        const walletAddresses = {
-            'PABLEX': '0x8b6C3a3c4d7f2e1a9b5c8d6f4e2a7b9c5d8f1e3a',
-            'USDT': '0x8b6C3a3c4d7f2e1a9b5c8d6f4e2a7b9c5d8f1e3a',
-            'BUSD': '0x2a1b4c6d8f3e5a7c9b2d4f6e8a1c3e5f7a9b2c4d',
-            'BNB': '0x5f8a2b4d6e1c3a5b7c9e1f3a5b7c9e1f3a5b7c9e',
-            'ETH': '0x3c5e7a9b1d4f6a8c2e4f6a8c2e4f6a8c2e4f6a8c',
-            'BTC': '0x7b9d1f3e5a7c9b1d3f5e7a9c1b3d5f7e9a1c3b5d'
-        };
-
-        const networkInfo = {
-            'PABLEX': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '🌟', contract: '0x6d71CF100cC5dECe979AB27559BEA08891226743' },
-            'USDT': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '₮', contract: '0x55d398326f99059ff775485246999027b3197955' },
-            'BUSD': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '$', contract: '0xe9e7cea3dedca5984780bafc599bd69add087d56' },
-            'BNB': { network: 'BNB Smart Chain (Native)', confirmations: 15, time: '1-3 minutes', icon: '🔶', contract: 'Native BNB' },
-            'ETH': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: 'Ξ', contract: '0x2170ed0880ac9a755fd29b2688956bd959f933f8' },
-            'BTC': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '₿', contract: '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c' }
-        };
-
-        // Show professional deposit modal
-        function showDepositModal(currency) {
-            const modal = document.getElementById('depositModal');
-            const info = networkInfo[currency];
-            
-            // Update modal content
-            document.getElementById('modalCurrency').textContent = currency;
-            document.getElementById('modalCurrencyIcon').textContent = info.icon;
-            document.getElementById('walletAddress').innerHTML = `${walletAddresses[currency]}<button class="copy-btn" onclick="copyAddress()">Copy</button>`;
-            document.getElementById('modalNetwork').textContent = info.network;
-            document.getElementById('networkInfo').textContent = info.network;
-            document.getElementById('contractAddress').textContent = info.contract;
-            document.getElementById('confirmationsRequired').textContent = info.confirmations;
-            document.getElementById('estimatedTime').textContent = info.time;
-            document.getElementById('networkFee').textContent = '~$0.20';
-            document.getElementById('currencyDisplay').textContent = currency;
-            document.getElementById('warningCurrency').textContent = currency;
-            document.getElementById('warningNetwork').textContent = info.network;
-            
-            // Generate QR code for the wallet address
-            const address = walletAddresses[currency];
-            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(address)}&bgcolor=181a20&color=eaecef&margin=10`;
-            document.getElementById('qrCodeImage').src = qrUrl;
-            
-            // Set minimum deposit
-            let price = 1;
-            let decimals = 2;
-            
-            if (currency === 'PABLEX') {
-                price = appState.realPrices.pablex || 0.012; // PABLEX price real
-                decimals = 8;
-            } else if (currency === 'BTC') {
-                price = appState.realPrices.bitcoin || 45000;
-                decimals = 8;
-            } else if (currency === 'ETH') {
-                price = appState.realPrices.ethereum || 2800;
-                decimals = 8;
-            } else if (currency === 'BNB') {
-                price = 600; // BNB price placeholder
-                decimals = 8;
-            } else if (currency === 'BUSD') {
-                price = 1; // BUSD is stablecoin
-                decimals = 2;
-            }
-            
-            const minUSD = 10;
-            const minAmount = (minUSD / price).toFixed(decimals);
-            document.getElementById('minDeposit').textContent = `${minAmount} ${currency}`;
-            
-            // Reset form
-            document.getElementById('depositAmountInput').value = '';
-            document.getElementById('confirmDepositBtn').disabled = true;
-            
-            // Store current currency for simulation
-            window.currentDepositCurrency = currency;
-            
-            modal.classList.add('show');
-        }
-
-        // Close deposit modal
-        function closeDepositModal() {
-            document.getElementById('depositModal').classList.remove('show');
-        }
-
-        // Copy wallet address
-        function copyAddress() {
-            const address = document.getElementById('walletAddress').textContent.replace('Copy', '').trim();
-            navigator.clipboard.writeText(address).then(() => {
-                const copyBtn = document.querySelector('.copy-btn');
-                const originalText = copyBtn.textContent;
-                copyBtn.textContent = 'Copied!';
-                copyBtn.style.background = '#0ecb81';
-                setTimeout(() => {
-                    copyBtn.textContent = originalText;
-                    copyBtn.style.background = '#f0b90b';
-                }, 2000);
-            });
-        }
-
-        // Real deposit process - NO automatic money adding
-        function submitRealDeposit() {
-            const currency = window.currentDepositCurrency;
-            const amount = parseFloat(document.getElementById('depositAmountInput').value);
-            
-            if (!amount || amount <= 0) {
-                alert('❌ Please enter a valid amount');
-                return;
-            }
-            
-            let price = 1;
-            if (currency === 'PABLEX') {
-                price = appState.realPrices.pablex || 0.012; // PABLEX price real
-            } else if (currency === 'BTC') {
-                price = appState.realPrices.bitcoin || 45000;
-            } else if (currency === 'ETH') {
-                price = appState.realPrices.ethereum || 2800;
-                decimals = 8;
-            } else if (currency === 'BNB') {
-                price = 600;
-            } else if (currency === 'BUSD') {
-                price = 1;
-            }
-            
-            const usdValue = amount * price;
-            
-            if (usdValue < 10) {
-                alert(`❌ Minimum deposit is $10 equivalent\nYou entered: $${usdValue.toFixed(2)} equivalent`);
-                return;
-            }
-            
-            // Show real transaction instructions
-            const address = walletAddresses[currency];
-            alert(`📝 REAL DEPOSIT INSTRUCTIONS\n\n🔶 Send EXACTLY ${amount} ${currency} to:\n${address}\n\n⚠️ IMPORTANT:\n• Use BNB Smart Chain network only\n• Send from your wallet app (MetaMask, Trust Wallet, etc.)\n• Double-check the address before sending\n• Funds will appear after blockchain confirmation\n\n💡 TIP: Scan the QR code with your wallet for easier transfer\n\n❌ NO FUNDS ARE ADDED AUTOMATICALLY - You must send real crypto!`);
-            
-            closeDepositModal();
-        }
-
-        // Enable/disable confirm button based on input
+        // Inicialización
         document.addEventListener('DOMContentLoaded', function() {
-            const amountInput = document.getElementById('depositAmountInput');
-            const confirmBtn = document.getElementById('confirmDepositBtn');
-            
-            if (amountInput && confirmBtn) {
-                amountInput.addEventListener('input', function() {
-                    const amount = parseFloat(this.value);
-                    confirmBtn.disabled = !amount || amount <= 0;
-                });
-            }
+            console.log('🚀 Pablex Exchange iniciado');
+            initializeApp();
+            fetchPrices();
+            setInterval(fetchPrices, 30000); // Update prices every 30 seconds
         });
 
-        // Update order availability based on balance
-        function updateOrderAvailability() {
-            const hasBalance = appState.balances.USDT >= 10;
-            
-            if (elements.buyBtn) elements.buyBtn.disabled = !hasBalance;
-            if (elements.sellBtn) elements.sellBtn.disabled = !hasBalance;
-            if (elements.orderAmount) elements.orderAmount.max = appState.balances.USDT;
-            
-            if (elements.balanceInfo) {
-                elements.balanceInfo.className = hasBalance ? 'balance-info' : 'balance-info insufficient';
-            }
-            
-            if (elements.insufficientFundsMsg) {
-                elements.insufficientFundsMsg.style.display = hasBalance ? 'none' : 'block';
+        function initializeApp() {
+            const savedUser = localStorage.getItem('pablexUser');
+            if (savedUser) {
+                const userData = JSON.parse(savedUser);
+                appState.currentUser = userData;
+                appState.isLoggedIn = true;
+                switchView('portfolio');
+                loadUserData();
             }
         }
 
-        // Add flash animation to element
-        function flashElement(element) {
-            if (element) {
-                element.classList.add('price-flash');
-                setTimeout(() => element.classList.remove('price-flash'), 300);
+        // Authentication Functions
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const loginTab = document.querySelector('.auth-tab:first-child');
+            const registerTab = document.querySelector('.auth-tab:last-child');
+
+            if (tab === 'login') {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                loginTab.classList.remove('active');
+                registerTab.classList.add('active');
             }
         }
 
-        // Fetch real cryptocurrency prices
-        async function fetchRealPrices() {
+        async function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (!username || !password) {
+                errorDiv.textContent = 'Ingresa usuario y contraseña';
+                return;
+            }
+
             try {
-                updateAPIStatus('Updating...', 'updating');
-                
-                const response = await fetch('/api/prices');
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
                 const data = await response.json();
-                
-                // Store previous prices for change calculation  
-                Object.keys(appState.realPrices).forEach(crypto => {
-                    appState.previousPrices[crypto] = appState.realPrices[crypto] || data[crypto]?.price;
+
+                if (data.success) {
+                    appState.currentUser = data;
+                    appState.isLoggedIn = true;
+                    localStorage.setItem('pablexUser', JSON.stringify(data));
+                    
+                    errorDiv.textContent = '';
+                    switchView('portfolio');
+                    await loadUserData();
+                } else {
+                    errorDiv.textContent = data.error || 'Error en login';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Error de conexión';
+                console.error('Login error:', error);
+            }
+        }
+
+        async function handleRegister() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorDiv = document.getElementById('registerError');
+
+            if (!username || !password || !confirmPassword) {
+                errorDiv.textContent = 'Completa todos los campos';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Las contraseñas no coinciden';
+                return;
+            }
+
+            if (password.length < 6) {
+                errorDiv.textContent = 'Contraseña debe tener al menos 6 caracteres';
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
                 });
-                
-                // Check for price changes and flash elements
-                ['pablex', 'bitcoin', 'ethereum', 'litecoin'].forEach(crypto => {
-                    if (!data[crypto]) return;
+
+                const data = await response.json();
+
+                if (data.success) {
+                    errorDiv.style.color = '#0ecb81';
+                    errorDiv.textContent = '✅ Cuenta creada exitosamente. Iniciando sesión...';
                     
-                    const newPrice = data[crypto].price;
-                    const oldPrice = appState.realPrices[crypto];
-                    
-                    if (oldPrice && oldPrice !== newPrice) {
-                        const elementName = crypto === 'bitcoin' ? 'btcPrice' : 
-                                          crypto === 'ethereum' ? 'ethPrice' : 
-                                          crypto === 'litecoin' ? 'ltcPrice' : null;
-                        if (elementName) {
-                            flashElement(elements[elementName]);
-                            
-                            // Update indicator
-                            const updateEl = elements[elementName.replace('Price', 'Update')];
-                            if (updateEl) {
-                                updateEl.textContent = newPrice > oldPrice ? '↗' : '↘';
-                                updateEl.style.color = newPrice > oldPrice ? '#0ecb81' : '#f6465d';
-                            }
-                        }
-                    }
-                });
-                
-                // Update current prices  
-                appState.realPrices.pablex = data.pablex?.price || 0.012;
-                appState.realPrices.bitcoin = data.bitcoin?.price || 45000;
-                appState.realPrices.ethereum = data.ethereum?.price || 2800;
-                appState.realPrices.litecoin = data.litecoin?.price || 180;
-                
-                // Update price history
-                Object.keys(appState.realPrices).forEach(crypto => {
-                    if (appState.priceHistory[crypto].length >= 100) {
-                        appState.priceHistory[crypto].shift();
-                    }
-                    
-                    appState.priceHistory[crypto].push({
-                        price: appState.realPrices[crypto],
-                        time: Date.now(),
-                        change24h: data[crypto]?.change24h || 0
+                    // Auto login after successful registration
+                    setTimeout(() => {
+                        document.getElementById('loginUsername').value = username;
+                        document.getElementById('loginPassword').value = password;
+                        switchAuthTab('login');
+                        handleLogin();
+                    }, 1500);
+                } else {
+                    errorDiv.style.color = '#f6465d';
+                    errorDiv.textContent = data.error || 'Error creando cuenta';
+                }
+            } catch (error) {
+                errorDiv.style.color = '#f6465d';
+                errorDiv.textContent = 'Error de conexión';
+                console.error('Register error:', error);
+            }
+        }
+
+        function handleLogout() {
+            appState.isLoggedIn = false;
+            appState.currentUser = null;
+            appState.depositAddresses = {};
+            appState.balances = { PABLEX: 0, USDT: 0, BTC: 0, ETH: 0, BNB: 0 };
+            
+            localStorage.removeItem('pablexUser');
+            switchView('login');
+            
+            // Clear forms
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').textContent = '';
+        }
+
+        // Load user data after login
+        async function loadUserData() {
+            if (!appState.currentUser) return;
+
+            try {
+                // Load deposit addresses
+                const addressResponse = await fetch(`/api/user/${appState.currentUser.userId}/deposit-addresses`);
+                if (addressResponse.ok) {
+                    const addresses = await addressResponse.json();
+                    appState.depositAddresses = {};
+                    addresses.forEach(addr => {
+                        appState.depositAddresses[addr.cryptoId.toUpperCase()] = addr.address;
                     });
-                });
-                
-                appState.apiConnected = true;
-                appState.lastUpdate = new Date();
-                appState.updateCounter++;
-                
-                updateAPIStatus(`Live #${appState.updateCounter}`, 'connected');
-                
-                return data;
+                    displayDepositAddresses();
+                }
+
+                // Load balances
+                const balanceResponse = await fetch(`/api/user/${appState.currentUser.userId}/balances`);
+                if (balanceResponse.ok) {
+                    const balances = await balanceResponse.json();
+                    appState.balances = { ...appState.balances, ...balances };
+                    updatePortfolioDisplay();
+                }
+
+                // Show navigation
+                document.getElementById('navMenu').style.display = 'flex';
+
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            }
+        }
+
+        // Fetch real prices
+        async function fetchPrices() {
+            try {
+                const response = await fetch('/api/prices');
+                if (response.ok) {
+                    const data = await response.json();
+                    appState.realPrices = data;
+                    updatePortfolioDisplay();
+                }
             } catch (error) {
                 console.error('Error fetching prices:', error);
-                appState.apiConnected = false;
-                updateAPIStatus('API Error', 'error');
-                throw error;
             }
         }
 
-        // Add minor price variations between real updates
-        function addMicroVariations() {
-            Object.keys(appState.realPrices).forEach(crypto => {
-                const basePrice = appState.realPrices[crypto];
-                if (basePrice > 0) {
-                    const microVariation = (Math.random() - 0.5) * 0.0001;
-                    const simulatedPrice = basePrice * (1 + microVariation);
-                    
-                    if (appState.priceHistory[crypto].length >= 100) {
-                        appState.priceHistory[crypto].shift();
-                    }
-                    
-                    appState.priceHistory[crypto].push({
-                        price: simulatedPrice,
-                        time: Date.now(),
-                        change24h: appState.priceHistory[crypto][appState.priceHistory[crypto].length - 1]?.change24h || 0
-                    });
-                }
+        // View switching
+        function switchView(view) {
+            appState.currentView = view;
+            
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
             });
             
-            updateChart();
-        }
-
-        // Update API status indicator
-        function updateAPIStatus(message, status) {
-            if (elements.apiStatus) {
-                elements.apiStatus.textContent = message;
-                elements.apiStatus.className = `api-status ${status}`;
-            }
-        }
-
-        // Update price chart
-        function updateChart() {
-            const symbol = appState.currentSymbol;
-            const history = appState.priceHistory[symbol];
+            // Show target section
+            document.getElementById(view).classList.add('active');
             
-            if (!history || history.length === 0) return;
-            
-            const chartLine = document.getElementById('chartLine');
-            const chartArea = document.getElementById('chartArea');
-            const currentDot = document.getElementById('currentDot');
-            const highPrice = document.getElementById('highPrice');
-            const midPrice = document.getElementById('midPrice');
-            const lowPrice = document.getElementById('lowPrice');
-            
-            if (!chartLine || !chartArea) return;
-            
-            const recentHistory = history.slice(-50);
-            const prices = recentHistory.map(h => h.price);
-            const minPrice = Math.min(...prices);
-            const maxPrice = Math.max(...prices);
-            const priceRange = maxPrice - minPrice || 1;
-            
-            let linePath = '';
-            let areaPath = '';
-            
-            recentHistory.forEach((point, index) => {
-                const x = (index / (recentHistory.length - 1)) * 800;
-                const y = 360 - ((point.price - minPrice) / priceRange) * 360;
-                
-                if (index === 0) {
-                    linePath = `M ${x} ${y}`;
-                    areaPath = `M ${x} 360 L ${x} ${y}`;
-                } else {
-                    linePath += ` L ${x} ${y}`;
-                    areaPath += ` L ${x} ${y}`;
-                }
-            });
-            
-            areaPath += ' L 800 360 Z';
-            
-            chartLine.setAttribute('d', linePath);
-            chartArea.setAttribute('d', areaPath);
-            
-            const lastPrice = prices[prices.length - 1];
-            const lastY = 360 - ((lastPrice - minPrice) / priceRange) * 360;
-            currentDot.setAttribute('cy', lastY);
-            
-            if (highPrice) highPrice.textContent = '$' + maxPrice.toLocaleString(undefined, {minimumFractionDigits: 2});
-            if (midPrice) midPrice.textContent = '$' + ((maxPrice + minPrice) / 2).toLocaleString(undefined, {minimumFractionDigits: 2});
-            if (lowPrice) lowPrice.textContent = '$' + minPrice.toLocaleString(undefined, {minimumFractionDigits: 2});
-        }
-
-        // Update all displays
-        function updateDisplays() {
-            // Header balance
-            if (elements.totalBalance) {
-                elements.totalBalance.textContent = appState.balances.USDT.toFixed(2);
-            }
-            
-            // Available balance
-            if (elements.availableBalance) {
-                elements.availableBalance.textContent = appState.balances.USDT.toFixed(2);
-            }
-            
-            // Deposit balances
-            if (elements.depositPablexBalance) {
-                elements.depositPablexBalance.textContent = appState.balances.PABLEX.toFixed(8);
-            }
-            if (elements.depositUsdtBalance) {
-                elements.depositUsdtBalance.textContent = appState.balances.USDT.toFixed(2);
-            }
-            if (elements.depositBtcBalance) {
-                elements.depositBtcBalance.textContent = appState.balances.BTC.toFixed(8);
-            }
-            if (elements.depositEthBalance) {
-                elements.depositEthBalance.textContent = appState.balances.ETH.toFixed(8);
-            }
-            if (elements.depositBnbBalance) {
-                elements.depositBnbBalance.textContent = appState.balances.BNB.toFixed(8);
-            }
-            if (elements.depositBusdBalance) {
-                elements.depositBusdBalance.textContent = appState.balances.BUSD.toFixed(2);
-            }
-            
-            // Deposit values
-            if (elements.depositPablexValue) {
-                elements.depositPablexValue.textContent = '≈ $' + (appState.balances.PABLEX * 0.50).toFixed(2); // $0.50 per PABLEX
-            }
-            if (elements.depositBtcValue && appState.realPrices.bitcoin) {
-                elements.depositBtcValue.textContent = '≈ $' + (appState.balances.BTC * appState.realPrices.bitcoin).toFixed(2);
-            }
-            if (elements.depositEthValue && appState.realPrices.ethereum) {
-                elements.depositEthValue.textContent = '≈ $' + (appState.balances.ETH * appState.realPrices.ethereum).toFixed(2);
-            }
-            if (elements.depositBnbValue) {
-                elements.depositBnbValue.textContent = '≈ $' + (appState.balances.BNB * 600).toFixed(2);
-            }
-            if (elements.depositBusdValue) {
-                elements.depositBusdValue.textContent = '≈ $' + (appState.balances.BUSD * 1).toFixed(2);
-            }
-            
-            // Market prices
-            if (elements.pablexPrice && appState.realPrices.pablex) {
-                elements.pablexPrice.textContent = '$' + appState.realPrices.pablex.toFixed(6);
-            }
-            if (elements.btcPrice && appState.realPrices.bitcoin) {
-                elements.btcPrice.textContent = '$' + appState.realPrices.bitcoin.toLocaleString(undefined, {minimumFractionDigits: 2});
-            }
-            if (elements.ethPrice && appState.realPrices.ethereum) {
-                elements.ethPrice.textContent = '$' + appState.realPrices.ethereum.toLocaleString(undefined, {minimumFractionDigits: 2});
-            }
-            
-            // Last update time
-            if (elements.lastUpdate && appState.lastUpdate) {
-                elements.lastUpdate.textContent = appState.lastUpdate.toLocaleTimeString();
-            }
-            
-            updatePriceChanges();
-            
-            // Current trading pair
-            const displaySymbol = cryptoMap[appState.currentSymbol];
-            if (elements.currentSymbol) elements.currentSymbol.textContent = displaySymbol + '/USDT';
-            if (elements.currentPrice && appState.realPrices[appState.currentSymbol]) {
-                elements.currentPrice.textContent = '$' + appState.realPrices[appState.currentSymbol].toLocaleString(undefined, {minimumFractionDigits: 2});
-            }
-            
-            // Portfolio balances
-            if (elements.pablexBalance) elements.pablexBalance.textContent = appState.balances.PABLEX.toFixed(8);
-            if (elements.usdtBalance) elements.usdtBalance.textContent = appState.balances.USDT.toFixed(2);
-            if (elements.btcBalance) elements.btcBalance.textContent = appState.balances.BTC.toFixed(8);
-            if (elements.ethBalance) elements.ethBalance.textContent = appState.balances.ETH.toFixed(8);
-            
-            // Portfolio values
-            if (elements.pablexValue) {
-                elements.pablexValue.textContent = '≈ $' + (appState.balances.PABLEX * appState.realPrices.pablex).toFixed(6);
-            }
-            if (elements.btcValue && appState.realPrices.bitcoin) {
-                elements.btcValue.textContent = '≈ $' + (appState.balances.BTC * appState.realPrices.bitcoin).toFixed(2);
-            }
-            if (elements.ethValue && appState.realPrices.ethereum) {
-                elements.ethValue.textContent = '≈ $' + (appState.balances.ETH * appState.realPrices.ethereum).toFixed(2);
-            }
-            
-            // Button text
-            if (elements.buyBtn) elements.buyBtn.textContent = 'Buy ' + displaySymbol;
-            if (elements.sellBtn) elements.sellBtn.textContent = 'Sell ' + displaySymbol;
-        }
-
-        // Update price change indicators
-        function updatePriceChanges() {
-            const history = appState.priceHistory;
-            
-            ['bitcoin', 'ethereum'].forEach(crypto => {
-                const elementName = crypto === 'bitcoin' ? 'btcChange' : 'ethChange';
-                const element = elements[elementName];
-                
-                if (element && history[crypto] && history[crypto].length > 0) {
-                    const latest = history[crypto][history[crypto].length - 1];
-                    const change24h = latest.change24h || 0;
-                    
-                    element.textContent = (change24h > 0 ? '+' : '') + change24h.toFixed(2) + '%';
-                    element.className = change24h >= 0 ? 'stat-change positive' : 'stat-change negative';
-                }
-            });
-            
-            if (elements.currentChange) {
-                const history = appState.priceHistory[appState.currentSymbol];
-                if (history && history.length > 0) {
-                    const latest = history[history.length - 1];
-                    const change24h = latest.change24h || 0;
-                    
-                    elements.currentChange.textContent = (change24h > 0 ? '+' : '') + change24h.toFixed(2) + '%';
-                    elements.currentChange.className = change24h >= 0 ? 'price-change positive' : 'price-change negative';
-                }
-            }
-        }
-
-        // Navigation
-        function showSection(sectionName) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            
-            const section = document.getElementById(sectionName);
-            if (section) section.classList.add('active');
-            
-            const navItem = document.querySelector(`[data-section="${sectionName}"]`);
-            if (navItem) navItem.classList.add('active');
-            
-            if (sectionName === 'trade') {
-                setTimeout(updateChart, 100);
-            }
-        }
-
-        // Calculate order
-        function calculateOrder() {
-            const amount = parseFloat(elements.orderAmount?.value || '0');
-            const price = appState.realPrices[appState.currentSymbol] || 0;
-            const fee = amount * 0.0025;
-            const quantity = amount > 0 ? (amount - fee) / price : 0;
-            
-            if (elements.orderPrice) {
-                elements.orderPrice.textContent = '$' + price.toLocaleString(undefined, {minimumFractionDigits: 2}) + ' USDT';
-            }
-            if (elements.orderQuantity) {
-                elements.orderQuantity.textContent = quantity.toFixed(8) + ' ' + cryptoMap[appState.currentSymbol];
-            }
-            if (elements.orderFee) {
-                elements.orderFee.textContent = fee.toFixed(2) + ' USDT';
-            }
-            if (elements.orderTotal) {
-                elements.orderTotal.textContent = amount.toFixed(2) + ' USDT';
-            }
-        }
-
-        // Execute order (only if sufficient balance)
-        function executeOrder(side) {
-            const amount = parseFloat(elements.orderAmount?.value || '0');
-            
-            if (amount < 10) {
-                alert('❌ Minimum order: $10 USDT');
-                return;
-            }
-            
-            if (appState.balances.USDT < 10) {
-                alert('❌ INSUFFICIENT FUNDS\n\nYou need to deposit USDT first.\nGo to Deposit section to add funds to your real account.');
-                return;
-            }
-            
-            if (side === 'buy' && amount > appState.balances.USDT) {
-                alert('❌ Insufficient USDT balance\nAvailable: $' + appState.balances.USDT.toFixed(2));
-                return;
-            }
-            
-            const price = appState.realPrices[appState.currentSymbol];
-            const fee = amount * 0.0025;
-            const quantity = (amount - fee) / price;
-            const symbol = cryptoMap[appState.currentSymbol];
-            
-            if (side === 'buy') {
-                appState.balances.USDT -= amount;
-                if (appState.balances[symbol] !== undefined) {
-                    appState.balances[symbol] += quantity;
-                }
-            } else {
-                const requiredQuantity = amount / price;
-                if (appState.balances[symbol] === undefined || appState.balances[symbol] < requiredQuantity) {
-                    alert('❌ Insufficient ' + symbol + ' balance');
-                    return;
-                }
-                appState.balances[symbol] -= requiredQuantity;
-                appState.balances.USDT += (amount - fee);
-            }
-            
-            // Add to order history
-            appState.orders.unshift({
-                status: 'Filled',
-                side: side.toUpperCase(),
-                pair: symbol + '/USDT',
-                amount: quantity.toFixed(8) + ' ' + symbol,
-                price: '$' + price.toLocaleString(undefined, {minimumFractionDigits: 2}),
-                total: amount.toFixed(2) + ' USDT',
-                time: new Date().toLocaleString()
-            });
-            
-            updateDisplays();
-            updateOrderHistory();
-            updateOrderAvailability();
-            
-            if (elements.orderAmount) elements.orderAmount.value = '';
-            calculateOrder();
-            
-            alert(`✅ REAL MONEY ${side.toUpperCase()} ORDER EXECUTED!\n\n💰 ${quantity.toFixed(8)} ${symbol}\n💵 Price: $${price.toLocaleString(undefined, {minimumFractionDigits: 2})}\n📊 Fee: $${fee.toFixed(2)}\n💳 Remaining Balance: $${appState.balances.USDT.toFixed(2)} USDT\n⏰ ${new Date().toLocaleString()}`);
-        }
-
-        // Update order history
-        function updateOrderHistory() {
-            if (!elements.orderHistoryContent) return;
-            
-            if (appState.orders.length === 0) {
-                elements.orderHistoryContent.innerHTML = `
-                    <div class="empty-state">
-                        <h3>No trading history</h3>
-                        <p>Your real money trades will appear here</p>
-                    </div>
-                `;
-                return;
-            }
-            
-            let html = '';
-            appState.orders.forEach(order => {
-                html += `
-                    <div class="history-row">
-                        <div><span class="status-badge">${order.status}</span></div>
-                        <div class="order-type ${order.side === 'BUY' ? 'buy-order' : 'sell-order'}">${order.side}</div>
-                        <div>${order.pair}</div>
-                        <div>${order.amount}</div>
-                        <div>${order.price}</div>
-                        <div>${order.total}</div>
-                        <div>${order.time}</div>
-                    </div>
-                `;
-            });
-            
-            elements.orderHistoryContent.innerHTML = html;
-        }
-
-        // Change trading pair
-        function changeSymbol() {
-            if (elements.symbolSelect) {
-                appState.currentSymbol = elements.symbolSelect.value;
-                updateDisplays();
-                updateChart();
-                calculateOrder();
-            }
-        }
-
-        // Initialize price history
-        function initializePriceHistory() {
-            ['bitcoin', 'ethereum', 'litecoin'].forEach(crypto => {
-                appState.priceHistory[crypto] = [];
-            });
-        }
-
-        // Main function to fetch and update prices
-        async function updateRealPrices() {
-            try {
-                await fetchRealPrices();
-                updateDisplays();
-                updateChart();
-                calculateOrder();
-            } catch (error) {
-                console.log('Price update failed, will retry...');
-            }
-        }
-
-        // Initialize app
-        async function initApp() {
-            console.log('🚀 Initializing Pablex REAL ACCOUNT Exchange...');
-            
-            initElements();
-            initializePriceHistory();
-            updateOrderHistory();
-            updateOrderAvailability();
-            
-            // Load initial real prices
-            updateAPIStatus('Loading live prices...', '');
-            await updateRealPrices();
-            
-            // Event listeners
+            // Update nav
             document.querySelectorAll('.nav-item').forEach(item => {
-                item.addEventListener('click', () => {
-                    const section = item.getAttribute('data-section');
-                    if (section) showSection(section);
+                item.classList.remove('active');
+            });
+            
+            const activeNav = document.querySelector(`[onclick="switchView('${view}')"]`);
+            if (activeNav) activeNav.classList.add('active');
+
+            // Load section-specific data
+            if (view === 'deposit') {
+                displayDepositInstructions();
+            }
+        }
+
+        // Display portfolio
+        function updatePortfolioDisplay() {
+            if (!appState.isLoggedIn) return;
+
+            const portfolioGrid = document.getElementById('portfolioGrid');
+            const balanceInfo = { total: 0, available: 0 };
+            
+            portfolioGrid.innerHTML = '';
+
+            // Order: PABLEX first, then others
+            const orderedCryptos = ['PABLEX', 'USDT', 'BNB', 'BTC', 'ETH'];
+            
+            orderedCryptos.forEach(symbol => {
+                const info = cryptoInfo[symbol];
+                if (!info) return;
+
+                const balance = appState.balances[symbol] || 0;
+                const price = getPrice(info.priceId) || 0;
+                const value = balance * price;
+                
+                balanceInfo.total += value;
+                balanceInfo.available += value;
+
+                const card = document.createElement('div');
+                card.className = `crypto-card${symbol === 'PABLEX' ? ' pablex' : ''}`;
+                card.innerHTML = `
+                    <div class="crypto-header">
+                        <div class="crypto-icon" style="background: ${info.color}">${info.icon}</div>
+                        <div class="crypto-info">
+                            <h3>${info.name}</h3>
+                            <div class="symbol">${symbol}</div>
+                        </div>
+                    </div>
+                    <div class="crypto-price">$${price.toFixed(symbol === 'PABLEX' ? 6 : 2)}</div>
+                    <div class="crypto-balance">${balance.toFixed(6)} ${symbol}</div>
+                    <div class="crypto-value">$${value.toFixed(2)}</div>
+                `;
+                portfolioGrid.appendChild(card);
+            });
+
+            // Update balance display
+            document.getElementById('totalBalance').textContent = `$${balanceInfo.total.toFixed(2)}`;
+            document.getElementById('availableBalance').textContent = `$${balanceInfo.available.toFixed(2)}`;
+        }
+
+        function getPrice(priceId) {
+            const priceData = appState.realPrices[priceId];
+            return priceData ? priceData.price : 0;
+        }
+
+        // Display deposit addresses
+        function displayDepositAddresses() {
+            const container = document.getElementById('depositAddresses');
+            
+            if (Object.keys(appState.depositAddresses).length === 0) {
+                container.innerHTML = '<div class="loading">Generando direcciones BSC únicas...</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            // Order: PABLEX first
+            const orderedCryptos = ['PABLEX', 'USDT', 'BNB'];
+            
+            orderedCryptos.forEach(symbol => {
+                const address = appState.depositAddresses[symbol];
+                if (!address) return;
+
+                const addressItem = document.createElement('div');
+                addressItem.className = 'address-item';
+                addressItem.innerHTML = `
+                    <div class="address-label">${symbol} (BSC)</div>
+                    <div class="address-value">${address}</div>
+                    <button class="copy-button" onclick="copyAddress('${address}')">Copiar</button>
+                `;
+                container.appendChild(addressItem);
+            });
+        }
+
+        function displayDepositInstructions() {
+            const depositContent = document.getElementById('depositContent');
+            if (Object.keys(appState.depositAddresses).length > 0) {
+                displayDepositAddresses();
+                depositContent.innerHTML = document.getElementById('depositAddresses').innerHTML;
+            } else {
+                depositContent.innerHTML = '<div class="loading">Cargando direcciones de depósito...</div>';
+            }
+        }
+
+        function copyAddress(address) {
+            navigator.clipboard.writeText(address).then(() => {
+                // Show temporary success message
+                const buttons = document.querySelectorAll('.copy-button');
+                buttons.forEach(btn => {
+                    if (btn.onclick.toString().includes(address)) {
+                        const originalText = btn.textContent;
+                        btn.textContent = '✅ Copiado';
+                        btn.style.background = '#0ecb81';
+                        setTimeout(() => {
+                            btn.textContent = originalText;
+                            btn.style.background = '#0ecb81';
+                        }, 2000);
+                    }
                 });
             });
-            
-            if (elements.symbolSelect) {
-                elements.symbolSelect.addEventListener('change', changeSymbol);
-            }
-            
-            if (elements.orderAmount) {
-                elements.orderAmount.addEventListener('input', calculateOrder);
-            }
-            
-            if (elements.buyBtn) {
-                elements.buyBtn.addEventListener('click', () => executeOrder('buy'));
-            }
-            
-            if (elements.sellBtn) {
-                elements.sellBtn.addEventListener('click', () => executeOrder('sell'));
-            }
-            
-            // Real API updates every 5 seconds
-            setInterval(updateRealPrices, 5000);
-            
-            // Micro variations for smooth charts
-            setInterval(addMicroVariations, 2000);
-            
-            // PWA
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js').catch(() => {});
-            }
-            
-            console.log('✅ Pablex REAL ACCOUNT ready - no demo, start with $0!');
         }
 
-        // Start app when DOM is ready
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
-        } else {
-            initApp();
-        }
+        // Auto-refresh balances every 30 seconds
+        setInterval(() => {
+            if (appState.isLoggedIn && appState.currentUser) {
+                loadUserData();
+            }
+        }, 30000);
     </script>
 </body>
 </html>
