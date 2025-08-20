@@ -193,13 +193,20 @@ export default function SimpleWallet() {
             <div className="text-center space-y-4">
               <SimpleCard className="bg-gray-700">
                 <h3 className="text-xl font-bold text-green-400 mb-4">🚀 ¿Qué quieres hacer?</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <SimpleButton
                     onClick={() => window.location.href = "/trading"}
                     className="bg-green-500 hover:bg-green-600 text-white py-4 px-6 text-lg rounded-lg w-full"
                     testId="button-go-trading"
                   >
                     🔄 Intercambiar Criptos
+                  </SimpleButton>
+                  <SimpleButton
+                    onClick={() => window.location.href = "/withdraw"}
+                    className="bg-red-500 hover:bg-red-600 text-white py-4 px-6 text-lg rounded-lg w-full"
+                    testId="button-go-withdraw"
+                  >
+                    💸 Retirar Fondos
                   </SimpleButton>
                   <SimpleButton
                     onClick={() => window.location.href = "/history"}
