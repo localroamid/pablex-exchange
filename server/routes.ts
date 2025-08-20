@@ -24,10 +24,7 @@ import { coinMarketCapService } from "./services/coinMarketCapService";
 export async function registerRoutes(app: Express): Promise<Server> {
   console.log('🚀 Iniciando servidor Pablex sin autenticación');
   
-  // Cache para evitar demasiadas requests
-  let priceCache: any = null;
-  let lastCacheUpdate: number = 0;
-  const CACHE_DURATION = 1000; // 1 segundo - precios frescos de CoinGecko
+  // SIN CACHE - precios frescos SIEMPRE
 
   // API para portfolio (SOLO BALANCES - sin llamar a CoinGecko)
   app.get('/api/portfolio', async (req, res) => {
@@ -68,13 +65,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // API para precios reales con cache
+  // API para precios reales SIN CACHE - cada segundo nueva request
   app.get('/api/prices', async (req, res) => {
     try {
-      // Usar cache si está disponible y es reciente
-      if (priceCache && Date.now() - lastCacheUpdate < CACHE_DURATION) {
-        return res.json(priceCache);
-      }
+      // SIN CACHE - llamar SIEMPRE a CoinGecko
 
       // PABLEX: Token muy nuevo sin datos públicos disponibles
       // Usando precio base mientras se establece liquidez
@@ -154,18 +148,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       };
 
-      // Actualizar cache
-      priceCache = prices;
-      lastCacheUpdate = Date.now();
-      
+      // Respuesta directa SIN cache
       res.json(prices);
     } catch (error) {
       console.error('Error fetching prices:', error);
       
-      // Si hay cache, usarlo aunque sea viejo
-      if (priceCache) {
-        return res.json(priceCache);
-      }
+      // Sin cache - fallback directo
       
       // Último fallback con precio real estimado de PABLEX
       res.json({
