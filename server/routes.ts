@@ -1,6 +1,12 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { coinGeckoService } from "./services/coinGeckoService";
+import { bscWalletService } from "./services/bscWalletService";
+import { blockchainMonitor } from "./services/blockchainMonitor";
+import { db } from "./db";
+import { depositAddresses, portfolios, cryptocurrencies, userSessions } from "@shared/schema";
+import { eq, and } from "drizzle-orm";
+import * as crypto from "crypto";
 import { coinMarketCapService } from "./services/coinMarketCapService";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -223,6 +229,251 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: 'Failed to fetch market data' });
     }
   });
+
+  // ============ NUEVAS APIs PARA SISTEMA BSC REAL ============
+
+  // Registro de usuario simple (sin wallet externa)
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ error: 'Username and password required' });
+      }
+
+      // Verificar si usuario existe
+      const [existingUser] = await db
+        .select()
+        .from(userSessions)
+        .where(eq(userSessions.username, username))
+        .limit(1);
+
+      if (existingUser) {
+        return res.status(400).json({ error: 'Username already exists' });
+      }
+
+      // Hash password
+      const passwordHash = crypto.createHash('sha256').update(password).digest('hex');
+
+      // Crear usuario
+      const [newUser] = await db
+        .insert(userSessions)
+        .values({
+          userId: crypto.randomUUID(),
+          username,
+          passwordHash,
+          isActive: true
+        })
+        .returning();
+
+      // Inicializar cryptos básicas
+      await initializeUserCryptos(newUser.userId);
+
+      res.json({ 
+        success: true, 
+        userId: newUser.userId,
+        message: 'Usuario registrado exitosamente' 
+      });
+
+    } catch (error) {
+      console.error('Error registrando usuario:', error);
+      res.status(500).json({ error: 'Error creating user' });
+    }
+  });
+
+  // Login de usuario
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ error: 'Username and password required' });
+      }
+
+      const passwordHash = crypto.createHash('sha256').update(password).digest('hex');
+
+      const [user] = await db
+        .select()
+        .from(userSessions)
+        .where(
+          and(
+            eq(userSessions.username, username),
+            eq(userSessions.passwordHash, passwordHash),
+            eq(userSessions.isActive, true)
+          )
+        )
+        .limit(1);
+
+      if (!user) {
+        return res.status(401).json({ error: 'Invalid credentials' });
+      }
+
+      // Actualizar last login
+      await db
+        .update(userSessions)
+        .set({ lastLoginAt: new Date() })
+        .where(eq(userSessions.id, user.id));
+
+      res.json({ 
+        success: true, 
+        userId: user.userId,
+        username: user.username 
+      });
+
+    } catch (error) {
+      console.error('Error en login:', error);
+      res.status(500).json({ error: 'Login failed' });
+    }
+  });
+
+  // Obtener direcciones de depósito del usuario
+  app.get('/api/user/:userId/deposit-addresses', async (req, res) => {
+    try {
+      const { userId } = req.params;
+
+      // Obtener direcciones existentes
+      const addresses = await db
+        .select({
+          cryptoId: depositAddresses.cryptoId,
+          address: depositAddresses.address,
+          isActive: depositAddresses.isActive
+        })
+        .from(depositAddresses)
+        .where(
+          and(
+            eq(depositAddresses.userId, userId),
+            eq(depositAddresses.isActive, true)
+          )
+        );
+
+      // Si no hay direcciones, generarlas
+      if (addresses.length === 0) {
+        await generateUserAddresses(userId);
+        
+        // Volver a obtener las direcciones generadas
+        const newAddresses = await db
+          .select({
+            cryptoId: depositAddresses.cryptoId,
+            address: depositAddresses.address,
+            isActive: depositAddresses.isActive
+          })
+          .from(depositAddresses)
+          .where(
+            and(
+              eq(depositAddresses.userId, userId),
+              eq(depositAddresses.isActive, true)
+            )
+          );
+
+        return res.json(newAddresses);
+      }
+
+      res.json(addresses);
+
+    } catch (error) {
+      console.error('Error obteniendo direcciones:', error);
+      res.status(500).json({ error: 'Error fetching addresses' });
+    }
+  });
+
+  // Obtener balances reales del usuario
+  app.get('/api/user/:userId/balances', async (req, res) => {
+    try {
+      const { userId } = req.params;
+
+      const balances = await db
+        .select({
+          cryptoId: portfolios.cryptoId,
+          balance: portfolios.balance,
+          updatedAt: portfolios.updatedAt
+        })
+        .from(portfolios)
+        .where(eq(portfolios.userId, userId));
+
+      // Formatear balances para el frontend
+      const formattedBalances = balances.reduce((acc, item) => {
+        acc[item.cryptoId.toUpperCase()] = parseFloat(item.balance);
+        return acc;
+      }, {} as Record<string, number>);
+
+      res.json(formattedBalances);
+
+    } catch (error) {
+      console.error('Error obteniendo balances:', error);
+      res.status(500).json({ error: 'Error fetching balances' });
+    }
+  });
+
+  // Funciones auxiliares
+  async function initializeUserCryptos(userId: string) {
+    const cryptos = ['pablex', 'bitcoin', 'ethereum', 'usdt', 'bnb'];
+    
+    for (const cryptoId of cryptos) {
+      // Verificar si la crypto existe
+      const [existingCrypto] = await db
+        .select()
+        .from(cryptocurrencies)
+        .where(eq(cryptocurrencies.id, cryptoId))
+        .limit(1);
+
+      if (!existingCrypto) {
+        // Crear crypto si no existe
+        await db
+          .insert(cryptocurrencies)
+          .values({
+            id: cryptoId,
+            symbol: cryptoId.toUpperCase(),
+            name: getCryptoName(cryptoId),
+            isActive: true
+          });
+      }
+
+      // Crear portfolio inicial
+      await db
+        .insert(portfolios)
+        .values({
+          userId: userId,
+          cryptoId: cryptoId,
+          balance: '0'
+        });
+    }
+  }
+
+  async function generateUserAddresses(userId: string) {
+    const cryptos = ['pablex', 'usdt', 'bnb'];
+    
+    for (const cryptoId of cryptos) {
+      try {
+        const addressData = await bscWalletService.generateUserAddress(userId, cryptoId);
+        
+        await db
+          .insert(depositAddresses)
+          .values({
+            userId: userId,
+            cryptoId: cryptoId,
+            address: addressData.address,
+            privateKey: addressData.privateKey,
+            derivationPath: addressData.derivationPath,
+            isActive: true
+          });
+
+        console.log(`✅ Dirección ${cryptoId.toUpperCase()} generada para usuario ${userId}: ${addressData.address}`);
+      } catch (error) {
+        console.error(`Error generando dirección ${cryptoId}:`, error);
+      }
+    }
+  }
+
+  function getCryptoName(cryptoId: string): string {
+    const names: Record<string, string> = {
+      'pablex': 'Pablex Token',
+      'bitcoin': 'Bitcoin',
+      'ethereum': 'Ethereum',
+      'usdt': 'Tether USD',
+      'bnb': 'BNB'
+    };
+    return names[cryptoId] || cryptoId.toUpperCase();
+  }
 
   // Remover TODAS las rutas de autenticación problemáticas
   console.log('✅ Servidor configurado sin autenticación');

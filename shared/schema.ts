@@ -6,6 +6,7 @@ import {
   timestamp,
   varchar,
   decimal,
+  integer,
   text,
   boolean,
   pgEnum,
@@ -86,6 +87,47 @@ export const commissionSettings = pgTable("commission_settings", {
   updatedBy: varchar("updated_by").references(() => users.id),
 });
 
+// Direcciones de depósito únicas por usuario
+export const depositAddresses = pgTable("deposit_addresses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  cryptoId: varchar("crypto_id").notNull().references(() => cryptocurrencies.id),
+  address: varchar("address").notNull().unique(), // Dirección BSC generada
+  privateKey: text("private_key").notNull(), // Clave privada encriptada
+  derivationPath: varchar("derivation_path"), // BIP44 path usado
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Monitoreo de depósitos en blockchain
+export const blockchainDeposits = pgTable("blockchain_deposits", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  cryptoId: varchar("crypto_id").notNull().references(() => cryptocurrencies.id),
+  addressId: varchar("address_id").notNull().references(() => depositAddresses.id),
+  txHash: varchar("tx_hash").notNull().unique(), // Hash de transacción BSC
+  fromAddress: varchar("from_address").notNull(),
+  toAddress: varchar("to_address").notNull(),
+  amount: decimal("amount", { precision: 20, scale: 8 }).notNull(),
+  blockNumber: varchar("block_number").notNull(),
+  confirmations: integer("confirmations").default(0),
+  status: varchar("status").notNull().default("pending"), // pending, confirmed, processed
+  processedAt: timestamp("processed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Sistema de autenticación simple (sin wallet externa)
+export const userSessions = pgTable("user_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  username: varchar("username").notNull().unique(),
+  passwordHash: varchar("password_hash").notNull(),
+  lastLoginAt: timestamp("last_login_at"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Create insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
@@ -113,6 +155,23 @@ export const insertCommissionSettingsSchema = createInsertSchema(commissionSetti
   updatedAt: true,
 });
 
+export const insertDepositAddressSchema = createInsertSchema(depositAddresses).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBlockchainDepositSchema = createInsertSchema(blockchainDeposits).omit({
+  id: true,
+  processedAt: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertUserSessionSchema = createInsertSchema(userSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Export types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -124,3 +183,9 @@ export type Transaction = typeof transactions.$inferSelect;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type CommissionSettings = typeof commissionSettings.$inferSelect;
 export type InsertCommissionSettings = z.infer<typeof insertCommissionSettingsSchema>;
+export type DepositAddress = typeof depositAddresses.$inferSelect;
+export type InsertDepositAddress = z.infer<typeof insertDepositAddressSchema>;
+export type BlockchainDeposit = typeof blockchainDeposits.$inferSelect;
+export type InsertBlockchainDeposit = z.infer<typeof insertBlockchainDepositSchema>;
+export type UserSession = typeof userSessions.$inferSelect;
+export type InsertUserSession = z.infer<typeof insertUserSessionSchema>;
