@@ -1347,8 +1347,8 @@
             initializeApp();
             fetchPrices();
             updateBalances(); // Carga inicial de saldos
-            setInterval(fetchPrices, 3000); // Update prices every 3 seconds
-            setInterval(updateBalances, 2000); // Update balances every 2 seconds
+            setInterval(fetchPrices, 1000); // Update prices every 1 second
+            setInterval(updateBalances, 1000); // Update balances every 1 second
         });
 
         function initializeApp() {
