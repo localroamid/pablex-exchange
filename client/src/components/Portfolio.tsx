@@ -1,6 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Portfolio as PortfolioType } from "@shared/schema";
+
+// Componentes UI simples
+const Card = ({ children, className }: any) => (
+  <div className={`bg-gray-800 border border-gray-700 rounded-lg ${className || ""}`}>
+    {children}
+  </div>
+);
+
+const CardHeader = ({ children }: any) => (
+  <div className="p-6 pb-0">{children}</div>
+);
+
+const CardTitle = ({ children, className }: any) => (
+  <h3 className={`text-lg font-semibold ${className || ""}`}>{children}</h3>
+);
+
+const CardContent = ({ children, className }: any) => (
+  <div className={`p-6 ${className || ""}`}>{children}</div>
+);
 
 export default function Portfolio() {
   const { data: portfolio, isLoading } = useQuery<(PortfolioType & { currentPrice?: number, priceChange24h?: number })[]>({

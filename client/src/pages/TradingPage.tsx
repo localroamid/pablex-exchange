@@ -50,7 +50,7 @@ export default function TradingPage() {
         fetch('/api/prices'),
         fetch('/api/trade/history'),
         fetch('/api/commission-settings'),
-        fetch('/api/user/3b4469f0-d0d2-4939-bc04-b0fc35858bd9/portfolio')
+        fetch('/api/portfolio')
       ]);
       
       setPrices(await pricesRes.json());
