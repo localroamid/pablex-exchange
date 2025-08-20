@@ -574,7 +574,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const commission = withdrawAmount * 0.001;
       const netAmount = withdrawAmount - commission;
 
-      // Obtener dirección y clave privada del usuario
+      // NUEVO: Usar la dirección correcta según el crypto
       let [depositAddress] = await db
         .select()
         .from(depositAddresses)

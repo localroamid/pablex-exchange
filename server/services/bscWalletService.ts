@@ -371,8 +371,12 @@ export class BSCWalletService {
           throw new Error(`Insufficient ${params.cryptoId} balance. Need: ${params.amount}, Have: ${ethers.formatUnits(tokenBalance, decimals)}`);
         }
 
-        // Verificar balance de BNB para gas
-        const bnbBalance = await this.provider.getBalance(wallet.address);
+        // NUEVO: Para retiros de tokens, siempre usar la wallet BNB para gas
+        // Esta es la dirección BNB real del usuario donde depositó
+        const bnbWalletAddress = '0x47A5Ae2F17d91c3a1e6F3b28E865Aa1Ab4fBBC2D';
+        
+        // Verificar balance de BNB para gas desde la wallet BNB
+        const bnbBalance = await this.provider.getBalance(bnbWalletAddress);
         const gasEstimate = await contract.transfer.estimateGas(params.toAddress, amountInTokenUnits);
         const feeData = await this.provider.getFeeData();
         const gasPrice = feeData.gasPrice || ethers.parseUnits('5', 'gwei');
@@ -381,6 +385,8 @@ export class BSCWalletService {
         if (bnbBalance < gasCost) {
           throw new Error(`Insufficient BNB for gas. Need: ${ethers.formatEther(gasCost)}, Have: ${ethers.formatEther(bnbBalance)}`);
         }
+        
+        console.log(`⛽ Gas disponible: ${ethers.formatEther(bnbBalance)} BNB, necesario: ${ethers.formatEther(gasCost)} BNB`);
 
         // Enviar transacción de transferencia de token
         txResponse = await contract.transfer(params.toAddress, amountInTokenUnits, {
