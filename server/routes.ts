@@ -45,11 +45,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .where(eq(portfolios.userId, userId))
         .orderBy(portfolios.cryptoId);
 
-      console.log(`📊 Portfolio encontrado: ${balances.length} cryptos para usuario ${userId}`);
-      balances.forEach(b => {
-        console.log(`💰 ${b.cryptoId}: ${b.balance}`);
-      });
-
       // Usar precios del cache si está disponible
       const currentPrices = priceCache || {
         'pablex': { price: 0.012, change24h: 0 },
@@ -72,10 +67,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       });
 
-      console.log(`✅ Portfolio respuesta: ${portfolio.length} items`);
       res.json(portfolio);
     } catch (error) {
-      console.error('❌ Error fetching portfolio:', error);
       res.status(500).json({ error: 'Failed to fetch portfolio' });
     }
   });
@@ -88,14 +81,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(priceCache);
       }
 
-      // Solo llamar CoinGecko cada 5 segundos
-      console.log('🔄 Actualizando precios desde CoinGecko...');
+      // Actualizar precios desde CoinGecko
       const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
-      console.log('✅ Precios obtenidos:', {
-        BTC: (coinGeckoData as any).bitcoin?.usd,
-        BNB: (coinGeckoData as any).binancecoin?.usd,
-        USDT: (coinGeckoData as any).tether?.usd
-      });
       
       const prices = {
         pablex: { 
@@ -156,7 +143,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error fetching prices:', error);
       
       // Fallback con precios estáticos
-      console.log('⚠️ Error CoinGecko, usando fallback');
       const fallbackPrices = {
         pablex: { price: 0.012, change24h: 0, symbol: 'PABLEX', name: 'Pablex Token' },
         bitcoin: { price: 43000, change24h: 2.5, symbol: 'BTC', name: 'Bitcoin' },

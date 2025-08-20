@@ -1347,8 +1347,8 @@
             initializeApp();
             fetchPrices();
             updateBalances(); // Carga inicial de saldos
-            setInterval(fetchPrices, 1000); // Update prices every 1 second
-            setInterval(updateBalances, 1000); // Update balances every 1 second
+            setInterval(fetchPrices, 3000); // Update prices every 3 seconds
+            setInterval(updateBalances, 2000); // Update balances every 2 seconds
         });
 
         function initializeApp() {
@@ -1651,21 +1651,18 @@
                 const portfolioResponse = await fetch(`/api/portfolio`);
                 if (portfolioResponse.ok) {
                     const portfolio = await portfolioResponse.json();
-                    console.log('📊 Saldos obtenidos:', portfolio);
-                    
-                    // Actualizar saldos usando el balance del portfolio
+                    // Actualizar saldos sin logs
                     const balances = {};
                     portfolio.forEach(item => {
                         const balance = parseFloat(item.balance);
                         balances[item.cryptoId.toUpperCase()] = balance;
-                        console.log(`💰 ${item.cryptoId.toUpperCase()}: ${balance}`);
                     });
                     
                     appState.balances = balances;
                     updatePortfolioDisplay();
                 }
             } catch (error) {
-                console.error('❌ Error actualizando saldos:', error);
+                // Silent error
             }
         }
 
