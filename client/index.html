@@ -973,6 +973,12 @@
 
     <!-- Market Stats -->
     <div class="market-stats">
+        <div class="stat-item" style="border: 1px solid #f0b90b;">
+            <span class="stat-label" style="color: #f0b90b; font-weight: bold;">🌟 PABLEX/USDT</span>
+            <span class="stat-value" style="color: #f0b90b;">$0.50</span>
+            <span class="stat-change" style="color: #0ecb81;">+0.00%</span>
+            <span class="update-indicator"></span>
+        </div>
         <div class="stat-item">
             <span class="stat-label">BTC/USDT</span>
             <span class="stat-value" id="btcPrice">Loading...</span>
@@ -984,12 +990,6 @@
             <span class="stat-value" id="ethPrice">Loading...</span>
             <span class="stat-change" id="ethChange">--</span>
             <span class="update-indicator" id="ethUpdate"></span>
-        </div>
-        <div class="stat-item">
-            <span class="stat-label">LTC/USDT</span>
-            <span class="stat-value" id="ltcPrice">Loading...</span>
-            <span class="stat-change" id="ltcChange">--</span>
-            <span class="update-indicator" id="ltcUpdate"></span>
         </div>
         <div class="stat-item">
             <span class="stat-label">Updated</span>
@@ -1151,9 +1151,9 @@
                 <div class="chart-section">
                     <div class="chart-header">
                         <div class="symbol-selector">
-                            <span class="symbol-name" id="currentSymbol">BTC/USDT</span>
-                            <span class="symbol-price" id="currentPrice">Loading...</span>
-                            <span class="price-change" id="currentChange">--</span>
+                            <span class="symbol-name" id="currentSymbol" style="color: #f0b90b; font-weight: bold;">🌟 PABLEX/USDT</span>
+                            <span class="symbol-price" id="currentPrice">$0.50</span>
+                            <span class="price-change" id="currentChange" style="color: #0ecb81;">+0.00%</span>
                         </div>
                         <div class="timeframe-buttons">
                             <button class="timeframe-btn">15m</button>
@@ -1210,6 +1210,7 @@
                         <div class="form-group">
                             <label class="form-label">Trading Pair</label>
                             <select class="form-select" id="symbolSelect">
+                                <option value="pablex" style="color: #f0b90b; font-weight: bold;">🌟 PABLEX/USDT</option>
                                 <option value="bitcoin">BTC/USDT</option>
                                 <option value="ethereum">ETH/USDT</option>
                                 <option value="litecoin">LTC/USDT</option>
@@ -1458,18 +1459,21 @@
                 BUSD: 0.00
             },
             realPrices: {
+                pablex: 0.50,  // Fixed price for your native token
                 bitcoin: 0,
                 ethereum: 0,
                 litecoin: 0
             },
             previousPrices: {
+                pablex: 0.50,
                 bitcoin: 0,
                 ethereum: 0,
                 litecoin: 0
             },
             orders: [],
-            currentSymbol: 'bitcoin',
+            currentSymbol: 'pablex',  // Start with PABLEX as default
             priceHistory: {
+                pablex: [],
                 bitcoin: [],
                 ethereum: [],
                 litecoin: []
@@ -1484,6 +1488,7 @@
 
         // Crypto to symbol mapping
         const cryptoMap = {
+            pablex: 'PABLEX',
             bitcoin: 'BTC',
             ethereum: 'ETH',
             litecoin: 'LTC'
@@ -1555,7 +1560,10 @@
             let price = 1;
             let decimals = 2;
             
-            if (currency === 'BTC') {
+            if (currency === 'PABLEX') {
+                price = 0.50; // PABLEX price
+                decimals = 8;
+            } else if (currency === 'BTC') {
                 price = appState.realPrices.bitcoin || 45000;
                 decimals = 8;
             } else if (currency === 'ETH') {
@@ -1614,12 +1622,12 @@
             }
             
             let price = 1;
-            if (currency === 'BTC') {
+            if (currency === 'PABLEX') {
+                price = 0.50; // PABLEX price
+            } else if (currency === 'BTC') {
                 price = appState.realPrices.bitcoin || 45000;
             } else if (currency === 'ETH') {
                 price = appState.realPrices.ethereum || 2800;
-            } else if (currency === 'PABLEX') {
-                price = 0.50; // PABLEX price
                 decimals = 8;
             } else if (currency === 'BNB') {
                 price = 600;
