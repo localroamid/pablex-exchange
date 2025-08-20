@@ -507,13 +507,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Procesar retiro real a BSC
   app.post('/api/withdraw', async (req, res) => {
     try {
+      console.log('🔍 Datos recibidos en /api/withdraw:', req.body);
       const { cryptoId, amount, toAddress } = req.body;
 
       // Obtener userId del usuario logueado (en tu caso es fijo)
       const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
 
+      // Debug: mostrar qué campos están presentes
+      console.log('🔍 Campos extraídos:', { cryptoId, amount, toAddress, userId });
+
       // Validaciones básicas
       if (!cryptoId || !amount || !toAddress) {
+        console.log('❌ Campos faltantes:', {
+          cryptoId: !!cryptoId,
+          amount: !!amount, 
+          toAddress: !!toAddress
+        });
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
