@@ -1465,10 +1465,10 @@
                 'totalBalance', 'availableBalance', 'btcPrice', 'ethPrice', 'ltcPrice',
                 'currentSymbol', 'currentPrice', 'currentChange', 'symbolSelect',
                 'orderAmount', 'orderPrice', 'orderQuantity', 'orderFee', 'orderTotal',
-                'buyBtn', 'sellBtn', 'usdtBalance', 'btcBalance', 'ethBalance', 'ltcBalance',
-                'btcValue', 'ethValue', 'ltcValue', 'orderHistoryContent', 'btcChange', 
-                'ethChange', 'ltcChange', 'apiStatus', 'lastUpdate', 'btcUpdate', 'ethUpdate', 
-                'ltcUpdate', 'balanceInfo', 'insufficientFundsMsg', 'depositUsdtBalance',
+                'buyBtn', 'sellBtn', 'usdtBalance', 'btcBalance', 'ethBalance',
+                'btcValue', 'ethValue', 'orderHistoryContent', 'btcChange', 
+                'ethChange', 'apiStatus', 'lastUpdate', 'btcUpdate', 'ethUpdate', 
+                'balanceInfo', 'insufficientFundsMsg', 'depositUsdtBalance',
                 'depositBtcBalance', 'depositEthBalance', 'depositBnbBalance', 'depositBusdBalance', 
                 'depositBtcValue', 'depositEthValue', 'depositBnbValue', 'depositBusdValue'
             ];
@@ -1851,9 +1851,6 @@
             if (elements.ethPrice && appState.realPrices.ethereum) {
                 elements.ethPrice.textContent = '$' + appState.realPrices.ethereum.toLocaleString(undefined, {minimumFractionDigits: 2});
             }
-            if (elements.ltcPrice && appState.realPrices.litecoin) {
-                elements.ltcPrice.textContent = '$' + appState.realPrices.litecoin.toLocaleString(undefined, {minimumFractionDigits: 2});
-            }
             
             // Last update time
             if (elements.lastUpdate && appState.lastUpdate) {
@@ -1873,7 +1870,6 @@
             if (elements.usdtBalance) elements.usdtBalance.textContent = appState.balances.USDT.toFixed(2);
             if (elements.btcBalance) elements.btcBalance.textContent = appState.balances.BTC.toFixed(8);
             if (elements.ethBalance) elements.ethBalance.textContent = appState.balances.ETH.toFixed(8);
-            if (elements.ltcBalance) elements.ltcBalance.textContent = appState.balances.LTC.toFixed(8);
             
             // Portfolio values
             if (elements.btcValue && appState.realPrices.bitcoin) {
@@ -1881,9 +1877,6 @@
             }
             if (elements.ethValue && appState.realPrices.ethereum) {
                 elements.ethValue.textContent = '≈ $' + (appState.balances.ETH * appState.realPrices.ethereum).toFixed(2);
-            }
-            if (elements.ltcValue && appState.realPrices.litecoin) {
-                elements.ltcValue.textContent = '≈ $' + (appState.balances.LTC * appState.realPrices.litecoin).toFixed(2);
             }
             
             // Button text
@@ -1895,9 +1888,8 @@
         function updatePriceChanges() {
             const history = appState.priceHistory;
             
-            ['bitcoin', 'ethereum', 'litecoin'].forEach(crypto => {
-                const elementName = crypto === 'bitcoin' ? 'btcChange' : 
-                                  crypto === 'ethereum' ? 'ethChange' : 'ltcChange';
+            ['bitcoin', 'ethereum'].forEach(crypto => {
+                const elementName = crypto === 'bitcoin' ? 'btcChange' : 'ethChange';
                 const element = elements[elementName];
                 
                 if (element && history[crypto] && history[crypto].length > 0) {
@@ -1984,10 +1976,12 @@
             
             if (side === 'buy') {
                 appState.balances.USDT -= amount;
-                appState.balances[symbol] += quantity;
+                if (appState.balances[symbol] !== undefined) {
+                    appState.balances[symbol] += quantity;
+                }
             } else {
                 const requiredQuantity = amount / price;
-                if (appState.balances[symbol] < requiredQuantity) {
+                if (appState.balances[symbol] === undefined || appState.balances[symbol] < requiredQuantity) {
                     alert('❌ Insufficient ' + symbol + ' balance');
                     return;
                 }
