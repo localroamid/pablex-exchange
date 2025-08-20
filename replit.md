@@ -1,0 +1,64 @@
+# Overview
+
+Pablex is a cryptocurrency exchange platform built with a React frontend and Express backend. The application provides trading capabilities, portfolio management, market data visualization, and administrative features for managing cryptocurrency transactions. Users can trade various cryptocurrencies, view market prices, track their portfolio performance, and manage their transaction history through a modern, responsive interface.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+The client uses React with TypeScript as the primary framework, employing a component-based architecture. The UI is built using shadcn/ui components with Radix UI primitives for accessibility and consistency. Styling is handled through Tailwind CSS with custom dark theme variables. The application uses Wouter for client-side routing and TanStack Query for server state management and caching.
+
+Key frontend decisions:
+- **Component Organization**: Components are structured in a hierarchical manner with reusable UI components in `/ui` and feature-specific components at the root level
+- **State Management**: TanStack Query handles server state with custom query functions, while local component state manages UI interactions
+- **Routing**: Wouter provides lightweight routing with authentication-based route protection
+- **Styling**: Tailwind CSS with CSS custom properties for theming, enabling consistent dark mode throughout the application
+
+## Backend Architecture
+The server implements a RESTful API using Express.js with TypeScript. The architecture follows a layered pattern with route handlers, business logic in services, and data access through a storage abstraction layer. Authentication is handled through Replit's OpenID Connect integration with session management.
+
+Core backend decisions:
+- **API Design**: RESTful endpoints with consistent JSON responses and error handling
+- **Authentication**: Replit OAuth integration with session-based authentication using PostgreSQL session storage
+- **Business Logic**: Service layer pattern for external API integrations (CoinGecko for market data)
+- **Error Handling**: Centralized error handling middleware with proper HTTP status codes
+- **Development Environment**: Vite integration for hot module replacement in development mode
+
+## Data Storage Solutions
+The application uses PostgreSQL as the primary database with Drizzle ORM for type-safe database operations. The database schema includes tables for user management, cryptocurrency definitions, portfolio tracking, transaction history, and administrative settings.
+
+Database architecture decisions:
+- **ORM Choice**: Drizzle ORM provides type safety and better developer experience compared to raw SQL
+- **Schema Design**: Normalized relational design with proper foreign key relationships
+- **Session Storage**: PostgreSQL-backed sessions for authentication persistence
+- **Migration Strategy**: Drizzle Kit handles schema migrations and database deployment
+
+## Authentication and Authorization
+Authentication is implemented using Replit's OpenID Connect provider with Passport.js strategy. Sessions are stored in PostgreSQL for scalability and persistence. The system includes role-based access control with admin privileges for certain operations.
+
+Security decisions:
+- **OAuth Integration**: Leverages Replit's identity provider for secure authentication
+- **Session Management**: Server-side session storage with secure cookie configuration
+- **Authorization**: Route-level protection with role-based access for admin functions
+- **CSRF Protection**: Implicit protection through same-site cookie policies
+
+# External Dependencies
+
+## Third-party Services
+- **CoinGecko API**: Provides real-time cryptocurrency market data, price feeds, and historical chart information
+- **Replit Authentication**: OAuth provider for user identity and authentication services
+- **Neon Database**: PostgreSQL database hosting for production deployment
+
+## Key Libraries
+- **Frontend**: React, TypeScript, TanStack Query, Wouter, Tailwind CSS, Radix UI, Chart.js
+- **Backend**: Express.js, Passport.js, Drizzle ORM, WebSocket support for Neon
+- **Database**: PostgreSQL with Neon serverless driver, connect-pg-simple for session storage
+- **Development**: Vite, ESBuild, TypeScript compiler, Drizzle Kit for migrations
+
+## Build and Deployment
+- **Build Process**: Vite handles frontend bundling, ESBuild compiles the backend for production
+- **Development**: Integrated development environment with hot reloading and error overlays
+- **Database Management**: Drizzle Kit provides migration tools and schema synchronization
