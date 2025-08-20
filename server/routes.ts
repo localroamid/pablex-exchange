@@ -90,52 +90,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(priceCache);
       }
 
-      // Obtener precio real de PABLEX desde múltiples fuentes BSC
-      let pablexPrice = 0.012; // fallback más realista
+      // PABLEX: Token muy nuevo sin datos públicos disponibles
+      // Usando precio base mientras se establece liquidez
+      let pablexPrice = 0.012; // Precio base hasta tener liquidez real
       let pablexChange = 0;
       
-      try {
-        // Intentar DexScreener primero (más confiable para BSC tokens)
-        const dexResponse = await fetch('https://api.dexscreener.com/latest/dex/tokens/0x6d71CF100cC5dECe979AB27559BEA08891226743');
-        if (dexResponse.ok) {
-          const dexData = await dexResponse.json();
-          if (dexData?.pairs && dexData.pairs.length > 0) {
-            const pair = dexData.pairs[0];
-            pablexPrice = parseFloat(pair.priceUsd) || pablexPrice;
-            pablexChange = parseFloat(pair.priceChange?.h24) || 0;
-            console.log('✅ PABLEX precio desde DexScreener:', pablexPrice);
-          }
-        }
-      } catch (error) {
-        console.log('DexScreener failed, trying other sources...');
-        
-        // Backup: PooCoin API
-        try {
-          const pooCoinResponse = await fetch('https://poocoin.app/api/tokens/0x6d71CF100cC5dECe979AB27559BEA08891226743');
-          if (pooCoinResponse.ok) {
-            const pooCoinData = await pooCoinResponse.json();
-            if (pooCoinData?.price) {
-              pablexPrice = parseFloat(pooCoinData.price);
-              console.log('✅ PABLEX precio desde PooCoin:', pablexPrice);
-            }
-          }
-        } catch (pooCoinError) {
-          console.log('Usando precio PABLEX estimado');
-        }
-      }
+      console.log('ℹ️ PABLEX: Usando precio base $0.012 - Token sin liquidez pública aún');
 
-      // Datos de CoinGecko con fallback (INCLUIR BNB Y USDT)
+      // Datos REALES de CoinGecko con fallback
       let coinGeckoData = {};
       try {
         coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
+        console.log('✅ CoinGecko precios obtenidos:', {
+          BNB: (coinGeckoData as any).binancecoin?.usd,
+          USDT: (coinGeckoData as any).tether?.usd,
+          BTC: (coinGeckoData as any).bitcoin?.usd
+        });
       } catch (error) {
-        console.log('CoinGecko limit reached, using fallback prices');
+        console.log('❌ CoinGecko error, usando fallback prices:', error instanceof Error ? error.message : 'Unknown error');
         coinGeckoData = {
-          bitcoin: { usd: 43000, usd_24h_change: 2.1 },
-          ethereum: { usd: 2600, usd_24h_change: 1.5 },
+          bitcoin: { usd: 114000, usd_24h_change: 2.1 },
+          ethereum: { usd: 4300, usd_24h_change: 1.5 },
           litecoin: { usd: 70, usd_24h_change: -0.8 },
-          binancecoin: { usd: 600, usd_24h_change: 1.2 },
-          tether: { usd: 1.0, usd_24h_change: 0.1 }
+          binancecoin: { usd: 878, usd_24h_change: 5.1 },
+          tether: { usd: 1.0, usd_24h_change: 0.01 }
         };
       }
       
