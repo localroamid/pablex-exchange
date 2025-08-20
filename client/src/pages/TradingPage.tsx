@@ -30,6 +30,8 @@ export default function TradingPage() {
   const [prices, setPrices] = useState<Prices>({});
   const [portfolios, setPortfolios] = useState<any[]>([]);
   const [commission, setCommission] = useState<any>(null);
+  const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const cryptos = [
     { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC' },
@@ -46,19 +48,26 @@ export default function TradingPage() {
 
   const loadData = async () => {
     try {
+      setIsUpdating(true);
       const [pricesRes, tradesRes, commissionRes, portfolioRes] = await Promise.all([
-        fetch('/api/prices'),
+        fetch('/api/prices', { cache: 'no-cache', headers: { 'Cache-Control': 'no-cache' } }),
         fetch('/api/trade/history'),
         fetch('/api/commission-settings'),
         fetch('/api/portfolio')
       ]);
       
-      setPrices(await pricesRes.json());
+      const newPrices = await pricesRes.json();
+      setPrices(newPrices);
       setTrades(await tradesRes.json());
       setCommission(await commissionRes.json());
       setPortfolios(await portfolioRes.json());
+      setLastUpdate(new Date());
+      
+      console.log('Precios actualizados:', newPrices);
     } catch (error) {
       console.error('Error loading data:', error);
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -375,9 +384,29 @@ export default function TradingPage() {
               border: '1px solid #374151',
               marginBottom: '20px'
             }}>
-              <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '20px' }}>
-                💰 Precios
+              <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                💰 Precios en Tiempo Real
+                <span style={{
+                  display: 'inline-block',
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  backgroundColor: isUpdating ? '#10b981' : '#6b7280',
+                  animation: isUpdating ? 'pulse 1s infinite' : 'none'
+                }}></span>
               </h3>
+              <style>
+                {`
+                  @keyframes pulse {
+                    0% { opacity: 1; }
+                    50% { opacity: 0.5; }
+                    100% { opacity: 1; }
+                  }
+                `}
+              </style>
+              <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0 0 15px 0' }}>
+                Última actualización: {lastUpdate.toLocaleTimeString()}
+              </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {cryptos.map(crypto => {
                   const price = prices[crypto.id];
