@@ -901,24 +901,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
         
-        // Agregar comisión al exchange wallet
+        // 💰 CONVERTIR COMISIÓN A USDT (SIEMPRE)
+        // Calcular valor de la comisión en USDT
+        const commissionInUSDT = commissionAmount * toPrice; // comisión * precio = valor en USD
+        
+        console.log('💳 Comisión BUY convertida a USDT:', {
+          comisionOriginal: commissionAmount,
+          moneda: toCryptoId,
+          precio: toPrice,
+          comisionEnUSDT: commissionInUSDT
+        });
+        
+        // Agregar comisión al exchange wallet EN USDT
         const [exchangeBalance] = await tx.select()
           .from(exchangeWallet)
-          .where(eq(exchangeWallet.cryptoId, toCryptoId));
+          .where(eq(exchangeWallet.cryptoId, 'usdt')); // SIEMPRE USDT
         
         if (exchangeBalance) {
           await tx.update(exchangeWallet)
             .set({
-              balance: (parseFloat(exchangeBalance.balance) + commissionAmount).toString(),
-              totalCommissions: (parseFloat(exchangeBalance.totalCommissions) + commissionAmount).toString(),
+              balance: (parseFloat(exchangeBalance.balance) + commissionInUSDT).toString(),
+              totalCommissions: (parseFloat(exchangeBalance.totalCommissions) + commissionInUSDT).toString(),
               lastUpdated: new Date()
             })
-            .where(eq(exchangeWallet.cryptoId, toCryptoId));
+            .where(eq(exchangeWallet.cryptoId, 'usdt'));
         } else {
           await tx.insert(exchangeWallet).values({
-            cryptoId: toCryptoId,
-            balance: commissionAmount.toString(),
-            totalCommissions: commissionAmount.toString()
+            cryptoId: 'usdt', // SIEMPRE USDT
+            balance: commissionInUSDT.toString(),
+            totalCommissions: commissionInUSDT.toString()
           });
         }
         
@@ -1062,24 +1073,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
         
-        // Agregar comisión al exchange wallet
+        // 💰 CONVERTIR COMISIÓN A USDT (SIEMPRE)
+        // Calcular valor de la comisión en USDT
+        const commissionInUSDT = commissionAmount * toPrice; // comisión * precio = valor en USD
+        
+        console.log('💳 Comisión SELL convertida a USDT:', {
+          comisionOriginal: commissionAmount,
+          moneda: toCryptoId,
+          precio: toPrice,
+          comisionEnUSDT: commissionInUSDT
+        });
+        
+        // Agregar comisión al exchange wallet EN USDT
         const [exchangeBalance] = await tx.select()
           .from(exchangeWallet)
-          .where(eq(exchangeWallet.cryptoId, toCryptoId));
+          .where(eq(exchangeWallet.cryptoId, 'usdt')); // SIEMPRE USDT
         
         if (exchangeBalance) {
           await tx.update(exchangeWallet)
             .set({
-              balance: (parseFloat(exchangeBalance.balance) + commissionAmount).toString(),
-              totalCommissions: (parseFloat(exchangeBalance.totalCommissions) + commissionAmount).toString(),
+              balance: (parseFloat(exchangeBalance.balance) + commissionInUSDT).toString(),
+              totalCommissions: (parseFloat(exchangeBalance.totalCommissions) + commissionInUSDT).toString(),
               lastUpdated: new Date()
             })
-            .where(eq(exchangeWallet.cryptoId, toCryptoId));
+            .where(eq(exchangeWallet.cryptoId, 'usdt'));
         } else {
           await tx.insert(exchangeWallet).values({
-            cryptoId: toCryptoId,
-            balance: commissionAmount.toString(),
-            totalCommissions: commissionAmount.toString()
+            cryptoId: 'usdt', // SIEMPRE USDT
+            balance: commissionInUSDT.toString(),
+            totalCommissions: commissionInUSDT.toString()
           });
         }
         
