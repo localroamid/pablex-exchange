@@ -1565,10 +1565,10 @@
                     appState.balances = { ...appState.balances, ...balances };
                     appState.realPrices = { 
                         pablex: { price: prices['pablex'] || 0.012 },
-                        binancecoin: { price: prices['bnb'] || 878 },
-                        tether: { price: prices['usdt'] || 1.0 },
-                        bitcoin: { price: prices['bitcoin'] || 114000 },
-                        ethereum: { price: prices['ethereum'] || 4300 }
+                        binancecoin: { price: 600.00 },
+                        tether: { price: 1.00 },
+                        bitcoin: { price: prices['bitcoin'] || 43000 },
+                        ethereum: { price: prices['ethereum'] || 2600 }
                     };
                     
                     updatePortfolioDisplay();
@@ -1590,12 +1590,12 @@
                 if (response.ok) {
                     const data = await response.json();
                     
-                    // Actualizar solo los precios, mantener la estructura
-                    if (data.pablex) appState.realPrices.pablex = { price: data.pablex.price };
-                    if (data.bnb) appState.realPrices.binancecoin = { price: data.bnb.price };
-                    if (data.usdt) appState.realPrices.tether = { price: data.usdt.price };
-                    if (data.bitcoin) appState.realPrices.bitcoin = { price: data.bitcoin.price };
-                    if (data.ethereum) appState.realPrices.ethereum = { price: data.ethereum.price };
+                    // Actualizar todos los precios con valores fijos mientras se resuelve la API de CoinGecko
+                    appState.realPrices.pablex = { price: data.pablex ? data.pablex.price : 0.012 };
+                    appState.realPrices.binancecoin = { price: 600.00 };
+                    appState.realPrices.tether = { price: 1.00 };
+                    appState.realPrices.bitcoin = { price: data.bitcoin ? data.bitcoin.price : 43000 };
+                    appState.realPrices.ethereum = { price: data.ethereum ? data.ethereum.price : 2600 };
                     
                     updatePortfolioDisplay();
                     console.log('✅ Precios actualizados');
