@@ -349,15 +349,14 @@ function Router() {
   }
 
   // Simple routing logic
-  switch (currentPath) {
-    case '/wallet':
-      return <SimpleWallet />;
-    case '/trading':
-      return <SimpleTrading />;
-    case '/history':
-      return <SimpleHistory />;
-    default:
-      return <Home />;
+  if (currentPath.includes('wallet')) {
+    return <SimpleWallet />;
+  } else if (currentPath.includes('trading')) {
+    return <SimpleTrading />;
+  } else if (currentPath.includes('history')) {
+    return <SimpleHistory />;
+  } else {
+    return <Home />;
   }
 }
 
