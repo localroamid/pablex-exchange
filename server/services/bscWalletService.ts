@@ -7,8 +7,8 @@ import * as crypto from 'crypto';
 const BSC_RPC_URL = 'https://bsc-dataseed1.binance.org/';
 const BSC_TESTNET_RPC_URL = 'https://data-seed-prebsc-1-s1.binance.org:8545/';
 
-// Usar testnet en desarrollo
-const RPC_URL = process.env.NODE_ENV === 'production' ? BSC_RPC_URL : BSC_TESTNET_RPC_URL;
+// Usar mainnet BSC para retiros reales
+const RPC_URL = BSC_RPC_URL;
 
 export class BSCWalletService {
   private provider: ethers.JsonRpcProvider;
@@ -64,25 +64,55 @@ export class BSCWalletService {
     return parseInt(hash.substring(0, 8), 16) % 2147483647;
   }
 
-  // Encriptar clave privada - versión para desarrollo
+  // Encriptar clave privada con AES-256-CBC
   private encryptPrivateKey(privateKey: string): string {
     try {
-      // Simple hash para desarrollo - no se necesita encriptación compleja aún
-      const secretKey = process.env.ENCRYPTION_KEY || 'pablex-dev-key';
-      return crypto.createHash('sha256')
-        .update(privateKey + secretKey)
-        .digest('hex');
+      const secretKey = process.env.ENCRYPTION_KEY || 'pablex-super-secret-key-32-chars!!';
+      const key = crypto.createHash('sha256').update(secretKey).digest();
+      
+      const iv = crypto.randomBytes(16);
+      const cipher = crypto.createCipheriv('aes-256-cbc', key, iv);
+      
+      let encrypted = cipher.update(privateKey, 'utf8', 'hex');
+      encrypted += cipher.final('hex');
+      
+      // Combinar IV y datos encriptados
+      return iv.toString('hex') + ':' + encrypted;
     } catch (error) {
       console.error('Error encrypting private key:', error);
-      return crypto.createHash('sha256').update(privateKey).digest('hex');
+      throw new Error('Failed to encrypt private key');
     }
   }
 
-  // Desencriptar clave privada - versión para desarrollo  
-  private decryptPrivateKey(encryptedKey: string): string {
-    // Para desarrollo, simplemente retornar el hash
-    // En producción, se implementaría desencriptación real
-    return encryptedKey;
+  // Desencriptar clave privada real
+  private decryptPrivateKey(encryptedData: string): string {
+    try {
+      // Si es un hash viejo (64 caracteres hex sin ':'), regenerar desde seed
+      if (encryptedData.length === 64 && !encryptedData.includes(':')) {
+        console.log('⚠️ Detected old hash format, regenerating from seed...');
+        throw new Error('Old hash format detected - need to regenerate address');
+      }
+
+      const secretKey = process.env.ENCRYPTION_KEY || 'pablex-super-secret-key-32-chars!!';
+      const key = crypto.createHash('sha256').update(secretKey).digest();
+      
+      const parts = encryptedData.split(':');
+      if (parts.length !== 2) {
+        throw new Error('Invalid encrypted data format');
+      }
+      
+      const iv = Buffer.from(parts[0], 'hex');
+      const encryptedText = parts[1];
+      
+      const decipher = crypto.createDecipheriv('aes-256-cbc', key, iv);
+      let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
+      decrypted += decipher.final('utf8');
+      
+      return decrypted;
+    } catch (error) {
+      console.error('Error decrypting private key:', error);
+      throw new Error('Failed to decrypt private key - may need to regenerate address');
+    }
   }
 
   // Obtener balance de dirección
@@ -379,6 +409,45 @@ export class BSCWalletService {
         gasCostUSD: '0.30'
       };
     }
+  }
+
+  // NUEVO: Migrar direcciones con claves hasheadas a encriptadas reales
+  async regenerateUserAddress(userId: string, cryptoId: string): Promise<{
+    address: string;
+    privateKey: string;
+    derivationPath: string;
+    isNew: boolean;
+  }> {
+    try {
+      console.log(`🔄 Regenerando dirección para usuario ${userId}, crypto ${cryptoId}`);
+      
+      // Crear derivation path único: m/44'/60'/0'/0/{index}
+      const userIndex = this.generateUserIndex(userId, cryptoId);
+      const derivationPath = `m/44'/60'/0'/0/${userIndex}`;
+
+      // Crear wallet desde master seed con clave privada REAL
+      const hdWallet = HDNodeWallet.fromPhrase(this.masterSeed, undefined, derivationPath);
+      
+      // Encriptar clave privada real (no hashear)
+      const encryptedPrivateKey = this.encryptPrivateKey(hdWallet.privateKey);
+
+      console.log(`✅ Nueva dirección generada: ${hdWallet.address}`);
+
+      return {
+        address: hdWallet.address,
+        privateKey: encryptedPrivateKey,
+        derivationPath: derivationPath,
+        isNew: true
+      };
+    } catch (error) {
+      console.error('Error regenerando dirección BSC:', error);
+      throw new Error('Error regenerating BSC address');
+    }
+  }
+
+  // Verificar si una clave privada es del formato viejo (hash) o nuevo (encriptada)
+  private isOldHashFormat(encryptedData: string): boolean {
+    return encryptedData.length === 64 && !encryptedData.includes(':');
   }
 }
 

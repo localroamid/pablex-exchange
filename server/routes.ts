@@ -551,7 +551,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const netAmount = withdrawAmount - commission;
 
       // Obtener dirección y clave privada del usuario
-      const [depositAddress] = await db
+      let [depositAddress] = await db
         .select()
         .from(depositAddresses)
         .where(and(
@@ -562,6 +562,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!depositAddress) {
         return res.status(404).json({ error: 'User address not found' });
+      }
+
+      // Verificar si necesita regenerar dirección (formato viejo de hash)
+      if (depositAddress.privateKey.length === 64 && !depositAddress.privateKey.includes(':')) {
+        console.log('🔄 Detectado formato viejo de clave, regenerando...');
+        
+        try {
+          const newAddressData = await bscWalletService.regenerateUserAddress(userId, cryptoId.toLowerCase());
+          
+          // Actualizar en base de datos
+          await db
+            .update(depositAddresses)
+            .set({
+              address: newAddressData.address,
+              privateKey: newAddressData.privateKey,
+              derivationPath: newAddressData.derivationPath
+            })
+            .where(and(
+              eq(depositAddresses.userId, userId),
+              eq(depositAddresses.cryptoId, cryptoId.toLowerCase())
+            ));
+
+          // Actualizar variable local
+          depositAddress = {
+            ...depositAddress,
+            address: newAddressData.address,
+            privateKey: newAddressData.privateKey,
+            derivationPath: newAddressData.derivationPath
+          };
+
+          console.log(`✅ Dirección regenerada: ${newAddressData.address}`);
+        } catch (error) {
+          console.error('Error regenerando dirección:', error);
+          return res.status(500).json({ error: 'Failed to regenerate address' });
+        }
       }
 
       // Crear registro de retiro
