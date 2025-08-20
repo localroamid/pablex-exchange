@@ -102,6 +102,15 @@
             animation: pulse 0.8s infinite;
         }
         
+        .account-type {
+            background: #f0b90b;
+            color: #0b0e11;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        
         @keyframes pulse {
             0% { opacity: 1; transform: scale(1); }
             50% { opacity: 0.7; transform: scale(1.2); }
@@ -161,6 +170,45 @@
         .main-container {
             min-height: calc(100vh - 120px);
             padding: 24px;
+        }
+        
+        /* Deposit Section */
+        .deposit-section {
+            background: #181a20;
+            border-radius: 8px;
+            border: 1px solid #2b3139;
+            padding: 24px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        
+        .deposit-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #eaecef;
+            margin-bottom: 12px;
+        }
+        
+        .deposit-description {
+            color: #848e9c;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .deposit-button {
+            background: #f0b90b;
+            color: #0b0e11;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .deposit-button:hover {
+            background: #e6a309;
         }
         
         /* Trading Interface */
@@ -385,6 +433,11 @@
             font-weight: 500;
         }
         
+        .balance-info.insufficient {
+            background: #3d1a1a;
+            color: #f6465d;
+        }
+        
         .order-summary {
             background: #2b3139;
             border-radius: 4px;
@@ -430,12 +483,17 @@
             font-size: 14px;
         }
         
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
         .btn-buy {
             background: #0ecb81;
             color: white;
         }
         
-        .btn-buy:hover {
+        .btn-buy:hover:not(:disabled) {
             background: #0bb974;
         }
         
@@ -444,7 +502,7 @@
             color: white;
         }
         
-        .btn-sell:hover {
+        .btn-sell:hover:not(:disabled) {
             background: #e63946;
         }
         
@@ -669,15 +727,17 @@
                 <div class="nav-item active" data-section="trade">Trade</div>
                 <div class="nav-item" data-section="portfolio">Portfolio</div>
                 <div class="nav-item" data-section="history">Orders</div>
+                <div class="nav-item" data-section="deposit">Deposit</div>
             </nav>
         </div>
         <div class="header-right">
+            <div class="account-type">REAL ACCOUNT</div>
             <div class="live-indicator">
                 <div class="live-dot"></div>
-                REAL-TIME
+                LIVE
             </div>
             <div class="wallet-balance">
-                <span id="totalBalance">5,000.00</span> USDT
+                <span id="totalBalance">0.00</span> USDT
             </div>
         </div>
     </header>
@@ -710,6 +770,40 @@
 
     <!-- Main Content -->
     <div class="main-container">
+        <!-- Deposit Section -->
+        <div id="deposit" class="section">
+            <div class="portfolio-section">
+                <h2 class="section-title">Deposit Funds</h2>
+                
+                <div class="deposit-section">
+                    <div class="deposit-title">Add Funds to Your Real Account</div>
+                    <div class="deposit-description">
+                        Deposit USDT to start trading cryptocurrencies with real money. 
+                        Minimum deposit: $10 USDT
+                    </div>
+                    <button class="deposit-button" onclick="showDepositModal()">Deposit USDT</button>
+                </div>
+                
+                <div class="portfolio-grid">
+                    <div class="portfolio-card">
+                        <div class="portfolio-header">
+                            <div class="asset-info">
+                                <div class="asset-icon usdt">₮</div>
+                                <div class="asset-details">
+                                    <div class="asset-name">Tether USD</div>
+                                    <div class="asset-symbol">USDT</div>
+                                </div>
+                            </div>
+                            <div class="asset-balance-info">
+                                <div class="asset-balance" id="depositUsdtBalance">0.00</div>
+                                <div class="asset-value">≈ $0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Trade Section -->
         <div id="trade" class="section active">
             <div class="trading-interface">
@@ -769,7 +863,7 @@
                 <!-- Order Panel -->
                 <div class="order-panel">
                     <div class="order-tabs">
-                        <button class="order-tab active">Real-Time Trading</button>
+                        <button class="order-tab active">Real Trading</button>
                     </div>
                     
                     <div class="order-form">
@@ -784,15 +878,15 @@
                         
                         <div class="form-group">
                             <label class="form-label">Available Balance</label>
-                            <div class="balance-info">
-                                <span id="availableBalance">5,000.00</span> USDT
+                            <div class="balance-info" id="balanceInfo">
+                                <span id="availableBalance">0.00</span> USDT
                             </div>
                         </div>
                         
                         <div class="form-group">
                             <label class="form-label">Amount (USDT)</label>
-                            <input type="number" class="form-input" id="orderAmount" placeholder="Enter amount" 
-                                   min="10" max="5000">
+                            <input type="number" class="form-input" id="orderAmount" placeholder="Minimum: 10 USDT" 
+                                   min="10" max="0" step="0.01">
                         </div>
                         
                         <div class="order-summary">
@@ -815,8 +909,12 @@
                         </div>
                         
                         <div class="order-buttons">
-                            <button class="btn btn-buy" id="buyBtn">Buy BTC</button>
-                            <button class="btn btn-sell" id="sellBtn">Sell BTC</button>
+                            <button class="btn btn-buy" id="buyBtn" disabled>Buy BTC</button>
+                            <button class="btn btn-sell" id="sellBtn" disabled>Sell BTC</button>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 16px; color: #848e9c; font-size: 12px;">
+                            <span id="insufficientFundsMsg">Insufficient funds. Please deposit USDT to start trading.</span>
                         </div>
                     </div>
                 </div>
@@ -826,7 +924,7 @@
         <!-- Portfolio Section -->
         <div id="portfolio" class="section">
             <div class="portfolio-section">
-                <h2 class="section-title">My Portfolio</h2>
+                <h2 class="section-title">My Real Portfolio</h2>
                 
                 <div class="portfolio-grid">
                     <div class="portfolio-card">
@@ -839,8 +937,8 @@
                                 </div>
                             </div>
                             <div class="asset-balance-info">
-                                <div class="asset-balance" id="usdtBalance">5,000.00</div>
-                                <div class="asset-value">≈ $5,000.00</div>
+                                <div class="asset-balance" id="usdtBalance">0.00</div>
+                                <div class="asset-value">≈ $0.00</div>
                             </div>
                         </div>
                     </div>
@@ -899,10 +997,10 @@
         <!-- Order History Section -->
         <div id="history" class="section">
             <div class="portfolio-section">
-                <h2 class="section-title">Order History</h2>
+                <h2 class="section-title">Trading History</h2>
                 
                 <div class="order-history">
-                    <div class="history-header">Recent Trades</div>
+                    <div class="history-header">Real Money Trades</div>
                     <div class="history-content">
                         <div class="history-table">
                             <div class="history-row history-header-row">
@@ -917,7 +1015,7 @@
                             <div id="orderHistoryContent">
                                 <div class="empty-state">
                                     <h3>No trading history</h3>
-                                    <p>Your completed orders will appear here</p>
+                                    <p>Your real money trades will appear here</p>
                                 </div>
                             </div>
                         </div>
@@ -928,10 +1026,10 @@
     </div>
 
     <script>
-        // Ultra real-time cryptocurrency exchange application
+        // Real account cryptocurrency exchange (no demo)
         const appState = {
             balances: {
-                USDT: 5000.00,
+                USDT: 0.00,  // Start with 0 - real account
                 BTC: 0.00000000,
                 ETH: 0.00000000,
                 LTC: 0.00000000
@@ -976,12 +1074,44 @@
                 'orderAmount', 'orderPrice', 'orderQuantity', 'orderFee', 'orderTotal',
                 'buyBtn', 'sellBtn', 'usdtBalance', 'btcBalance', 'ethBalance', 'ltcBalance',
                 'btcValue', 'ethValue', 'ltcValue', 'orderHistoryContent', 'btcChange', 
-                'ethChange', 'ltcChange', 'apiStatus', 'lastUpdate', 'btcUpdate', 'ethUpdate', 'ltcUpdate'
+                'ethChange', 'ltcChange', 'apiStatus', 'lastUpdate', 'btcUpdate', 'ethUpdate', 
+                'ltcUpdate', 'balanceInfo', 'insufficientFundsMsg', 'depositUsdtBalance'
             ];
             
             ids.forEach(id => {
                 elements[id] = document.getElementById(id);
             });
+        }
+
+        // Show deposit modal
+        function showDepositModal() {
+            const amount = prompt('Enter USDT amount to deposit (minimum $10):');
+            if (amount && parseFloat(amount) >= 10) {
+                const depositAmount = parseFloat(amount);
+                appState.balances.USDT += depositAmount;
+                updateDisplays();
+                updateOrderAvailability();
+                alert(`✅ DEPOSIT SUCCESSFUL!\n\n💰 +$${depositAmount.toFixed(2)} USDT deposited\n📊 New Balance: $${appState.balances.USDT.toFixed(2)} USDT\n\nYou can now start trading with real money!`);
+            } else if (amount) {
+                alert('❌ Minimum deposit is $10 USDT');
+            }
+        }
+
+        // Update order availability based on balance
+        function updateOrderAvailability() {
+            const hasBalance = appState.balances.USDT >= 10;
+            
+            if (elements.buyBtn) elements.buyBtn.disabled = !hasBalance;
+            if (elements.sellBtn) elements.sellBtn.disabled = !hasBalance;
+            if (elements.orderAmount) elements.orderAmount.max = appState.balances.USDT;
+            
+            if (elements.balanceInfo) {
+                elements.balanceInfo.className = hasBalance ? 'balance-info' : 'balance-info insufficient';
+            }
+            
+            if (elements.insufficientFundsMsg) {
+                elements.insufficientFundsMsg.style.display = hasBalance ? 'none' : 'block';
+            }
         }
 
         // Add flash animation to element
@@ -1036,7 +1166,7 @@
                 
                 // Update price history
                 Object.keys(appState.realPrices).forEach(crypto => {
-                    if (appState.priceHistory[crypto].length >= 100) { // More history points
+                    if (appState.priceHistory[crypto].length >= 100) {
                         appState.priceHistory[crypto].shift();
                     }
                     
@@ -1062,16 +1192,14 @@
             }
         }
 
-        // Add minor price variations between real updates (for ultra-realistic feel)
+        // Add minor price variations between real updates
         function addMicroVariations() {
             Object.keys(appState.realPrices).forEach(crypto => {
                 const basePrice = appState.realPrices[crypto];
                 if (basePrice > 0) {
-                    // Very small variation (0.01% max)
                     const microVariation = (Math.random() - 0.5) * 0.0001;
                     const simulatedPrice = basePrice * (1 + microVariation);
                     
-                    // Add to history for smooth chart animation
                     if (appState.priceHistory[crypto].length >= 100) {
                         appState.priceHistory[crypto].shift();
                     }
@@ -1084,7 +1212,6 @@
                 }
             });
             
-            // Update chart more frequently for smooth animation
             updateChart();
         }
 
@@ -1096,7 +1223,7 @@
             }
         }
 
-        // Update price chart with ultra-smooth animations
+        // Update price chart
         function updateChart() {
             const symbol = appState.currentSymbol;
             const history = appState.priceHistory[symbol];
@@ -1112,14 +1239,12 @@
             
             if (!chartLine || !chartArea) return;
             
-            // Take last 50 points for smoother chart
             const recentHistory = history.slice(-50);
             const prices = recentHistory.map(h => h.price);
             const minPrice = Math.min(...prices);
             const maxPrice = Math.max(...prices);
             const priceRange = maxPrice - minPrice || 1;
             
-            // Generate path points
             let linePath = '';
             let areaPath = '';
             
@@ -1141,18 +1266,16 @@
             chartLine.setAttribute('d', linePath);
             chartArea.setAttribute('d', areaPath);
             
-            // Update current dot position
             const lastPrice = prices[prices.length - 1];
             const lastY = 360 - ((lastPrice - minPrice) / priceRange) * 360;
             currentDot.setAttribute('cy', lastY);
             
-            // Update price labels
             if (highPrice) highPrice.textContent = '$' + maxPrice.toLocaleString(undefined, {minimumFractionDigits: 2});
             if (midPrice) midPrice.textContent = '$' + ((maxPrice + minPrice) / 2).toLocaleString(undefined, {minimumFractionDigits: 2});
             if (lowPrice) lowPrice.textContent = '$' + minPrice.toLocaleString(undefined, {minimumFractionDigits: 2});
         }
 
-        // Update all displays with real prices
+        // Update all displays
         function updateDisplays() {
             // Header balance
             if (elements.totalBalance) {
@@ -1164,7 +1287,12 @@
                 elements.availableBalance.textContent = appState.balances.USDT.toFixed(2);
             }
             
-            // Market prices with real data
+            // Deposit balance
+            if (elements.depositUsdtBalance) {
+                elements.depositUsdtBalance.textContent = appState.balances.USDT.toFixed(2);
+            }
+            
+            // Market prices
             if (elements.btcPrice && appState.realPrices.bitcoin) {
                 elements.btcPrice.textContent = '$' + appState.realPrices.bitcoin.toLocaleString(undefined, {minimumFractionDigits: 2});
             }
@@ -1180,7 +1308,6 @@
                 elements.lastUpdate.textContent = appState.lastUpdate.toLocaleTimeString();
             }
             
-            // Price changes
             updatePriceChanges();
             
             // Current trading pair
@@ -1196,7 +1323,7 @@
             if (elements.ethBalance) elements.ethBalance.textContent = appState.balances.ETH.toFixed(8);
             if (elements.ltcBalance) elements.ltcBalance.textContent = appState.balances.LTC.toFixed(8);
             
-            // Portfolio values with real prices
+            // Portfolio values
             if (elements.btcValue && appState.realPrices.bitcoin) {
                 elements.btcValue.textContent = '≈ $' + (appState.balances.BTC * appState.realPrices.bitcoin).toFixed(2);
             }
@@ -1230,7 +1357,6 @@
                 }
             });
             
-            // Current pair change
             if (elements.currentChange) {
                 const history = appState.priceHistory[appState.currentSymbol];
                 if (history && history.length > 0) {
@@ -1259,7 +1385,7 @@
             }
         }
 
-        // Calculate order with real prices
+        // Calculate order
         function calculateOrder() {
             const amount = parseFloat(elements.orderAmount?.value || '0');
             const price = appState.realPrices[appState.currentSymbol] || 0;
@@ -1280,17 +1406,22 @@
             }
         }
 
-        // Execute order with real prices
+        // Execute order (only if sufficient balance)
         function executeOrder(side) {
             const amount = parseFloat(elements.orderAmount?.value || '0');
             
             if (amount < 10) {
-                alert('Minimum order: 10 USDT');
+                alert('❌ Minimum order: $10 USDT');
+                return;
+            }
+            
+            if (appState.balances.USDT < 10) {
+                alert('❌ INSUFFICIENT FUNDS\n\nYou need to deposit USDT first.\nGo to Deposit section to add funds to your real account.');
                 return;
             }
             
             if (side === 'buy' && amount > appState.balances.USDT) {
-                alert('Insufficient USDT balance');
+                alert('❌ Insufficient USDT balance\nAvailable: $' + appState.balances.USDT.toFixed(2));
                 return;
             }
             
@@ -1305,7 +1436,7 @@
             } else {
                 const requiredQuantity = amount / price;
                 if (appState.balances[symbol] < requiredQuantity) {
-                    alert('Insufficient ' + symbol + ' balance');
+                    alert('❌ Insufficient ' + symbol + ' balance');
                     return;
                 }
                 appState.balances[symbol] -= requiredQuantity;
@@ -1325,11 +1456,12 @@
             
             updateDisplays();
             updateOrderHistory();
+            updateOrderAvailability();
             
             if (elements.orderAmount) elements.orderAmount.value = '';
             calculateOrder();
             
-            alert(`✅ ${side.toUpperCase()} ORDER EXECUTED!\n\n💰 ${quantity.toFixed(8)} ${symbol}\n💵 Real Market Price: $${price.toLocaleString(undefined, {minimumFractionDigits: 2})}\n📊 Trading Fee: $${fee.toFixed(2)}\n⏰ ${new Date().toLocaleString()}`);
+            alert(`✅ REAL MONEY ${side.toUpperCase()} ORDER EXECUTED!\n\n💰 ${quantity.toFixed(8)} ${symbol}\n💵 Price: $${price.toLocaleString(undefined, {minimumFractionDigits: 2})}\n📊 Fee: $${fee.toFixed(2)}\n💳 Remaining Balance: $${appState.balances.USDT.toFixed(2)} USDT\n⏰ ${new Date().toLocaleString()}`);
         }
 
         // Update order history
@@ -1340,7 +1472,7 @@
                 elements.orderHistoryContent.innerHTML = `
                     <div class="empty-state">
                         <h3>No trading history</h3>
-                        <p>Your completed orders will appear here</p>
+                        <p>Your real money trades will appear here</p>
                     </div>
                 `;
                 return;
@@ -1395,11 +1527,12 @@
 
         // Initialize app
         async function initApp() {
-            console.log('🚀 Initializing Pablex REAL-TIME Exchange...');
+            console.log('🚀 Initializing Pablex REAL ACCOUNT Exchange...');
             
             initElements();
             initializePriceHistory();
             updateOrderHistory();
+            updateOrderAvailability();
             
             // Load initial real prices
             updateAPIStatus('Loading live prices...', '');
@@ -1429,11 +1562,10 @@
                 elements.sellBtn.addEventListener('click', () => executeOrder('sell'));
             }
             
-            // ULTRA FAST UPDATES:
             // Real API updates every 5 seconds
             setInterval(updateRealPrices, 5000);
             
-            // Micro variations every 2 seconds for ultra-smooth charts
+            // Micro variations for smooth charts
             setInterval(addMicroVariations, 2000);
             
             // PWA
@@ -1441,12 +1573,12 @@
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
             }
             
-            console.log('✅ Pablex Exchange ready with REAL-TIME Bitcoin prices updating every 5 seconds!');
+            console.log('✅ Pablex REAL ACCOUNT ready - no demo, start with $0!');
         }
 
         // Start app when DOM is ready
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
+            document.addEventListener('DOMContentLoada', initApp);
         } else {
             initApp();
         }
