@@ -1180,28 +1180,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // ===== GESTIÓN DE GAS PARA RETIROS (SOLO PARA EL DUEÑO) =====
-  app.post('/api/admin/add-gas', async (req, res) => {
+  app.post('/api/admin/check-gas-balance', async (req, res) => {
     try {
-      const { address, amount } = req.body;
+      const { address } = req.body;
       
-      console.log('⛽ Añadiendo BNB para gas:', { address, amount });
+      console.log('🔍 Verificando balance de BNB:', { address });
       
-      // Validar que es el dueño (puedes mejorar esto con auth real)
-      const adminUserId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
-      
-      // Por ahora, simular que se añadió gas exitosamente
-      // En producción, aquí moverías BNB de una wallet master a la wallet específica
+      // Verificar balance usando bscWalletService
+      const bnbBalance = await bscWalletService.getBNBBalance(address || '0xe58DED89D3658e20E178E3c2d048467174320707');
       
       res.json({
         success: true,
-        message: `Se añadieron ${amount} BNB para gas a la wallet ${address}`,
-        gasAdded: amount,
-        address: address
+        address: address || '0xe58DED89D3658e20E178E3c2d048467174320707',
+        bnbBalance: bnbBalance,
+        hasSufficientGas: parseFloat(bnbBalance) > 0.001,
+        message: parseFloat(bnbBalance) > 0.001 ? 
+          `✅ Suficiente BNB para gas: ${bnbBalance} BNB` : 
+          `❌ Necesita más BNB para gas: ${bnbBalance} BNB`
       });
       
     } catch (error) {
-      console.error('❌ Error añadiendo gas:', error);
-      res.status(500).json({ error: 'Failed to add gas' });
+      console.error('❌ Error verificando balance:', error);
+      res.status(500).json({ error: 'Failed to check gas balance' });
     }
   });
 
