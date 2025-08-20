@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowUpDown } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -82,53 +81,47 @@ export default function TradingForm() {
 
   const getPrice = (cryptoId: string) => {
     if (cryptoId === 'usd') return 1;
-    const crypto = marketData?.find((item: MarketData) => item.id === cryptoId);
-    return crypto?.current_price || 0;
+    const market = marketData?.find(m => m.id === cryptoId);
+    return market?.current_price || 0;
   };
 
   const calculateToAmount = () => {
-    if (!fromAmount || !marketData) return "0.00";
+    if (!fromAmount || fromAmount === "0") return "0";
     
-    const fromAmountNum = parseFloat(fromAmount);
     const fromPrice = getPrice(fromCrypto);
     const toPrice = getPrice(toCrypto);
-    const commissionRate = parseFloat(commissionSettings?.settings?.tradingCommission || "0.0025");
     
-    if (fromPrice === 0 || toPrice === 0) return "0.00";
+    if (fromPrice === 0 || toPrice === 0) return "0";
     
-    const fromValueUsd = fromAmountNum * fromPrice;
-    const commission = fromValueUsd * commissionRate;
-    const netValueUsd = fromValueUsd - commission;
-    const toAmount = netValueUsd / toPrice;
+    const amount = parseFloat(fromAmount);
+    const baseAmount = amount * fromPrice;
+    const toAmount = baseAmount / toPrice;
     
-    return toAmount.toFixed(8);
+    // Apply commission
+    const commission = commissionSettings?.settings?.tradingCommission ? parseFloat(commissionSettings.settings.tradingCommission) : 0.0025;
+    const finalAmount = toAmount * (1 - commission);
+    
+    return finalAmount.toFixed(toCrypto === 'usd' ? 2 : 8);
   };
 
   const calculateCommission = () => {
-    if (!fromAmount || !marketData) return "0.00";
+    if (!fromAmount || fromAmount === "0") return "0";
     
-    const fromAmountNum = parseFloat(fromAmount);
     const fromPrice = getPrice(fromCrypto);
-    const commissionRate = parseFloat(commissionSettings?.settings?.tradingCommission || "0.0025");
+    const amount = parseFloat(fromAmount);
+    const baseAmount = amount * fromPrice;
     
-    const fromValueUsd = fromAmountNum * fromPrice;
-    const commission = fromValueUsd * commissionRate;
+    const commission = commissionSettings?.settings?.tradingCommission ? parseFloat(commissionSettings.settings.tradingCommission) : 0.0025;
+    const commissionAmount = baseAmount * commission;
     
-    return commission.toFixed(2);
+    return commissionAmount.toFixed(2);
   };
 
-  const handleSwap = () => {
-    const temp = fromCrypto;
-    setFromCrypto(toCrypto);
-    setToCrypto(temp);
-    setFromAmount("");
-  };
-
-  const handleTrade = () => {
+  const handleTrade = async () => {
     if (!fromAmount || parseFloat(fromAmount) <= 0) {
       toast({
-        title: "Error",
-        description: "Ingresa una cantidad válida",
+        title: "Monto inválido",
+        description: "Ingresa un monto válido para intercambiar",
         variant: "destructive",
       });
       return;
@@ -137,48 +130,65 @@ export default function TradingForm() {
     tradeMutation.mutate({
       fromCryptoId: fromCrypto,
       toCryptoId: toCrypto,
-      fromAmount,
+      fromAmount: fromAmount,
     });
   };
 
-  const getCryptoName = (cryptoId: string) => {
-    if (cryptoId === 'usd') return 'USD';
-    const crypto = cryptocurrencies?.find((c: Cryptocurrency) => c.id === cryptoId);
-    return crypto?.symbol?.toUpperCase() || cryptoId.toUpperCase();
+  const handleSwap = () => {
+    const temp = fromCrypto;
+    setFromCrypto(toCrypto);
+    setToCrypto(temp);
   };
 
+  const getCryptoName = (id: string) => {
+    const crypto = cryptocurrencies?.find(c => c.id === id);
+    return crypto ? `${crypto.name} (${crypto.symbol.toUpperCase()})` : id.toUpperCase();
+  };
+
+  const availableCryptos = ["usd", "bitcoin", "ethereum", "litecoin"];
+
   return (
-    <Card className="bg-dark-secondary border-border-dark" data-testid="card-trading-form">
+    <Card className="bg-dark-secondary border-border-dark">
       <CardHeader>
-        <CardTitle className="text-text-primary">Intercambio Rápido</CardTitle>
+        <CardTitle className="text-text-primary">Intercambio de Criptomonedas</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* From */}
-        <div>
-          <Label className="text-text-muted text-sm mb-2 block">Desde</Label>
-          <div className="flex space-x-2">
-            <Select value={fromCrypto} onValueChange={setFromCrypto}>
-              <SelectTrigger className="flex-1 bg-dark-tertiary border-border-dark text-text-primary">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-dark-tertiary border-border-dark">
-                <SelectItem value="usd">USD</SelectItem>
-                {cryptocurrencies?.filter((c: Cryptocurrency) => c.id !== 'usd').map((crypto: Cryptocurrency) => (
-                  <SelectItem key={crypto.id} value={crypto.id}>
-                    {crypto.symbol.toUpperCase()}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              type="number"
-              placeholder="0.00"
-              value={fromAmount}
-              onChange={(e) => setFromAmount(e.target.value)}
-              className="flex-1 bg-dark-tertiary border-border-dark text-text-primary"
-              data-testid="input-from-amount"
-            />
+      <CardContent className="space-y-6">
+        
+        {/* From Currency Selection */}
+        <div className="space-y-2">
+          <Label className="text-text-secondary">Intercambiar desde:</Label>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {availableCryptos.map((cryptoId) => (
+              <Button
+                key={cryptoId}
+                variant={fromCrypto === cryptoId ? "default" : "outline"}
+                size="sm"
+                onClick={() => setFromCrypto(cryptoId)}
+                className={
+                  fromCrypto === cryptoId
+                    ? "bg-green-accent text-white"
+                    : "border-border-dark text-text-secondary hover:bg-dark-tertiary"
+                }
+                data-testid={`button-from-${cryptoId}`}
+              >
+                {getCryptoName(cryptoId).split('(')[1]?.replace(')', '') || cryptoId.toUpperCase()}
+              </Button>
+            ))}
           </div>
+        </div>
+
+        {/* Amount Input */}
+        <div className="space-y-2">
+          <Label htmlFor="from-amount" className="text-text-secondary">Monto</Label>
+          <Input
+            id="from-amount"
+            type="number"
+            placeholder="0.00"
+            value={fromAmount}
+            onChange={(e) => setFromAmount(e.target.value)}
+            className="bg-dark-tertiary border-border-dark text-text-primary text-lg h-12"
+            data-testid="input-from-amount"
+          />
         </div>
 
         {/* Swap Button */}
@@ -194,47 +204,41 @@ export default function TradingForm() {
           </Button>
         </div>
 
-        {/* To */}
-        <div>
-          <Label className="text-text-muted text-sm mb-2 block">Hacia</Label>
-          <div className="flex space-x-2">
-            <Select value={toCrypto} onValueChange={setToCrypto}>
-              <SelectTrigger className="flex-1 bg-dark-tertiary border-border-dark text-text-primary">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-dark-tertiary border-border-dark">
-                <SelectItem value="usd">USD</SelectItem>
-                {cryptocurrencies?.filter((c: Cryptocurrency) => c.id !== 'usd').map((crypto: Cryptocurrency) => (
-                  <SelectItem key={crypto.id} value={crypto.id}>
-                    {crypto.symbol.toUpperCase()}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              type="number"
-              value={calculateToAmount()}
-              readOnly
-              className="flex-1 bg-dark-tertiary border-border-dark text-text-primary"
-              data-testid="input-to-amount"
-            />
+        {/* To Currency Selection */}
+        <div className="space-y-2">
+          <Label className="text-text-secondary">Intercambiar a:</Label>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {availableCryptos.map((cryptoId) => (
+              <Button
+                key={cryptoId}
+                variant={toCrypto === cryptoId ? "default" : "outline"}
+                size="sm"
+                onClick={() => setToCrypto(cryptoId)}
+                className={
+                  toCrypto === cryptoId
+                    ? "bg-blue-accent text-white"
+                    : "border-border-dark text-text-secondary hover:bg-dark-tertiary"
+                }
+                data-testid={`button-to-${cryptoId}`}
+              >
+                {getCryptoName(cryptoId).split('(')[1]?.replace(')', '') || cryptoId.toUpperCase()}
+              </Button>
+            ))}
           </div>
         </div>
 
-        {/* Transaction Summary */}
-        <div className="bg-dark-tertiary rounded-lg p-4 space-y-2">
-          <div className="flex justify-between items-center text-sm">
-            <span className="text-text-muted">
-              Comisión ({parseFloat(commissionSettings?.settings?.tradingCommission || "0.0025") * 100}%)
-            </span>
-            <span className="text-text-primary" data-testid="text-commission">
-              ${calculateCommission()}
+        {/* Result Display */}
+        <div className="bg-dark-tertiary p-4 rounded-lg space-y-2">
+          <div className="flex justify-between">
+            <span className="text-text-muted">Recibirás:</span>
+            <span className="text-text-primary font-medium" data-testid="text-to-amount">
+              {calculateToAmount()} {getCryptoName(toCrypto).split('(')[1]?.replace(')', '') || toCrypto.toUpperCase()}
             </span>
           </div>
-          <div className="flex justify-between items-center">
-            <span className="text-text-muted text-sm">Total a recibir</span>
-            <span className="text-text-primary font-semibold" data-testid="text-total-receive">
-              {calculateToAmount()} {getCryptoName(toCrypto)}
+          <div className="flex justify-between">
+            <span className="text-text-muted">Comisión:</span>
+            <span className="text-text-secondary text-sm" data-testid="text-commission">
+              ${calculateCommission()} USD
             </span>
           </div>
         </div>
