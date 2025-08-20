@@ -679,6 +679,193 @@
             font-weight: 600;
         }
 
+        /* Withdrawal Styles */
+        .withdrawals-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .withdrawal-form-container {
+            background: #181a20;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #2b3139;
+        }
+
+        .withdrawal-form-container h3 {
+            color: #f0b90b;
+            margin-bottom: 20px;
+        }
+
+        .withdrawal-form .form-group {
+            margin-bottom: 16px;
+        }
+
+        .withdrawal-form select {
+            width: 100%;
+            padding: 10px;
+            background: #2b3139;
+            border: 1px solid #373a41;
+            border-radius: 6px;
+            color: #eaecef;
+            font-size: 14px;
+        }
+
+        .withdrawal-form input {
+            width: 100%;
+            padding: 10px;
+            background: #2b3139;
+            border: 1px solid #373a41;
+            border-radius: 6px;
+            color: #eaecef;
+            font-size: 14px;
+        }
+
+        .address-info {
+            font-size: 12px;
+            color: #f6465d;
+            margin-top: 4px;
+        }
+
+        .amount-input-container {
+            position: relative;
+            display: flex;
+            gap: 8px;
+        }
+
+        .max-button {
+            background: #f0b90b;
+            color: #000;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            min-width: 60px;
+        }
+
+        .max-button:hover {
+            background: #d4a00a;
+        }
+
+        .withdrawal-calculation {
+            background: #2b3139;
+            border-radius: 6px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .calc-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .commission-row {
+            color: #f6465d;
+        }
+
+        .total-row {
+            font-weight: 600;
+            border-top: 1px solid #373a41;
+            padding-top: 8px;
+            margin-top: 8px;
+            color: #0ecb81;
+        }
+
+        .withdrawal-button {
+            width: 100%;
+            background: #f6465d;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .withdrawal-button:hover {
+            background: #d73946;
+        }
+
+        .withdrawal-history {
+            background: #181a20;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #2b3139;
+        }
+
+        .withdrawal-history h3 {
+            color: #f0b90b;
+            margin-bottom: 16px;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #848e9c;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .withdrawal-info {
+            grid-column: 1 / -1;
+            background: #181a20;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #2b3139;
+        }
+
+        .withdrawal-info h3 {
+            color: #f0b90b;
+            margin-bottom: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #2b3139;
+            padding: 16px;
+            border-radius: 6px;
+        }
+
+        .info-icon {
+            font-size: 24px;
+            min-width: 24px;
+        }
+
+        .info-content h4 {
+            margin: 0 0 4px 0;
+            color: #eaecef;
+            font-size: 14px;
+        }
+
+        .info-content p {
+            margin: 0;
+            color: #848e9c;
+            font-size: 13px;
+        }
+
         /* Mobile Responsive */
         @media (max-width: 768px) {
             .header {
@@ -720,6 +907,16 @@
             .trading-info {
                 grid-template-columns: 1fr;
             }
+
+            .withdrawals-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
         }
     </style>
 </head>
@@ -729,8 +926,9 @@
             <div class="logo">🌟 Pablex</div>
             <nav class="nav-menu" id="navMenu" style="display: none;">
                 <a href="#" class="nav-item" onclick="switchView('portfolio')">Portfolio</a>
-                <a href="#" class="nav-item" onclick="switchView('deposit')">Deposit</a>
                 <a href="#" class="nav-item" onclick="switchView('trading')">Trading</a>
+                <a href="#" class="nav-item" onclick="switchView('withdrawals')">Retiros</a>
+                <a href="#" class="nav-item" onclick="switchView('transactions')">Transacciones</a>
             </nav>
         </div>
         <div class="header-right">
@@ -837,6 +1035,115 @@
             </div>
             <div id="depositContent">
                 <!-- Content populated from portfolio addresses -->
+            </div>
+        </div>
+
+        <!-- Withdrawals Section -->
+        <div id="withdrawals" class="section">
+            <div class="section-header">
+                <h2>💸 Retiros</h2>
+                <p class="section-subtitle">Retira tus criptomonedas a direcciones externas</p>
+            </div>
+
+            <div class="withdrawals-container">
+                <!-- Withdrawal Form -->
+                <div class="withdrawal-form-container">
+                    <h3>🔄 Solicitar Retiro</h3>
+                    
+                    <div class="withdrawal-form">
+                        <div class="form-group">
+                            <label>Criptomoneda</label>
+                            <select id="withdrawAsset" onchange="updateWithdrawalAsset()">
+                                <option value="PABLEX">PABLEX - BSC</option>
+                                <option value="USDT">USDT - BSC</option>
+                                <option value="BNB">BNB - BSC</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Dirección de destino (BSC)</label>
+                            <input type="text" id="withdrawAddress" placeholder="0x..." maxlength="42">
+                            <div class="address-info">⚠️ Asegúrate de usar una dirección BSC válida</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Cantidad a retirar</label>
+                            <div class="amount-input-container">
+                                <input type="number" id="withdrawAmount" placeholder="0.00" step="0.000001">
+                                <button class="max-button" onclick="setMaxWithdrawal()">MAX</button>
+                            </div>
+                            <div class="balance-info">
+                                Balance disponible: <span id="withdrawBalance">0.00 PABLEX</span>
+                            </div>
+                        </div>
+
+                        <div class="withdrawal-calculation">
+                            <div class="calc-row">
+                                <span>Cantidad a retirar:</span>
+                                <span id="withdrawAmountDisplay">0.00 PABLEX</span>
+                            </div>
+                            <div class="calc-row commission-row">
+                                <span>Comisión (0.1%):</span>
+                                <span id="withdrawCommission">0.00 PABLEX</span>
+                            </div>
+                            <div class="calc-row total-row">
+                                <span>Recibirás:</span>
+                                <span id="withdrawReceive">0.00 PABLEX</span>
+                            </div>
+                        </div>
+
+                        <button class="withdrawal-button" onclick="processWithdrawal()">
+                            💸 Solicitar Retiro
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Withdrawal History -->
+                <div class="withdrawal-history">
+                    <h3>📋 Historial de Retiros</h3>
+                    <div class="history-list">
+                        <div class="history-empty">
+                            <div class="empty-icon">📝</div>
+                            <p>No tienes retiros registrados</p>
+                            <small>Tus retiros aparecerán aquí una vez procesados</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Withdrawal Info -->
+                <div class="withdrawal-info">
+                    <h3>ℹ️ Información de Retiros</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-icon">💰</div>
+                            <div class="info-content">
+                                <h4>Comisión</h4>
+                                <p>0.1% por cada retiro</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon">⏱️</div>
+                            <div class="info-content">
+                                <h4>Tiempo de procesamiento</h4>
+                                <p>5-15 minutos en BSC</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon">🔒</div>
+                            <div class="info-content">
+                                <h4>Seguridad</h4>
+                                <p>Retiros verificados automáticamente</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon">🚀</div>
+                            <div class="info-content">
+                                <h4>Red</h4>
+                                <p>Binance Smart Chain (BSC)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -1246,6 +1553,15 @@
             if (view === 'deposit') {
                 displayDepositInstructions();
             }
+
+            // Update withdrawal balances when switching to withdrawals
+            if (view === 'withdrawals') {
+                setTimeout(() => {
+                    if (document.getElementById('withdrawBalance')) {
+                        updateWithdrawalBalance();
+                    }
+                }, 100);
+            }
         }
 
         // Display portfolio
@@ -1495,12 +1811,107 @@
             }
         }
 
+        // Withdrawal Functions
+        let currentWithdrawAsset = 'PABLEX';
+
+        function updateWithdrawalAsset() {
+            const asset = document.getElementById('withdrawAsset').value;
+            currentWithdrawAsset = asset;
+            updateWithdrawalBalance();
+            calculateWithdrawal();
+        }
+
+        function updateWithdrawalBalance() {
+            const balance = appState.balances[currentWithdrawAsset] || 0;
+            document.getElementById('withdrawBalance').textContent = `${balance.toFixed(6)} ${currentWithdrawAsset}`;
+        }
+
+        function setMaxWithdrawal() {
+            const balance = appState.balances[currentWithdrawAsset] || 0;
+            document.getElementById('withdrawAmount').value = balance.toFixed(6);
+            calculateWithdrawal();
+        }
+
+        function calculateWithdrawal() {
+            const amount = parseFloat(document.getElementById('withdrawAmount').value) || 0;
+            const commission = amount * 0.001; // 0.1% commission
+            const receiveAmount = amount - commission;
+
+            document.getElementById('withdrawAmountDisplay').textContent = `${amount.toFixed(6)} ${currentWithdrawAsset}`;
+            document.getElementById('withdrawCommission').textContent = `${commission.toFixed(6)} ${currentWithdrawAsset}`;
+            document.getElementById('withdrawReceive').textContent = `${receiveAmount.toFixed(6)} ${currentWithdrawAsset}`;
+        }
+
+        function isValidBSCAddress(address) {
+            return /^0x[a-fA-F0-9]{40}$/.test(address);
+        }
+
+        function processWithdrawal() {
+            const asset = currentWithdrawAsset;
+            const address = document.getElementById('withdrawAddress').value;
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+
+            // Validations
+            if (!address) {
+                alert('Por favor ingresa una dirección de destino');
+                return;
+            }
+
+            if (!isValidBSCAddress(address)) {
+                alert('Dirección BSC inválida. Debe empezar con 0x y tener 42 caracteres');
+                return;
+            }
+
+            if (!amount || amount <= 0) {
+                alert('Por favor ingresa una cantidad válida');
+                return;
+            }
+
+            const balance = appState.balances[asset] || 0;
+            if (amount > balance) {
+                alert(`Balance insuficiente. Tienes ${balance.toFixed(6)} ${asset} disponible`);
+                return;
+            }
+
+            const commission = amount * 0.001;
+            const receiveAmount = amount - commission;
+
+            // Confirmation
+            const confirmMessage = `Confirmar retiro de ${asset}:\n\n` +
+                `Cantidad: ${amount.toFixed(6)} ${asset}\n` +
+                `Comisión (0.1%): ${commission.toFixed(6)} ${asset}\n` +
+                `Recibirás: ${receiveAmount.toFixed(6)} ${asset}\n\n` +
+                `Dirección: ${address}\n\n` +
+                `⚠️ Esta acción no se puede deshacer`;
+
+            if (confirm(confirmMessage)) {
+                alert('🚀 Sistema de retiros se implementará próximamente\n\n' +
+                      'Funciones actuales disponibles:\n' +
+                      '✅ Direcciones BSC reales generadas\n' +
+                      '✅ Depósitos automáticos detectados\n' +
+                      '✅ Trading con precios reales\n' +
+                      '✅ Validación de direcciones BSC');
+            }
+        }
+
+        // Setup withdrawal calculations
+        function setupWithdrawalCalculations() {
+            const withdrawAmount = document.getElementById('withdrawAmount');
+            if (withdrawAmount) {
+                withdrawAmount.addEventListener('input', calculateWithdrawal);
+            }
+        }
+
         // Initialize trading when document loads
         document.addEventListener('DOMContentLoaded', function() {
             setTimeout(() => {
                 if (document.getElementById('buyAmount')) {
                     setupTradingCalculations();
                     updateTradingInterface();
+                }
+                if (document.getElementById('withdrawAmount')) {
+                    setupWithdrawalCalculations();
+                    updateWithdrawalBalance();
                 }
             }, 1000);
         });
