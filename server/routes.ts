@@ -20,6 +20,7 @@ import {
 import { eq, and, desc } from "drizzle-orm";
 import * as crypto from "crypto";
 import { coinMarketCapService } from "./services/coinMarketCapService";
+import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   console.log('🚀 Iniciando servidor Pablex sin autenticación');
@@ -372,6 +373,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Obtener direcciones de depósito del usuario
+  // API para obtener transacciones del usuario
+  app.get('/api/user/:userId/transactions', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const limit = parseInt(req.query.limit as string) || 50;
+      
+      const transactions = await storage.getUserTransactions(userId, limit);
+      res.json(transactions);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch transactions' });
+    }
+  });
+
   app.get('/api/user/:userId/deposit-addresses', async (req, res) => {
     try {
       const { userId } = req.params;

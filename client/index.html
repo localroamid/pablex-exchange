@@ -1288,6 +1288,53 @@
                 </div>
             </div>
         </div>
+
+        <!-- Transactions Section -->
+        <div id="transactions" class="section">
+            <div class="section-header">
+                <h1>📊 Historial de Transacciones</h1>
+                <p>Todas tus transacciones y movimientos</p>
+            </div>
+
+            <div class="transactions-container">
+                <div class="transactions-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-content">
+                            <p>Total Transacciones</p>
+                            <p class="stat-value" id="totalTransactions">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-content">
+                            <p>Volumen Total</p>
+                            <p class="stat-value" id="totalVolume">$0.00</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚡</div>
+                        <div class="stat-content">
+                            <p>Última Transacción</p>
+                            <p class="stat-value" id="lastTransaction">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transactions-list">
+                    <div class="transactions-header">
+                        <h3>💳 Transacciones Recientes</h3>
+                        <button class="refresh-btn" onclick="loadTransactions()">🔄 Actualizar</button>
+                    </div>
+                    <div id="transactionsList" class="transactions-grid">
+                        <div class="loading-message">
+                            <div class="loading-spinner"></div>
+                            <p>Cargando transacciones...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -2020,6 +2067,95 @@
             if (withdrawAmount) {
                 withdrawAmount.addEventListener('input', calculateWithdrawal);
             }
+        }
+
+        // Load user transactions
+        async function loadTransactions() {
+            if (!appState.isLoggedIn || !appState.currentUser) return;
+
+            try {
+                const response = await fetch(`/api/user/${appState.currentUser.userId}/transactions`);
+                if (response.ok) {
+                    const transactions = await response.json();
+                    displayTransactions(transactions);
+                } else {
+                    displayNoTransactions();
+                }
+            } catch (error) {
+                displayNoTransactions();
+            }
+        }
+
+        // Display transactions in the UI
+        function displayTransactions(transactions) {
+            const transactionsList = document.getElementById('transactionsList');
+            const totalTransactions = document.getElementById('totalTransactions');
+            const totalVolume = document.getElementById('totalVolume');
+            const lastTransaction = document.getElementById('lastTransaction');
+
+            if (!transactionsList) return;
+
+            // Update stats
+            if (totalTransactions) totalTransactions.textContent = transactions.length;
+            
+            let volume = 0;
+            transactions.forEach(tx => volume += parseFloat(tx.amount || 0));
+            if (totalVolume) totalVolume.textContent = `$${volume.toFixed(2)}`;
+            
+            if (lastTransaction && transactions.length > 0) {
+                const lastTx = transactions[0];
+                const date = new Date(lastTx.createdAt).toLocaleDateString();
+                lastTransaction.textContent = date;
+            }
+
+            // Display transactions
+            if (transactions.length === 0) {
+                displayNoTransactions();
+                return;
+            }
+
+            transactionsList.innerHTML = transactions.map(tx => {
+                const date = new Date(tx.createdAt).toLocaleDateString();
+                const time = new Date(tx.createdAt).toLocaleTimeString();
+                const statusIcon = tx.status === 'completed' ? '✅' : 
+                                   tx.status === 'pending' ? '⏳' : '❌';
+                const typeIcon = tx.type === 'deposit' ? '📥' : 
+                                tx.type === 'withdrawal' ? '📤' : '🔄';
+                
+                return `
+                    <div class="transaction-card">
+                        <div class="transaction-icon">${typeIcon}</div>
+                        <div class="transaction-details">
+                            <div class="transaction-title">
+                                ${tx.type === 'deposit' ? 'Depósito' : 
+                                  tx.type === 'withdrawal' ? 'Retiro' : 'Trading'}
+                            </div>
+                            <div class="transaction-subtitle">
+                                ${tx.cryptoId ? tx.cryptoId.toUpperCase() : 'N/A'} • ${date} ${time}
+                            </div>
+                        </div>
+                        <div class="transaction-amount">
+                            <div class="amount">+${parseFloat(tx.amount || 0).toFixed(6)}</div>
+                            <div class="status">${statusIcon} ${tx.status}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Display no transactions message
+        function displayNoTransactions() {
+            const transactionsList = document.getElementById('transactionsList');
+            if (!transactionsList) return;
+
+            transactionsList.innerHTML = `
+                <div class="no-transactions">
+                    <div class="no-transactions-icon">📄</div>
+                    <h3>Sin transacciones</h3>
+                    <p>Aún no tienes transacciones registradas.</p>
+                    <p>Haz tu primer depósito o trade para comenzar.</p>
+                </div>
+            `;
         }
 
         // Initialize trading when document loads
