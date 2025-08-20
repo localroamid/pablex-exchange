@@ -9,8 +9,32 @@
     <meta name="apple-mobile-web-app-title" content="Pablex" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="manifest" href="/manifest.json" />
-    <title>Pablex - Exchange de Criptomonedas</title>
+    <title>Pablex - Advanced Cryptocurrency Exchange</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
     <style>
+      :root {
+        --primary: #10b981;
+        --primary-dark: #059669;
+        --secondary: #3b82f6;
+        --accent: #8b5cf6;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --success: #22c55e;
+        --dark-bg: #0f172a;
+        --dark-surface: #1e293b;
+        --dark-elevated: #334155;
+        --dark-border: #475569;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --glass-bg: rgba(30, 41, 59, 0.8);
+        --glass-border: rgba(71, 85, 105, 0.3);
+        --glow-primary: 0 0 20px rgba(16, 185, 129, 0.3);
+        --glow-secondary: 0 0 20px rgba(59, 130, 246, 0.3);
+      }
+      
       * {
         margin: 0;
         padding: 0;
@@ -18,702 +42,1356 @@
       }
       
       body {
+        font-family: 'Inter', sans-serif;
+        background: var(--dark-bg);
+        background-image: 
+          radial-gradient(circle at 20% 50%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+          radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+          radial-gradient(circle at 40% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+        color: var(--text-primary);
         min-height: 100vh;
-        background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
-        color: white;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         overflow-x: hidden;
       }
       
       .container {
-        max-width: 1200px;
+        max-width: 1400px;
         margin: 0 auto;
-        padding: 20px;
+        padding: 0 20px;
       }
       
+      /* Advanced Header */
       .header {
-        text-align: center;
-        padding: 30px 0;
-        border-bottom: 1px solid #374151;
-        margin-bottom: 30px;
+        backdrop-filter: blur(20px);
+        background: var(--glass-bg);
+        border-bottom: 1px solid var(--glass-border);
+        padding: 20px 0;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: var(--glow-primary);
       }
       
-      .title {
-        color: #10b981;
-        font-size: 3.5rem;
-        margin: 0;
-        font-weight: bold;
-        text-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
-        animation: glow 2s ease-in-out infinite alternate;
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 30px;
       }
       
-      @keyframes glow {
-        from { text-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
-        to { text-shadow: 0 0 30px rgba(16, 185, 129, 0.6); }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary);
+        text-shadow: var(--glow-primary);
       }
       
-      .subtitle {
-        color: #9ca3af;
-        font-size: 1.2rem;
-        margin: 10px 0;
-      }
-      
-      .status {
-        background: linear-gradient(45deg, #10b981, #059669);
-        color: white;
-        padding: 15px 30px;
-        border-radius: 50px;
-        font-weight: bold;
-        font-size: 1.1rem;
-        display: inline-block;
-        margin: 20px 0;
-        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+      .logo-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        box-shadow: var(--glow-primary);
         animation: pulse 3s ease-in-out infinite;
       }
       
       @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.05); }
+        0%, 100% { transform: scale(1); box-shadow: var(--glow-primary); }
+        50% { transform: scale(1.05); box-shadow: 0 0 30px rgba(16, 185, 129, 0.5); }
       }
       
-      .demo-mode {
-        background: linear-gradient(45deg, #fbbf24, #f59e0b);
-        color: #111827;
-        padding: 20px;
-        border-radius: 12px;
-        margin: 20px 0;
-        text-align: center;
-        box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
-      }
-      
-      .demo-title {
-        font-size: 1.5rem;
-        margin: 0 0 10px 0;
-        font-weight: bold;
-      }
-      
-      .demo-text {
-        font-size: 1rem;
+      .market-ticker {
+        display: flex;
+        gap: 30px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
         font-weight: 500;
       }
       
+      .ticker-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        animation: tickerFlow 20s linear infinite;
+      }
+      
+      @keyframes tickerFlow {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-10px); }
+      }
+      
+      .ticker-positive { color: var(--success); }
+      .ticker-negative { color: var(--danger); }
+      
+      .user-controls {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      
+      .balance-display {
+        background: linear-gradient(45deg, var(--primary), var(--primary-dark));
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+        font-size: 1.1rem;
+        box-shadow: var(--glow-primary);
+        animation: balancePulse 4s ease-in-out infinite;
+      }
+      
+      @keyframes balancePulse {
+        0%, 100% { box-shadow: var(--glow-primary); }
+        50% { box-shadow: 0 0 25px rgba(16, 185, 129, 0.6); }
+      }
+      
+      /* Advanced Navigation */
       .navigation {
+        margin: 30px 0;
+      }
+      
+      .nav-tabs {
         display: flex;
         justify-content: center;
-        gap: 20px;
-        margin: 30px 0;
-        flex-wrap: wrap;
+        gap: 2px;
+        background: var(--dark-surface);
+        border-radius: 15px;
+        padding: 6px;
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--dark-border);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       }
       
-      .nav-button {
-        background: linear-gradient(45deg, #374151, #4b5563);
-        color: white;
-        border: 2px solid #10b981;
-        padding: 15px 25px;
-        border-radius: 10px;
+      .nav-tab {
+        padding: 16px 32px;
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
         font-size: 1rem;
-        font-weight: bold;
+        border-radius: 12px;
         cursor: pointer;
-        transition: all 0.3s;
-        text-decoration: none;
-        display: inline-block;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        overflow: hidden;
       }
       
-      .nav-button:hover {
-        background: linear-gradient(45deg, #10b981, #059669);
+      .nav-tab:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: -1;
+      }
+      
+      .nav-tab.active {
+        color: var(--text-primary);
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        box-shadow: var(--glow-primary);
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
       }
       
-      .nav-button.active {
-        background: linear-gradient(45deg, #10b981, #059669);
-        border-color: #059669;
+      .nav-tab:hover:not(.active) {
+        color: var(--text-primary);
+        background: var(--dark-elevated);
+        transform: translateY(-1px);
       }
       
+      /* Content Sections */
       .content-section {
         display: none;
-        animation: fadeIn 0.5s ease-in;
+        animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        min-height: 600px;
       }
       
       .content-section.active {
         display: block;
       }
       
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
       }
       
-      .wallet-section {
-        background: linear-gradient(145deg, #1f2937, #111827);
-        border: 2px solid #10b981;
-        border-radius: 15px;
-        padding: 30px;
-        margin: 20px 0;
-      }
-      
-      .balance-card {
-        background: #10b981;
-        color: white;
-        padding: 25px;
-        border-radius: 12px;
-        text-align: center;
-        margin: 20px 0;
-        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
-      }
-      
-      .balance-amount {
-        font-size: 2.5rem;
-        font-weight: bold;
-        margin: 10px 0;
-      }
-      
-      .crypto-grid {
+      /* Dashboard Grid */
+      .dashboard-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 20px;
-        margin: 25px 0;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 25px;
+        margin: 30px 0;
       }
       
-      .crypto-card {
-        background: #374151;
-        border-radius: 10px;
+      .card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 30px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      
+      .card:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        border-color: var(--primary);
+      }
+      
+      .card:hover:before {
+        opacity: 1;
+      }
+      
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+      }
+      
+      .card-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      
+      .card-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(45deg, var(--primary), var(--secondary));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        box-shadow: var(--glow-primary);
+      }
+      
+      /* Advanced Portfolio Display */
+      .portfolio-summary {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        margin: -30px -30px 30px -30px;
+        padding: 30px;
+        color: white;
+        border-radius: 20px 20px 0 0;
+      }
+      
+      .portfolio-value {
+        font-size: 3rem;
+        font-weight: 800;
+        font-family: 'JetBrains Mono', monospace;
+        margin-bottom: 10px;
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+      }
+      
+      .portfolio-change {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+      
+      .crypto-assets {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 25px;
+      }
+      
+      .crypto-asset {
+        background: var(--dark-surface);
+        border-radius: 15px;
         padding: 20px;
-        text-align: center;
-        border: 2px solid transparent;
-        transition: all 0.3s;
+        border: 1px solid var(--dark-border);
+        transition: all 0.3s ease;
         cursor: pointer;
       }
       
-      .crypto-card:hover {
-        border-color: #10b981;
-        transform: translateY(-3px);
+      .crypto-asset:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
       }
       
-      .crypto-icon {
-        font-size: 2.5rem;
-        margin: 0 0 15px 0;
-        display: block;
+      .asset-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
       }
       
-      .crypto-name {
+      .asset-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      
+      .asset-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         font-size: 1.2rem;
         font-weight: bold;
-        color: #10b981;
-        margin: 0 0 10px 0;
       }
       
-      .crypto-price {
-        font-size: 1.5rem;
-        font-weight: bold;
-        color: #3b82f6;
-        margin: 0 0 10px 0;
+      .btc-icon { background: linear-gradient(45deg, #f7931a, #ff6b1a); }
+      .eth-icon { background: linear-gradient(45deg, #627eea, #3c4ad6); }
+      .ltc-icon { background: linear-gradient(45deg, #bfbbbb, #87ceeb); }
+      .usd-icon { background: linear-gradient(45deg, #22c55e, #16a34a); }
+      
+      .asset-name {
+        font-weight: 600;
+        color: var(--text-primary);
       }
       
-      .crypto-change {
+      .asset-symbol {
+        color: var(--text-secondary);
         font-size: 0.9rem;
-        padding: 5px 10px;
+      }
+      
+      .asset-price {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+        color: var(--primary);
+      }
+      
+      .asset-balance {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      
+      .balance-amount {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--text-primary);
+      }
+      
+      .balance-value {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+      }
+      
+      /* Advanced Trading Interface */
+      .trading-interface {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 30px;
+        margin: 30px 0;
+      }
+      
+      .price-chart {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
         border-radius: 20px;
-        background: #059669;
-      }
-      
-      .trading-section {
-        background: linear-gradient(145deg, #1f2937, #111827);
-        border: 2px solid #3b82f6;
-        border-radius: 15px;
         padding: 30px;
-        margin: 20px 0;
+        min-height: 500px;
       }
       
-      .trading-form {
-        background: #374151;
-        padding: 25px;
-        border-radius: 12px;
-        margin: 20px 0;
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+      }
+      
+      .chart-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      
+      .timeframe-selector {
+        display: flex;
+        gap: 5px;
+        background: var(--dark-surface);
+        border-radius: 10px;
+        padding: 4px;
+      }
+      
+      .timeframe-btn {
+        padding: 8px 16px;
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-weight: 500;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      
+      .timeframe-btn.active {
+        background: var(--primary);
+        color: white;
+      }
+      
+      .trading-panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 30px;
+        height: fit-content;
+      }
+      
+      .trade-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
       }
       
       .form-group {
-        margin: 15px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
       }
       
       .form-label {
-        display: block;
-        color: #d1d5db;
-        margin: 0 0 8px 0;
-        font-weight: bold;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
       }
       
       .form-input, .form-select {
-        width: 100%;
-        padding: 12px 15px;
-        border: 2px solid #4b5563;
-        border-radius: 8px;
-        background: #1f2937;
-        color: white;
+        padding: 16px;
+        background: var(--dark-surface);
+        border: 2px solid var(--dark-border);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-family: 'JetBrains Mono', monospace;
         font-size: 1rem;
-        transition: border-color 0.3s;
+        transition: all 0.3s ease;
       }
       
       .form-input:focus, .form-select:focus {
         outline: none;
-        border-color: #10b981;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
       }
       
-      .trade-button {
-        background: linear-gradient(45deg, #3b82f6, #1d4ed8);
-        color: white;
-        border: none;
-        padding: 15px 30px;
-        border-radius: 10px;
-        font-size: 1.1rem;
-        font-weight: bold;
-        cursor: pointer;
-        transition: all 0.3s;
-        width: 100%;
-        margin: 20px 0;
-      }
-      
-      .trade-button:hover {
-        transform: scale(1.02);
-        box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
-      }
-      
-      .history-section {
-        background: linear-gradient(145deg, #1f2937, #111827);
-        border: 2px solid #8b5cf6;
-        border-radius: 15px;
-        padding: 30px;
-        margin: 20px 0;
-      }
-      
-      .transaction-list {
-        background: #374151;
+      .trade-summary {
+        background: var(--dark-surface);
         border-radius: 12px;
         padding: 20px;
         margin: 20px 0;
+        border: 1px solid var(--dark-border);
       }
       
-      .transaction-item {
+      .summary-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 15px;
-        border-bottom: 1px solid #4b5563;
-        margin: 10px 0;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--dark-border);
       }
       
-      .transaction-item:last-child {
+      .summary-row:last-child {
         border-bottom: none;
+        font-weight: 600;
+        color: var(--primary);
       }
       
-      .transaction-type {
-        font-weight: bold;
-        color: #10b981;
+      .trade-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 25px;
       }
       
-      .transaction-amount {
-        font-weight: bold;
-        color: #3b82f6;
-      }
-      
-      .pwa-info {
-        background: linear-gradient(45deg, #1e40af, #3730a3);
-        padding: 25px;
-        border-radius: 15px;
-        margin: 30px 0;
-        text-align: center;
-        box-shadow: 0 8px 25px rgba(30, 64, 175, 0.3);
-      }
-      
-      .pwa-title {
-        color: white;
-        font-size: 1.5rem;
-        margin: 0 0 15px 0;
-        font-weight: bold;
-      }
-      
-      .pwa-desc {
-        color: #e0e7ff;
+      .btn {
+        padding: 16px 24px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
         font-size: 1rem;
-        line-height: 1.6;
-        margin: 0;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        position: relative;
+        overflow: hidden;
       }
       
-      .footer {
+      .btn:before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+      }
+      
+      .btn:hover:before {
+        left: 100%;
+      }
+      
+      .btn-buy {
+        background: linear-gradient(45deg, var(--success), #16a34a);
+        color: white;
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+      }
+      
+      .btn-buy:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(34, 197, 94, 0.4);
+      }
+      
+      .btn-sell {
+        background: linear-gradient(45deg, var(--danger), #dc2626);
+        color: white;
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+      }
+      
+      .btn-sell:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+      }
+      
+      /* Advanced Transaction History */
+      .transaction-table {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 30px 0;
+      }
+      
+      .table-header {
+        background: var(--dark-surface);
+        padding: 20px 30px;
+        font-weight: 600;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--dark-border);
+      }
+      
+      .table-content {
+        max-height: 400px;
+        overflow-y: auto;
+      }
+      
+      .transaction-item {
+        display: grid;
+        grid-template-columns: 80px 1fr 120px 120px 100px 120px;
+        gap: 20px;
+        padding: 20px 30px;
+        border-bottom: 1px solid var(--dark-border);
+        transition: all 0.2s ease;
+        align-items: center;
+      }
+      
+      .transaction-item:hover {
+        background: var(--dark-surface);
+      }
+      
+      .tx-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
         text-align: center;
-        margin: 50px 0 30px 0;
-        color: #6b7280;
-        border-top: 1px solid #374151;
-        padding: 30px 0;
+      }
+      
+      .status-completed {
+        background: rgba(34, 197, 94, 0.2);
+        color: var(--success);
+        border: 1px solid var(--success);
+      }
+      
+      .status-pending {
+        background: rgba(245, 158, 11, 0.2);
+        color: var(--warning);
+        border: 1px solid var(--warning);
+      }
+      
+      .tx-type {
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      
+      .type-buy { color: var(--success); }
+      .type-sell { color: var(--danger); }
+      .type-deposit { color: var(--primary); }
+      .type-withdrawal { color: var(--warning); }
+      
+      .tx-amount {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+      }
+      
+      .tx-price, .tx-total, .tx-fee {
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--text-secondary);
+      }
+      
+      .tx-date {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+      
+      /* Responsive Design */
+      @media (max-width: 1200px) {
+        .trading-interface {
+          grid-template-columns: 1fr;
+        }
+        
+        .trading-panel {
+          order: -1;
+        }
       }
       
       @media (max-width: 768px) {
-        .title {
-          font-size: 2.5rem;
-        }
-        
-        .navigation {
-          flex-direction: column;
-          align-items: center;
-        }
-        
-        .nav-button {
-          width: 200px;
-        }
-        
         .container {
-          padding: 15px;
+          padding: 0 15px;
         }
         
-        .balance-amount {
+        .header-content {
+          flex-direction: column;
+          gap: 20px;
+        }
+        
+        .market-ticker {
+          flex-wrap: wrap;
+          gap: 15px;
+        }
+        
+        .nav-tabs {
+          flex-direction: column;
+          gap: 10px;
+        }
+        
+        .nav-tab {
+          justify-content: center;
+        }
+        
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+        
+        .crypto-assets {
+          grid-template-columns: 1fr;
+        }
+        
+        .transaction-item {
+          grid-template-columns: 1fr;
+          text-align: left;
+        }
+        
+        .portfolio-value {
           font-size: 2rem;
+        }
+        
+        .logo {
+          font-size: 1.5rem;
+        }
+        
+        .trade-buttons {
+          grid-template-columns: 1fr;
+        }
+      }
+      
+      @media (max-width: 480px) {
+        .card {
+          padding: 20px;
+        }
+        
+        .portfolio-summary {
+          margin: -20px -20px 20px -20px;
+          padding: 20px;
+        }
+        
+        .portfolio-value {
+          font-size: 1.8rem;
+        }
+        
+        .trading-panel, .price-chart {
+          padding: 20px;
         }
       }
     </style>
   </head>
   <body>
     <div class="container">
+      <!-- Advanced Header -->
       <header class="header">
-        <h1 class="title">🚀 Pablex</h1>
-        <p class="subtitle">Exchange de Criptomonedas</p>
-        <div class="status">✅ APLICACIÓN FUNCIONANDO</div>
-        
-        <div class="demo-mode">
-          <h3 class="demo-title">🎮 MODO DEMO - TOTALMENTE FUNCIONAL</h3>
-          <p class="demo-text">
-            <strong>¡Sin registro necesario!</strong><br>
-            Fondos de prueba: $5,000 USD • Todas las funciones activas
-          </p>
+        <div class="header-content">
+          <div class="logo">
+            <div class="logo-icon">🚀</div>
+            <span>Pablex</span>
+          </div>
+          
+          <div class="market-ticker">
+            <div class="ticker-item">
+              <span>₿ BTC</span>
+              <span class="ticker-positive">$45,230</span>
+              <span class="ticker-positive">+2.5%</span>
+            </div>
+            <div class="ticker-item">
+              <span>Ξ ETH</span>
+              <span class="ticker-positive">$2,890</span>
+              <span class="ticker-positive">+1.8%</span>
+            </div>
+            <div class="ticker-item">
+              <span>Ł LTC</span>
+              <span class="ticker-negative">$180</span>
+              <span class="ticker-negative">-0.3%</span>
+            </div>
+          </div>
+          
+          <div class="user-controls">
+            <div class="balance-display">
+              💰 $<span id="totalBalance">5,000.00</span>
+            </div>
+          </div>
         </div>
       </header>
-      
+
+      <!-- Advanced Navigation -->
       <nav class="navigation">
-        <button class="nav-button active" onclick="showSection('wallet')">💰 Billetera</button>
-        <button class="nav-button" onclick="showSection('trading')">🔄 Trading</button>
-        <button class="nav-button" onclick="showSection('history')">📊 Historial</button>
+        <div class="nav-tabs">
+          <button class="nav-tab active" onclick="showSection('dashboard')">
+            <span>📊</span> Dashboard
+          </button>
+          <button class="nav-tab" onclick="showSection('trading')">
+            <span>📈</span> Trading
+          </button>
+          <button class="nav-tab" onclick="showSection('portfolio')">
+            <span>💼</span> Portfolio
+          </button>
+          <button class="nav-tab" onclick="showSection('history')">
+            <span>📋</span> History
+          </button>
+          <button class="nav-tab" onclick="showSection('analytics')">
+            <span>📊</span> Analytics
+          </button>
+        </div>
       </nav>
-      
-      <!-- Sección Billetera -->
-      <div id="wallet" class="content-section active">
-        <div class="wallet-section">
-          <h2 style="color: #10b981; font-size: 2rem; margin: 0 0 20px 0; text-align: center;">
-            💰 Mi Billetera Digital
-          </h2>
-          
-          <div class="balance-card">
-            <h3 style="margin: 0; font-size: 1.2rem;">Saldo Total</h3>
-            <div class="balance-amount">$5,000.00</div>
-            <p style="margin: 0; opacity: 0.9;">Dólares Estadounidenses</p>
-          </div>
-          
-          <div class="crypto-grid">
-            <div class="crypto-card">
-              <div class="crypto-icon">₿</div>
-              <div class="crypto-name">Bitcoin</div>
-              <div class="crypto-price">0.00000</div>
-              <div class="crypto-change">+0.00%</div>
+
+      <!-- Dashboard Section -->
+      <div id="dashboard" class="content-section active">
+        <div class="dashboard-grid">
+          <!-- Portfolio Overview -->
+          <div class="card">
+            <div class="portfolio-summary">
+              <div class="portfolio-value">$<span id="portfolioValue">5,000.00</span></div>
+              <div class="portfolio-change">
+                <span>📈</span>
+                <span>+$0.00 (0.00%)</span>
+                <span>24h</span>
+              </div>
             </div>
             
-            <div class="crypto-card">
-              <div class="crypto-icon">Ξ</div>
-              <div class="crypto-name">Ethereum</div>
-              <div class="crypto-price">0.00000</div>
-              <div class="crypto-change">+0.00%</div>
-            </div>
-            
-            <div class="crypto-card">
-              <div class="crypto-icon">Ł</div>
-              <div class="crypto-name">Litecoin</div>
-              <div class="crypto-price">0.00000</div>
-              <div class="crypto-change">+0.00%</div>
+            <div class="crypto-assets">
+              <div class="crypto-asset" onclick="selectAsset('USD')">
+                <div class="asset-header">
+                  <div class="asset-info">
+                    <div class="asset-icon usd-icon">$</div>
+                    <div>
+                      <div class="asset-name">US Dollar</div>
+                      <div class="asset-symbol">USD</div>
+                    </div>
+                  </div>
+                  <div class="asset-price">$1.00</div>
+                </div>
+                <div class="asset-balance">
+                  <div class="balance-amount" id="usdBalance">5,000.00</div>
+                  <div class="balance-value">$5,000.00</div>
+                </div>
+              </div>
+              
+              <div class="crypto-asset" onclick="selectAsset('BTC')">
+                <div class="asset-header">
+                  <div class="asset-info">
+                    <div class="asset-icon btc-icon">₿</div>
+                    <div>
+                      <div class="asset-name">Bitcoin</div>
+                      <div class="asset-symbol">BTC</div>
+                    </div>
+                  </div>
+                  <div class="asset-price">$45,230</div>
+                </div>
+                <div class="asset-balance">
+                  <div class="balance-amount" id="btcBalance">0.00000000</div>
+                  <div class="balance-value">$0.00</div>
+                </div>
+              </div>
+              
+              <div class="crypto-asset" onclick="selectAsset('ETH')">
+                <div class="asset-header">
+                  <div class="asset-info">
+                    <div class="asset-icon eth-icon">Ξ</div>
+                    <div>
+                      <div class="asset-name">Ethereum</div>
+                      <div class="asset-symbol">ETH</div>
+                    </div>
+                  </div>
+                  <div class="asset-price">$2,890</div>
+                </div>
+                <div class="asset-balance">
+                  <div class="balance-amount" id="ethBalance">0.00000000</div>
+                  <div class="balance-value">$0.00</div>
+                </div>
+              </div>
+              
+              <div class="crypto-asset" onclick="selectAsset('LTC')">
+                <div class="asset-header">
+                  <div class="asset-info">
+                    <div class="asset-icon ltc-icon">Ł</div>
+                    <div>
+                      <div class="asset-name">Litecoin</div>
+                      <div class="asset-symbol">LTC</div>
+                    </div>
+                  </div>
+                  <div class="asset-price">$180</div>
+                </div>
+                <div class="asset-balance">
+                  <div class="balance-amount" id="ltcBalance">0.00000000</div>
+                  <div class="balance-value">$0.00</div>
+                </div>
+              </div>
             </div>
           </div>
           
-          <div style="text-align: center; margin: 30px 0;">
-            <button class="trade-button" onclick="showSection('trading')" style="max-width: 300px;">
-              🔄 Comenzar Trading
-            </button>
+          <!-- Quick Actions -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="card-icon">⚡</div>
+                Quick Actions
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+              <button class="btn btn-buy" onclick="showSection('trading')">
+                Buy Crypto
+              </button>
+              <button class="btn btn-sell" onclick="showSection('trading')">
+                Sell Crypto
+              </button>
+            </div>
           </div>
         </div>
       </div>
-      
-      <!-- Sección Trading -->
+
+      <!-- Advanced Trading Section -->
       <div id="trading" class="content-section">
-        <div class="trading-section">
-          <h2 style="color: #3b82f6; font-size: 2rem; margin: 0 0 20px 0; text-align: center;">
-            🔄 Centro de Trading
-          </h2>
-          
-          <div class="crypto-grid" style="margin: 30px 0;">
-            <div class="crypto-card" onclick="selectCrypto('BTC', '$45,230')">
-              <div class="crypto-icon">₿</div>
-              <div class="crypto-name">Bitcoin</div>
-              <div class="crypto-price">$45,230</div>
-              <div class="crypto-change">+2.5%</div>
+        <div class="trading-interface">
+          <div class="price-chart">
+            <div class="chart-header">
+              <div class="chart-title">Price Chart</div>
+              <div class="timeframe-selector">
+                <button class="timeframe-btn active">1H</button>
+                <button class="timeframe-btn">4H</button>
+                <button class="timeframe-btn">1D</button>
+                <button class="timeframe-btn">1W</button>
+                <button class="timeframe-btn">1M</button>
+              </div>
             </div>
-            
-            <div class="crypto-card" onclick="selectCrypto('ETH', '$2,890')">
-              <div class="crypto-icon">Ξ</div>
-              <div class="crypto-name">Ethereum</div>
-              <div class="crypto-price">$2,890</div>
-              <div class="crypto-change">+1.8%</div>
-            </div>
-            
-            <div class="crypto-card" onclick="selectCrypto('LTC', '$180')">
-              <div class="crypto-icon">Ł</div>
-              <div class="crypto-name">Litecoin</div>
-              <div class="crypto-price">$180</div>
-              <div class="crypto-change">-0.3%</div>
-            </div>
+            <canvas id="priceChart" width="100%" height="300"></canvas>
           </div>
           
-          <div class="trading-form">
-            <h3 style="color: #10b981; margin: 0 0 20px 0; text-align: center;">Realizar Intercambio</h3>
-            
-            <div class="form-group">
-              <label class="form-label">Seleccionar Criptomoneda:</label>
-              <select class="form-select" id="cryptoSelect">
-                <option value="BTC">Bitcoin (BTC)</option>
-                <option value="ETH">Ethereum (ETH)</option>
-                <option value="LTC">Litecoin (LTC)</option>
-              </select>
+          <div class="trading-panel">
+            <div class="card-header">
+              <div class="card-title">
+                <div class="card-icon">💱</div>
+                Trade
+              </div>
             </div>
             
-            <div class="form-group">
-              <label class="form-label">Tipo de Operación:</label>
-              <select class="form-select">
-                <option value="buy">Comprar</option>
-                <option value="sell">Vender</option>
-              </select>
+            <div class="trade-form">
+              <div class="form-group">
+                <label class="form-label">Select Cryptocurrency</label>
+                <select class="form-select" id="cryptoSelect">
+                  <option value="BTC">Bitcoin (BTC)</option>
+                  <option value="ETH">Ethereum (ETH)</option>
+                  <option value="LTC">Litecoin (LTC)</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Trade Type</label>
+                <select class="form-select" id="tradeType">
+                  <option value="buy">Buy</option>
+                  <option value="sell">Sell</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Amount (USD)</label>
+                <input type="number" class="form-input" id="tradeAmount" placeholder="0.00" min="1" max="5000" oninput="updateTradeSummary()">
+              </div>
+              
+              <div class="trade-summary">
+                <div class="summary-row">
+                  <span>Price:</span>
+                  <span id="currentPrice">$45,230.00</span>
+                </div>
+                <div class="summary-row">
+                  <span>Amount:</span>
+                  <span id="cryptoAmount">0.00000000</span>
+                </div>
+                <div class="summary-row">
+                  <span>Fee (0.25%):</span>
+                  <span id="tradeFee">$0.00</span>
+                </div>
+                <div class="summary-row">
+                  <span>Total:</span>
+                  <span id="tradeTotal">$0.00</span>
+                </div>
+              </div>
+              
+              <div class="trade-buttons">
+                <button class="btn btn-buy" onclick="executeTrade('buy')">
+                  Buy Crypto
+                </button>
+                <button class="btn btn-sell" onclick="executeTrade('sell')">
+                  Sell Crypto
+                </button>
+              </div>
             </div>
-            
-            <div class="form-group">
-              <label class="form-label">Cantidad en USD:</label>
-              <input type="number" class="form-input" placeholder="Ingrese la cantidad" min="1" max="5000">
-            </div>
-            
-            <div style="background: #4b5563; padding: 15px; border-radius: 8px; margin: 15px 0;">
-              <p style="color: #d1d5db; margin: 0; font-size: 0.9rem;">
-                💡 <strong>Comisión:</strong> 0.25% por transacción<br>
-                💰 <strong>Saldo disponible:</strong> $5,000.00 USD
-              </p>
-            </div>
-            
-            <button class="trade-button" onclick="executeTrade()">
-              ⚡ Ejecutar Operación
-            </button>
           </div>
         </div>
       </div>
-      
-      <!-- Sección Historial -->
+
+      <!-- Portfolio Section -->
+      <div id="portfolio" class="content-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon">💼</div>
+              My Portfolio
+            </div>
+          </div>
+          <!-- Portfolio content will be similar to dashboard but more detailed -->
+          <div id="portfolioDetails">
+            <!-- Dynamic content will be loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- History Section -->
       <div id="history" class="content-section">
-        <div class="history-section">
-          <h2 style="color: #8b5cf6; font-size: 2rem; margin: 0 0 20px 0; text-align: center;">
-            📊 Historial de Transacciones
-          </h2>
-          
-          <div class="transaction-list">
-            <h3 style="color: #10b981; margin: 0 0 20px 0;">Transacciones Recientes</h3>
-            
-            <div id="transactionList">
-              <div style="text-align: center; color: #9ca3af; padding: 40px;">
-                <div style="font-size: 3rem; margin: 0 0 20px 0;">📈</div>
-                <h4>¡Comienza a hacer trading!</h4>
-                <p>Tus transacciones aparecerán aquí una vez que realices tu primera operación.</p>
-              </div>
+        <div class="transaction-table">
+          <div class="table-header">
+            <div class="card-title">
+              <div class="card-icon">📋</div>
+              Transaction History
             </div>
           </div>
-          
-          <div style="background: #374151; padding: 20px; border-radius: 12px; margin: 20px 0;">
-            <h4 style="color: #10b981; margin: 0 0 15px 0;">📈 Resumen de la Cuenta</h4>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
-              <div style="text-align: center;">
-                <div style="font-size: 1.5rem; font-weight: bold; color: #3b82f6;">$5,000</div>
-                <div style="font-size: 0.9rem; color: #9ca3af;">Saldo Total</div>
-              </div>
-              <div style="text-align: center;">
-                <div style="font-size: 1.5rem; font-weight: bold; color: #10b981;">$0.00</div>
-                <div style="font-size: 0.9rem; color: #9ca3af;">Ganancias</div>
-              </div>
-              <div style="text-align: center;">
-                <div style="font-size: 1.5rem; font-weight: bold; color: #8b5cf6;">0</div>
-                <div style="font-size: 0.9rem; color: #9ca3af;">Operaciones</div>
-              </div>
+          <div class="table-content" id="transactionHistory">
+            <div style="text-align: center; padding: 60px 30px; color: var(--text-secondary);">
+              <div style="font-size: 4rem; margin-bottom: 20px;">📈</div>
+              <h3>Start Trading to See Your History</h3>
+              <p>All your transactions will appear here once you make your first trade.</p>
             </div>
           </div>
         </div>
       </div>
-      
-      <div class="pwa-info">
-        <h3 class="pwa-title">📱 Aplicación PWA para Android</h3>
-        <p class="pwa-desc">
-          Pablex funciona como una Progressive Web App (PWA). Puedes instalarla 
-          en tu teléfono Android como una aplicación nativa. En Chrome, busca 
-          "Agregar a pantalla de inicio" en el menú ⋮ del navegador.
-        </p>
-      </div>
-      
-      <footer class="footer">
-        <div>
-          <h4 style="color: #10b981; margin: 0 0 10px 0;">Pablex Exchange 2024</h4>
-          <p style="margin: 5px 0;">🔒 Seguro • ⚡ Rápido • 📱 Mobile-Ready</p>
-          <p style="font-size: 0.9rem; margin: 10px 0;">
-            Comisiones: 0.25% Trading | 0.1% Retiros | Modo Demo Activo
-          </p>
+
+      <!-- Analytics Section -->
+      <div id="analytics" class="content-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-icon">📊</div>
+              Portfolio Analytics
+            </div>
+          </div>
+          <canvas id="analyticsChart" width="100%" height="300"></canvas>
         </div>
-      </footer>
+      </div>
     </div>
 
     <script>
-      console.log('✅ Pablex Exchange Demo cargado correctamente');
+      console.log('🚀 Pablex Advanced Exchange Loading...');
       
-      // Variables globales
-      let currentBalance = 5000.00;
-      let transactions = [];
+      // Global State
+      const state = {
+        balances: {
+          USD: 5000.00,
+          BTC: 0,
+          ETH: 0,
+          LTC: 0
+        },
+        prices: {
+          BTC: 45230,
+          ETH: 2890,
+          LTC: 180,
+          USD: 1
+        },
+        transactions: [],
+        currentAsset: 'BTC'
+      };
       
-      // Navegación entre secciones
+      // Initialize Charts
+      let priceChart, analyticsChart;
+      
+      function initializeCharts() {
+        // Price Chart
+        const ctx1 = document.getElementById('priceChart').getContext('2d');
+        const now = Date.now();
+        const hourInMs = 60 * 60 * 1000;
+        
+        const priceData = [];
+        for (let i = 23; i >= 0; i--) {
+          const time = now - (i * hourInMs);
+          const basePrice = state.prices[state.currentAsset];
+          const variation = (Math.random() - 0.5) * 0.1;
+          priceData.push({
+            x: time,
+            y: basePrice * (1 + variation)
+          });
+        }
+        
+        priceChart = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            datasets: [{
+              label: state.currentAsset + ' Price',
+              data: priceData,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              borderWidth: 3,
+              fill: true,
+              tension: 0.4,
+              pointRadius: 0,
+              pointHoverRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false
+              }
+            },
+            scales: {
+              x: {
+                type: 'time',
+                time: {
+                  unit: 'hour',
+                  displayFormats: {
+                    hour: 'HH:mm'
+                  }
+                },
+                grid: {
+                  color: '#475569'
+                },
+                ticks: {
+                  color: '#94a3b8'
+                }
+              },
+              y: {
+                grid: {
+                  color: '#475569'
+                },
+                ticks: {
+                  color: '#94a3b8',
+                  callback: function(value) {
+                    return '$' + value.toLocaleString();
+                  }
+                }
+              }
+            },
+            interaction: {
+              intersect: false,
+              mode: 'index'
+            }
+          }
+        });
+        
+        // Analytics Chart
+        const ctx2 = document.getElementById('analyticsChart').getContext('2d');
+        analyticsChart = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['USD', 'BTC', 'ETH', 'LTC'],
+            datasets: [{
+              data: [
+                state.balances.USD,
+                state.balances.BTC * state.prices.BTC,
+                state.balances.ETH * state.prices.ETH,
+                state.balances.LTC * state.prices.LTC
+              ],
+              backgroundColor: [
+                '#22c55e',
+                '#f7931a',
+                '#627eea',
+                '#bfbbbb'
+              ],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  color: '#94a3b8',
+                  padding: 20,
+                  usePointStyle: true
+                }
+              }
+            }
+          }
+        });
+      }
+      
+      // Navigation
       function showSection(sectionName) {
-        // Ocultar todas las secciones
-        const sections = document.querySelectorAll('.content-section');
-        sections.forEach(section => {
+        // Remove active class from all sections and tabs
+        document.querySelectorAll('.content-section').forEach(section => {
           section.classList.remove('active');
         });
-        
-        // Quitar clase active de todos los botones
-        const buttons = document.querySelectorAll('.nav-button');
-        buttons.forEach(button => {
-          button.classList.remove('active');
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+          tab.classList.remove('active');
         });
         
-        // Mostrar la sección seleccionada
+        // Activate selected section and tab
         document.getElementById(sectionName).classList.add('active');
-        
-        // Activar el botón correspondiente
         event.target.classList.add('active');
         
-        console.log(`📍 Navegando a: ${sectionName}`);
+        console.log(`📍 Navigated to: ${sectionName}`);
+        
+        // Initialize charts when needed
+        if ((sectionName === 'trading' || sectionName === 'analytics') && !priceChart) {
+          setTimeout(initializeCharts, 100);
+        }
       }
       
-      // Seleccionar criptomoneda para trading
-      function selectCrypto(crypto, price) {
-        document.getElementById('cryptoSelect').value = crypto;
-        alert(`💰 ${crypto} seleccionado\nPrecio actual: ${price}\n\n✅ Puedes proceder con la compra/venta`);
-      }
-      
-      // Ejecutar operación de trading
-      function executeTrade() {
+      // Trading Functions
+      function updateTradeSummary() {
         const crypto = document.getElementById('cryptoSelect').value;
-        const amountInput = document.querySelector('input[type="number"]');
-        const amount = parseFloat(amountInput.value);
+        const amount = parseFloat(document.getElementById('tradeAmount').value) || 0;
+        const price = state.prices[crypto];
+        
+        const fee = amount * 0.0025;
+        const cryptoAmount = (amount - fee) / price;
+        const total = amount;
+        
+        document.getElementById('currentPrice').textContent = '$' + price.toLocaleString();
+        document.getElementById('cryptoAmount').textContent = cryptoAmount.toFixed(8);
+        document.getElementById('tradeFee').textContent = '$' + fee.toFixed(2);
+        document.getElementById('tradeTotal').textContent = '$' + total.toFixed(2);
+      }
+      
+      function executeTrade(type) {
+        const crypto = document.getElementById('cryptoSelect').value;
+        const amount = parseFloat(document.getElementById('tradeAmount').value);
         
         if (!amount || amount <= 0) {
-          alert('❌ Ingresa una cantidad válida');
+          alert('❌ Please enter a valid amount');
           return;
         }
         
-        if (amount > currentBalance) {
-          alert('❌ Saldo insuficiente\nSaldo disponible: $' + currentBalance.toFixed(2));
+        if (type === 'buy' && amount > state.balances.USD) {
+          alert('❌ Insufficient USD balance');
           return;
         }
         
-        // Calcular comisión (0.25%)
-        const commission = amount * 0.0025;
-        const netAmount = amount - commission;
+        const price = state.prices[crypto];
+        const fee = amount * 0.0025;
+        const cryptoAmount = (amount - fee) / price;
         
-        // Simular transacción
+        // Execute trade
+        if (type === 'buy') {
+          state.balances.USD -= amount;
+          state.balances[crypto] += cryptoAmount;
+        } else {
+          if (state.balances[crypto] * price < amount) {
+            alert('❌ Insufficient ' + crypto + ' balance');
+            return;
+          }
+          state.balances[crypto] -= cryptoAmount;
+          state.balances.USD += (amount - fee);
+        }
+        
+        // Add transaction
         const transaction = {
           id: Date.now(),
-          type: 'Compra',
+          type: type,
           crypto: crypto,
-          amount: amount,
-          commission: commission,
-          netAmount: netAmount,
-          date: new Date().toLocaleString('es-ES')
+          amount: cryptoAmount,
+          price: price,
+          total: amount,
+          fee: fee,
+          date: new Date(),
+          status: 'completed'
         };
         
-        transactions.unshift(transaction);
-        currentBalance -= amount;
+        state.transactions.unshift(transaction);
         
-        // Actualizar interfaz
-        updateTransactionList();
-        updateBalance();
+        // Update UI
+        updateBalances();
+        updateTransactionHistory();
         
-        // Limpiar formulario
-        amountInput.value = '';
+        // Clear form
+        document.getElementById('tradeAmount').value = '';
+        updateTradeSummary();
         
-        // Mostrar confirmación
-        alert(`✅ Operación Exitosa\n\n🔄 Compra de ${crypto}\n💰 Monto: $${amount.toFixed(2)}\n💸 Comisión: $${commission.toFixed(2)}\n💵 Saldo restante: $${currentBalance.toFixed(2)}`);
+        // Show success message
+        alert(`✅ Trade Successful!\n\n${type.toUpperCase()} ${crypto}\nAmount: ${cryptoAmount.toFixed(8)} ${crypto}\nPrice: $${price.toLocaleString()}\nFee: $${fee.toFixed(2)}\nTotal: $${amount.toFixed(2)}`);
         
-        // Cambiar a la sección de historial
-        showSection('history');
-        
-        console.log('✅ Transacción ejecutada:', transaction);
+        console.log('✅ Trade executed:', transaction);
       }
       
-      // Actualizar lista de transacciones
-      function updateTransactionList() {
-        const transactionList = document.getElementById('transactionList');
+      function updateBalances() {
+        // Update balance displays
+        document.getElementById('usdBalance').textContent = state.balances.USD.toFixed(2);
+        document.getElementById('btcBalance').textContent = state.balances.BTC.toFixed(8);
+        document.getElementById('ethBalance').textContent = state.balances.ETH.toFixed(8);
+        document.getElementById('ltcBalance').textContent = state.balances.LTC.toFixed(8);
         
-        if (transactions.length === 0) {
-          transactionList.innerHTML = `
-            <div style="text-align: center; color: #9ca3af; padding: 40px;">
-              <div style="font-size: 3rem; margin: 0 0 20px 0;">📈</div>
-              <h4>¡Comienza a hacer trading!</h4>
-              <p>Tus transacciones aparecerán aquí una vez que realices tu primera operación.</p>
+        // Calculate total portfolio value
+        const totalValue = state.balances.USD + 
+          (state.balances.BTC * state.prices.BTC) + 
+          (state.balances.ETH * state.prices.ETH) + 
+          (state.balances.LTC * state.prices.LTC);
+        
+        document.getElementById('totalBalance').textContent = totalValue.toFixed(2);
+        document.getElementById('portfolioValue').textContent = totalValue.toFixed(2);
+        
+        // Update asset values
+        document.querySelector('.crypto-asset[onclick="selectAsset(\'USD\')"] .balance-value').textContent = '$' + state.balances.USD.toFixed(2);
+        document.querySelector('.crypto-asset[onclick="selectAsset(\'BTC\')"] .balance-value').textContent = '$' + (state.balances.BTC * state.prices.BTC).toFixed(2);
+        document.querySelector('.crypto-asset[onclick="selectAsset(\'ETH\')"] .balance-value').textContent = '$' + (state.balances.ETH * state.prices.ETH).toFixed(2);
+        document.querySelector('.crypto-asset[onclick="selectAsset(\'LTC\')"] .balance-value').textContent = '$' + (state.balances.LTC * state.prices.LTC).toFixed(2);
+      }
+      
+      function updateTransactionHistory() {
+        const historyContainer = document.getElementById('transactionHistory');
+        
+        if (state.transactions.length === 0) {
+          historyContainer.innerHTML = `
+            <div style="text-align: center; padding: 60px 30px; color: var(--text-secondary);">
+              <div style="font-size: 4rem; margin-bottom: 20px;">📈</div>
+              <h3>Start Trading to See Your History</h3>
+              <p>All your transactions will appear here once you make your first trade.</p>
             </div>
           `;
           return;
         }
         
         let html = '';
-        transactions.forEach(transaction => {
+        state.transactions.forEach(tx => {
           html += `
             <div class="transaction-item">
-              <div>
-                <div class="transaction-type">${transaction.type} ${transaction.crypto}</div>
-                <div style="color: #9ca3af; font-size: 0.9rem;">${transaction.date}</div>
-              </div>
-              <div style="text-align: right;">
-                <div class="transaction-amount">$${transaction.amount.toFixed(2)}</div>
-                <div style="color: #9ca3af; font-size: 0.9rem;">Comisión: $${transaction.commission.toFixed(2)}</div>
-              </div>
+              <div class="tx-status status-${tx.status}">${tx.status}</div>
+              <div class="tx-type type-${tx.type}">${tx.type} ${tx.crypto}</div>
+              <div class="tx-amount">${tx.amount.toFixed(8)} ${tx.crypto}</div>
+              <div class="tx-price">$${tx.price.toLocaleString()}</div>
+              <div class="tx-fee">$${tx.fee.toFixed(2)}</div>
+              <div class="tx-total">$${tx.total.toFixed(2)}</div>
+              <div class="tx-date">${tx.date.toLocaleString()}</div>
             </div>
           `;
         });
         
-        transactionList.innerHTML = html;
+        historyContainer.innerHTML = html;
       }
       
-      // Actualizar saldo en todas las secciones
-      function updateBalance() {
-        const balanceElements = document.querySelectorAll('.balance-amount');
-        balanceElements.forEach(el => {
-          el.textContent = '$' + currentBalance.toFixed(2);
-        });
+      function selectAsset(asset) {
+        state.currentAsset = asset;
+        console.log('Selected asset:', asset);
       }
+      
+      // Initialize on load
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('🚀 Pablex Advanced Exchange Initialized');
+        updateBalances();
+        updateTransactionHistory();
+        updateTradeSummary();
+        
+        // Update crypto select change
+        document.getElementById('cryptoSelect').addEventListener('change', updateTradeSummary);
+        
+        // Simulate price updates
+        setInterval(() => {
+          // Small random price movements
+          Object.keys(state.prices).forEach(crypto => {
+            if (crypto !== 'USD') {
+              const change = (Math.random() - 0.5) * 0.01; // 1% max change
+              state.prices[crypto] *= (1 + change);
+              state.prices[crypto] = Math.max(1, state.prices[crypto]); // Prevent negative prices
+            }
+          });
+          
+          // Update price displays
+          document.querySelector('.ticker-item:nth-child(1) span:nth-child(2)').textContent = '$' + Math.round(state.prices.BTC).toLocaleString();
+          document.querySelector('.ticker-item:nth-child(2) span:nth-child(2)').textContent = '$' + Math.round(state.prices.ETH).toLocaleString();
+          document.querySelector('.ticker-item:nth-child(3) span:nth-child(2)').textContent = '$' + Math.round(state.prices.LTC).toLocaleString();
+          
+          // Update asset prices
+          document.querySelector('.crypto-asset[onclick="selectAsset(\'BTC\')"] .asset-price').textContent = '$' + Math.round(state.prices.BTC).toLocaleString();
+          document.querySelector('.crypto-asset[onclick="selectAsset(\'ETH\')"] .asset-price').textContent = '$' + Math.round(state.prices.ETH).toLocaleString();
+          document.querySelector('.crypto-asset[onclick="selectAsset(\'LTC\')"] .asset-price').textContent = '$' + Math.round(state.prices.LTC).toLocaleString();
+          
+          updateTradeSummary();
+        }, 3000); // Update every 3 seconds
+      });
       
       // PWA Service Worker
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js')
-            .then(() => console.log('✅ Service Worker registrado'))
-            .catch(() => console.log('❌ Error al registrar Service Worker'));
+            .then(() => console.log('✅ Service Worker registered'))
+            .catch(() => console.log('❌ Service Worker registration failed'));
         });
       }
-      
-      // Detectar Android y PWA
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      if (isAndroid) {
-        console.log('📱 Dispositivo Android detectado - PWA optimizada');
-      }
-      
-      // Inicialización
-      document.addEventListener('DOMContentLoaded', function() {
-        console.log('🚀 Pablex Exchange inicializado correctamente');
-        updateBalance();
-        updateTransactionList();
-      });
     </script>
   </body>
 </html>
