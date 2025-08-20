@@ -1347,7 +1347,7 @@
             initializeApp();
             fetchPrices();
             updateBalances(); // Carga inicial de saldos
-            setInterval(fetchPrices, 300000); // Update prices every 5 minutes
+            setInterval(fetchPrices, 1000); // Update prices every 1 second
             setInterval(updateBalances, 1000); // Update balances every 1 second
         });
 
