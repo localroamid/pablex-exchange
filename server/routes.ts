@@ -24,7 +24,10 @@ import { coinMarketCapService } from "./services/coinMarketCapService";
 export async function registerRoutes(app: Express): Promise<Server> {
   console.log('🚀 Iniciando servidor Pablex sin autenticación');
   
-  // SIN CACHE - precios frescos SIEMPRE
+  // Cache inteligente para evitar saturar CoinGecko
+  let priceCache: any = null;
+  let lastUpdate = 0;
+  const CACHE_TIME = 5000; // 5 segundos máximo
 
   // API para portfolio (SOLO BALANCES - sin llamar a CoinGecko)
   app.get('/api/portfolio', async (req, res) => {
@@ -65,13 +68,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // API para precios reales - CADA SEGUNDO nueva request a CoinGecko
+  // API de precios - Cache inteligente cada 5 segundos
   app.get('/api/prices', async (req, res) => {
     try {
-      // Obtener datos REALES de CoinGecko SIEMPRE
-      console.log('🔄 Llamando CoinGecko cada segundo...');
+      // Si hay cache reciente, usarlo
+      if (priceCache && Date.now() - lastUpdate < CACHE_TIME) {
+        return res.json(priceCache);
+      }
+
+      // Solo llamar CoinGecko cada 5 segundos
+      console.log('🔄 Actualizando precios desde CoinGecko...');
       const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
-      console.log('✅ CoinGecko respuesta:', {
+      console.log('✅ Precios obtenidos:', {
         BTC: (coinGeckoData as any).bitcoin?.usd,
         BNB: (coinGeckoData as any).binancecoin?.usd,
         USDT: (coinGeckoData as any).tether?.usd
@@ -128,27 +136,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       };
 
-      // Respuesta directa SIN cache
+      // Actualizar cache y responder
+      priceCache = prices;
+      lastUpdate = Date.now();
       res.json(prices);
     } catch (error) {
       console.error('Error fetching prices:', error);
       
-      // Sin cache - fallback directo
-      
-      // Último fallback con precio real estimado de PABLEX
-      res.json({
-        pablex: { 
-          price: 0.012, // Precio estimado más realista
-          change24h: 0.00, 
-          symbol: 'PABLEX', 
-          name: 'Pablex Token',
-          volume_24h: 125000,
-          market_cap: 60000
-        },
+      // Fallback con precios estáticos
+      console.log('⚠️ Error CoinGecko, usando fallback');
+      const fallbackPrices = {
+        pablex: { price: 0.012, change24h: 0, symbol: 'PABLEX', name: 'Pablex Token' },
         bitcoin: { price: 43000, change24h: 2.5, symbol: 'BTC', name: 'Bitcoin' },
         ethereum: { price: 2600, change24h: 1.8, symbol: 'ETH', name: 'Ethereum' },
-        litecoin: { price: 70, change24h: -0.3, symbol: 'LTC', name: 'Litecoin' }
-      });
+        bnb: { price: 600, change24h: 1.2, symbol: 'BNB', name: 'BNB' },
+        usdt: { price: 1.0, change24h: 0.01, symbol: 'USDT', name: 'Tether USD' }
+      };
+      
+      priceCache = fallbackPrices;
+      lastUpdate = Date.now();
+      res.json(fallbackPrices);
     }
   });
 

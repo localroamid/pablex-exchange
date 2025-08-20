@@ -1651,18 +1651,21 @@
                 const portfolioResponse = await fetch(`/api/portfolio`);
                 if (portfolioResponse.ok) {
                     const portfolio = await portfolioResponse.json();
+                    console.log('📊 Saldos obtenidos:', portfolio);
                     
-                    // Update only balances, keep existing prices
+                    // Actualizar saldos usando el balance del portfolio
                     const balances = {};
                     portfolio.forEach(item => {
-                        balances[item.cryptoId.toUpperCase()] = parseFloat(item.balance);
+                        const balance = parseFloat(item.balance);
+                        balances[item.cryptoId.toUpperCase()] = balance;
+                        console.log(`💰 ${item.cryptoId.toUpperCase()}: ${balance}`);
                     });
                     
-                    appState.balances = { ...appState.balances, ...balances };
+                    appState.balances = balances;
                     updatePortfolioDisplay();
                 }
             } catch (error) {
-                // Silent error - no spam en consola
+                console.error('❌ Error actualizando saldos:', error);
             }
         }
 
