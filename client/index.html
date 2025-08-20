@@ -2074,7 +2074,7 @@
             if (!appState.isLoggedIn || !appState.currentUser) return;
 
             try {
-                const response = await fetch(`/api/user/${appState.currentUser.userId}/transactions`);
+                const response = await fetch(`/api/user/3b4469f0-d0d2-4939-bc04-b0fc35858bd9/transactions`);
                 if (response.ok) {
                     const transactions = await response.json();
                     displayTransactions(transactions);
@@ -2099,8 +2099,11 @@
             if (totalTransactions) totalTransactions.textContent = transactions.length;
             
             let volume = 0;
-            transactions.forEach(tx => volume += parseFloat(tx.amount || 0));
-            if (totalVolume) totalVolume.textContent = `$${volume.toFixed(2)}`;
+            transactions.forEach(tx => {
+                const amount = parseFloat(tx.fromAmount || tx.amount || 0);
+                volume += amount;
+            });
+            if (totalVolume) totalVolume.textContent = volume.toFixed(2);
             
             if (lastTransaction && transactions.length > 0) {
                 const lastTx = transactions[0];
@@ -2122,20 +2125,37 @@
                 const typeIcon = tx.type === 'deposit' ? '📥' : 
                                 tx.type === 'withdrawal' ? '📤' : '🔄';
                 
+                // Get display amounts based on transaction type
+                let displayAmount, displayCrypto;
+                if (tx.type === 'trade') {
+                    const fromAmount = parseFloat(tx.fromAmount || 0);
+                    const toAmount = parseFloat(tx.toAmount || 0);
+                    const fromCrypto = (tx.fromCryptoId || '').toUpperCase();
+                    const toCrypto = (tx.toCryptoId || '').toUpperCase();
+                    displayAmount = `-${fromAmount.toLocaleString()} ${fromCrypto} → +${toAmount.toLocaleString()} ${toCrypto}`;
+                    displayCrypto = 'Intercambio';
+                } else {
+                    const amount = parseFloat(tx.fromAmount || tx.amount || 0);
+                    const crypto = (tx.fromCryptoId || tx.cryptoId || '').toUpperCase();
+                    const sign = tx.type === 'deposit' ? '+' : '-';
+                    displayAmount = `${sign}${amount.toLocaleString()} ${crypto}`;
+                    displayCrypto = crypto;
+                }
+                
                 return `
                     <div class="transaction-card">
                         <div class="transaction-icon">${typeIcon}</div>
                         <div class="transaction-details">
                             <div class="transaction-title">
                                 ${tx.type === 'deposit' ? 'Depósito' : 
-                                  tx.type === 'withdrawal' ? 'Retiro' : 'Trading'}
+                                  tx.type === 'withdrawal' ? 'Retiro' : 'Intercambio'}
                             </div>
                             <div class="transaction-subtitle">
-                                ${tx.cryptoId ? tx.cryptoId.toUpperCase() : 'N/A'} • ${date} ${time}
+                                ${displayCrypto} • ${date} ${time}
                             </div>
                         </div>
                         <div class="transaction-amount">
-                            <div class="amount">+${parseFloat(tx.amount || 0).toFixed(6)}</div>
+                            <div class="amount">${displayAmount}</div>
                             <div class="status">${statusIcon} ${tx.status}</div>
                         </div>
                     </div>

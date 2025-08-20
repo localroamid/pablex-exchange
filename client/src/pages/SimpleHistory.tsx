@@ -18,7 +18,7 @@ const SimpleButton = ({ children, onClick, className }: any) => (
 
 export default function SimpleHistory() {
   const { data: transactions, isLoading } = useQuery<any[]>({
-    queryKey: ["/api/transactions"],
+    queryKey: ["/api/user/3b4469f0-d0d2-4939-bc04-b0fc35858bd9/transactions"],
     retry: false,
   });
 
