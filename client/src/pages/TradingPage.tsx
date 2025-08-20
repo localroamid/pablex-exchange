@@ -43,80 +43,66 @@ export default function TradingPage() {
   ];
 
   useEffect(() => {
-    console.log('⚡ Iniciando sistema de actualización automática cada 1 segundo');
+    console.log('⚡ Sistema iniciado - actualizaciones cada 1 segundo');
     
-    // Cargar datos iniciales
-    loadData();
-    loadOtherData();
+    // Cargar datos iniciales una sola vez
+    const loadInitialData = async () => {
+      await Promise.all([loadData(), loadOtherData()]);
+    };
+    loadInitialData();
     
-    // Actualizar precios cada segundo
-    const priceInterval = setInterval(() => {
-      console.log('⏰ Actualizando precios...', new Date().toLocaleTimeString());
-      loadData();
-    }, 1000);
+    // Actualizar solo precios cada segundo
+    const interval = setInterval(loadData, 1000);
     
-    // Actualizar otros datos cada 10 segundos
-    const otherInterval = setInterval(() => {
-      console.log('📊 Actualizando trades y portafolio...');
-      loadOtherData();
-    }, 10000);
+    // Actualizar otros datos cada 30 segundos
+    const otherInterval = setInterval(loadOtherData, 30000);
     
     return () => {
-      console.log('🛑 Deteniendo sistema de actualización');
-      clearInterval(priceInterval);
+      clearInterval(interval);
       clearInterval(otherInterval);
     };
   }, []);
 
   const loadData = async () => {
     try {
-      console.log('📞 Iniciando petición de datos...');
       setIsUpdating(true);
       const timestamp = Date.now();
       
-      // Solo actualizar precios cada segundo para mejorar rendimiento
-      const pricesRes = await fetch(`/api/prices?t=${timestamp}`, { 
-        cache: 'no-store', 
-        headers: { 
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-          'Pragma': 'no-cache',
-          'Expires': '0'
-        } 
+      const response = await fetch(`/api/prices?t=${timestamp}`, { 
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' } 
       });
       
-      const newPrices = await pricesRes.json();
+      const newPrices = await response.json();
       
-      // Forzar actualización completa del estado
-      setPrices(() => ({ ...newPrices, _timestamp: timestamp }));
+      setPrices(newPrices);
       setLastUpdate(new Date());
       
-      console.log('✅ Precios recibidos del servidor:', {
-        timestamp,
-        bitcoin: newPrices.bitcoin?.price,
-        ethereum: newPrices.ethereum?.price,
-        currentTime: new Date().toLocaleTimeString()
-      });
+      console.log('💹 Actualizado:', new Date().toLocaleTimeString(), 
+        'BTC:', newPrices.bitcoin?.price, 'ETH:', newPrices.ethereum?.price);
+        
     } catch (error) {
-      console.error('❌ Error obteniendo precios:', error);
+      console.error('Error:', error);
     } finally {
       setIsUpdating(false);
     }
   };
 
-  // Función separada para cargar otros datos menos frecuentemente
   const loadOtherData = async () => {
     try {
       const [tradesRes, commissionRes, portfolioRes] = await Promise.all([
         fetch('/api/trade/history'),
-        fetch('/api/commission-settings'),
+        fetch('/api/commission-settings'),  
         fetch('/api/portfolio')
       ]);
       
       setTrades(await tradesRes.json());
       setCommission(await commissionRes.json());
       setPortfolios(await portfolioRes.json());
+      
+      console.log('📊 Datos auxiliares actualizados');
     } catch (error) {
-      console.error('Error loading other data:', error);
+      console.error('Error:', error);
     }
   };
 
@@ -462,7 +448,7 @@ export default function TradingPage() {
                   if (!price) return null;
                   
                   return (
-                    <div key={`${crypto.id}-${prices._timestamp || 0}-${index}`} style={{
+                    <div key={crypto.id} style={{
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
