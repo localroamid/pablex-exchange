@@ -13,6 +13,9 @@ export default function Portfolio() {
       'bitcoin': { bg: 'bg-orange-500', icon: '₿' },
       'ethereum': { bg: 'bg-blue-500', icon: 'Ξ' },
       'litecoin': { bg: 'bg-gray-400', icon: 'Ł' },
+      'bnb': { bg: 'bg-yellow-500', icon: 'B' },
+      'usdt': { bg: 'bg-green-500', icon: 'U' },
+      'pablex': { bg: 'bg-purple-500', icon: 'P' },
       'usd': { bg: 'bg-green-500', icon: '$' },
     };
     return icons[cryptoId] || { bg: 'bg-gray-500', icon: cryptoId[0]?.toUpperCase() };
@@ -23,6 +26,9 @@ export default function Portfolio() {
       'bitcoin': 'Bitcoin',
       'ethereum': 'Ethereum', 
       'litecoin': 'Litecoin',
+      'bnb': 'BNB',
+      'usdt': 'Tether USD',
+      'pablex': 'Pablex Token',
       'usd': 'US Dollar',
     };
     return names[cryptoId] || cryptoId;
