@@ -1302,6 +1302,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== REGENERAR DIRECCIONES CON FORMATO INCORRECTO =====
+  app.post('/api/admin/regenerate-user-addresses', async (req, res) => {
+    try {
+      const { userId } = req.body;
+      
+      console.log('🔧 Regenerando direcciones para usuario:', userId);
+      
+      // Obtener todas las direcciones del usuario
+      const addresses = await db
+        .select()
+        .from(depositAddresses)
+        .where(eq(depositAddresses.userId, userId));
+      
+      let regenerated = 0;
+      
+      for (const address of addresses) {
+        // Verificar si necesita regeneración (formato viejo o problema de encriptación)
+        if (address.privateKey.length === 64 || address.privateKey.length === 66) {
+          console.log(`🔄 Regenerando ${address.cryptoId}...`);
+          
+          // Generar nueva dirección
+          const newAddressData = await bscWalletService.generateUserAddress(userId, address.cryptoId);
+          
+          // Actualizar en base de datos
+          await db
+            .update(depositAddresses)
+            .set({
+              address: newAddressData.address,
+              privateKey: newAddressData.privateKey,
+              derivationPath: newAddressData.derivationPath
+            })
+            .where(eq(depositAddresses.id, address.id));
+          
+          regenerated++;
+        }
+      }
+      
+      res.json({
+        success: true,
+        message: `Regenerated ${regenerated} addresses`,
+        regeneratedCount: regenerated
+      });
+      
+    } catch (error) {
+      console.error('❌ Error regenerating addresses:', error);
+      res.status(500).json({ error: 'Failed to regenerate addresses' });
+    }
+  });
+
   // ===== TRANSFERENCIA INTERNA DE GANANCIAS (SOLO PARA EL DUEÑO) =====
   app.post('/api/exchange/transfer-earnings', async (req, res) => {
     try {

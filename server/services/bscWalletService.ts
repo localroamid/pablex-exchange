@@ -87,10 +87,15 @@ export class BSCWalletService {
   // Desencriptar clave privada real
   private decryptPrivateKey(encryptedData: string): string {
     try {
-      // Si es un hash viejo (64 caracteres hex sin ':'), regenerar desde seed
-      if (encryptedData.length === 64 && !encryptedData.includes(':')) {
-        console.log('⚠️ Detected old hash format, regenerating from seed...');
-        throw new Error('Old hash format detected - need to regenerate address');
+      // NUEVO: Detectar y manejar formato viejo (64-66 caracteres sin ':')
+      if ((encryptedData.length === 64 || encryptedData.length === 66) && !encryptedData.includes(':')) {
+        console.log('🔍 Detected old unencrypted private key format, using directly');
+        // Asegurar que tenga el prefijo 0x
+        if (encryptedData.startsWith('0x')) {
+          return encryptedData;
+        } else {
+          return '0x' + encryptedData;
+        }
       }
 
       const secretKey = process.env.ENCRYPTION_KEY || 'pablex-super-secret-key-32-chars!!';
