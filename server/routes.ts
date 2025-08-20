@@ -1207,12 +1207,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Registrar el retiro
         await tx.insert(withdrawals).values({
-          userId: ownerId,
-          cryptoId: 'usdt',
+          user_id: ownerId,
+          crypto_id: 'usdt',
           amount: amount,
-          toAddress: toAddress,
+          to_address: toAddress,
           status: 'completed',
-          txHash: 'owner-withdrawal-' + Date.now()
+          tx_hash: 'owner-withdrawal-' + Date.now()
         });
       });
       
