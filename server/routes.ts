@@ -41,14 +41,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(portfolios)
         .where(eq(portfolios.userId, userId));
 
-      // NO llamar a CoinGecko - usar cache de precios
+      // Usar precios fallback sin cache
       const prices = {
         'pablex': 0.012,
-        'bitcoin': priceCache?.bitcoin?.price || 43000,
-        'ethereum': priceCache?.ethereum?.price || 2600,
-        'bnb': priceCache?.bnb?.price || 600,
-        'usdt': priceCache?.usdt?.price || 1.0,
-        'litecoin': priceCache?.litecoin?.price || 70
+        'bitcoin': 43000,
+        'ethereum': 2600,
+        'bnb': 600,
+        'usdt': 1.0,
+        'litecoin': 70
       };
 
       // Combinar balances con precios en cache
@@ -65,46 +65,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // API para precios reales SIN CACHE - cada segundo nueva request
+  // API para precios reales - CADA SEGUNDO nueva request a CoinGecko
   app.get('/api/prices', async (req, res) => {
     try {
-      // SIN CACHE - llamar SIEMPRE a CoinGecko
-
-      // PABLEX: Token muy nuevo sin datos públicos disponibles
-      // Usando precio base mientras se establece liquidez
-      let pablexPrice = 0.012; // Precio base hasta tener liquidez real
-      let pablexChange = 0;
-      
-      console.log('ℹ️ PABLEX: Usando precio base $0.012 - Token sin liquidez pública aún');
-
-      // Datos REALES de CoinGecko con fallback
-      let coinGeckoData = {};
-      try {
-        coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
-        console.log('✅ CoinGecko precios obtenidos:', {
-          BNB: (coinGeckoData as any).binancecoin?.usd,
-          USDT: (coinGeckoData as any).tether?.usd,
-          BTC: (coinGeckoData as any).bitcoin?.usd
-        });
-      } catch (error) {
-        console.log('❌ CoinGecko error, usando fallback prices:', error instanceof Error ? error.message : 'Unknown error');
-        coinGeckoData = {
-          bitcoin: { usd: 114000, usd_24h_change: 2.1 },
-          ethereum: { usd: 4300, usd_24h_change: 1.5 },
-          litecoin: { usd: 70, usd_24h_change: -0.8 },
-          binancecoin: { usd: 878, usd_24h_change: 5.1 },
-          tether: { usd: 1.0, usd_24h_change: 0.01 }
-        };
-      }
+      // Obtener datos REALES de CoinGecko SIEMPRE
+      console.log('🔄 Llamando CoinGecko cada segundo...');
+      const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
+      console.log('✅ CoinGecko respuesta:', {
+        BTC: (coinGeckoData as any).bitcoin?.usd,
+        BNB: (coinGeckoData as any).binancecoin?.usd,
+        USDT: (coinGeckoData as any).tether?.usd
+      });
       
       const prices = {
         pablex: { 
-          price: pablexPrice, 
-          change24h: pablexChange,
+          price: 0.012, 
+          change24h: 0,
           symbol: 'PABLEX',
           name: 'Pablex Token',
           volume_24h: 125000,
-          market_cap: pablexPrice * 5000000 // Estimado con 5M supply
+          market_cap: 0.012 * 5000000 // Estimado con 5M supply
         },
         bitcoin: { 
           price: (coinGeckoData as any).bitcoin?.usd || 43000, 
