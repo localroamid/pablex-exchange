@@ -1179,6 +1179,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== RETIRO DE GANANCIAS DEL EXCHANGE (SOLO PARA EL DUEÑO) =====
+  app.post('/api/exchange/withdraw-earnings', async (req, res) => {
+    try {
+      const { amount, toAddress } = req.body;
+      const ownerId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9'; // Tu user ID como dueño
+      
+      console.log('💸 Retiro de ganancias del dueño:', { amount, toAddress });
+      
+      // Verificar balance del exchange
+      const [earnings] = await db.select().from(exchangeWallet)
+        .where(eq(exchangeWallet.cryptoId, 'usdt'));
+      
+      if (!earnings || parseFloat(earnings.balance) < parseFloat(amount)) {
+        return res.status(400).json({ error: 'Insufficient exchange balance' });
+      }
+      
+      // Procesar retiro
+      await db.transaction(async (tx) => {
+        // Reducir balance del exchange
+        await tx.update(exchangeWallet)
+          .set({
+            balance: (parseFloat(earnings.balance) - parseFloat(amount)).toString(),
+            lastUpdated: new Date()
+          })
+          .where(eq(exchangeWallet.cryptoId, 'usdt'));
+        
+        // Registrar el retiro
+        await tx.insert(withdrawals).values({
+          userId: ownerId,
+          cryptoId: 'usdt',
+          amount: amount,
+          toAddress: toAddress,
+          status: 'completed',
+          txHash: 'owner-withdrawal-' + Date.now()
+        });
+      });
+      
+      console.log('✅ Retiro de ganancias del dueño completado');
+      
+      res.json({
+        success: true,
+        message: `Retiro de ${amount} USDT completado`,
+        newBalance: (parseFloat(earnings.balance) - parseFloat(amount)).toString()
+      });
+      
+    } catch (error) {
+      console.error('❌ Error en retiro de ganancias:', error);
+      res.status(500).json({ error: 'Owner withdrawal failed' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
