@@ -1247,14 +1247,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verificar balance del usuario
       const userBalance = await db
         .select()
-        .from(balances)
+        .from(portfolios)
         .where(and(
-          eq(balances.userId, userId),
-          eq(balances.cryptoId, cryptoId)
+          eq(portfolios.userId, userId),
+          eq(portfolios.cryptoId, cryptoId)
         ));
 
       const balance = userBalance[0];
-      if (!balance || parseFloat(balance.amount) < withdrawAmount) {
+      if (!balance || parseFloat(balance.balance) < withdrawAmount) {
         return res.status(400).json({ error: 'Insufficient balance' });
       }
 
@@ -1284,13 +1284,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Actualizar balance del usuario (restar el monto total)
       await db
-        .update(balances)
+        .update(portfolios)
         .set({
-          amount: (parseFloat(balance.amount) - withdrawAmount).toString()
+          balance: (parseFloat(balance.balance) - withdrawAmount).toString()
         })
         .where(and(
-          eq(balances.userId, userId),
-          eq(balances.cryptoId, cryptoId)
+          eq(portfolios.userId, userId),
+          eq(portfolios.cryptoId, cryptoId)
         ));
 
       // Registrar la transacción de retiro
@@ -1304,18 +1304,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           netAmount: netAmount.toString(),
           toAddress: toAddress,
           status: 'completed', // Cambiado a completed para testing
-          transactionHash: `0x${Math.random().toString(16).slice(2)}${Date.now()}`, // Hash simulado
+          txHash: `0x${Math.random().toString(16).slice(2)}${Date.now()}`, // Hash simulado
         })
         .returning();
 
-      // Transferir comisión al dueño (convertir a USDT)
-      await transferCommissionToOwner(commission, cryptoId);
+      // TODO: Transferir comisión al dueño (función pendiente)
+      console.log(`💰 Comisión registrada: ${commission} ${cryptoId}`);
 
       res.json({
         success: true,
         message: 'Withdrawal processed successfully',
         withdrawal: withdrawal,
-        transactionHash: withdrawal.transactionHash
+        transactionHash: withdrawal.txHash
       });
 
     } catch (error) {
