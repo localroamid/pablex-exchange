@@ -275,8 +275,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create transaction record for initial deposit
       await storage.createTransaction({
         userId,
-        fromCrypto: 'usd',
-        toCrypto: 'usd',
+        fromCryptoId: 'usd',
+        toCryptoId: 'usd',
         fromAmount: '5000.00',
         toAmount: '5000.00',
         exchangeRate: 1,
@@ -326,8 +326,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create transaction record
       await storage.createTransaction({
         userId,
-        fromCrypto: 'usd',
-        toCrypto: 'usd',
+        fromCryptoId: 'usd',
+        toCryptoId: 'usd',
         fromAmount: amount,
         toAmount: amount,
         exchangeRate: 1,
@@ -382,8 +382,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create transaction record
       await storage.createTransaction({
         userId,
-        fromCrypto: cryptoId,
-        toCrypto: cryptoId,
+        fromCryptoId: cryptoId,
+        toCryptoId: cryptoId,
         fromAmount: amount,
         toAmount: netAmount.toFixed(8),
         exchangeRate: 1,
