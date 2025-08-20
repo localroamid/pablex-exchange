@@ -436,6 +436,249 @@
             text-align: center;
         }
 
+        /* Trading Styles */
+        .trading-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .trading-pairs {
+            background: #181a20;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #2b3139;
+        }
+
+        .trading-pairs h3 {
+            margin-bottom: 16px;
+            color: #f0b90b;
+        }
+
+        .pairs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .pair-card {
+            background: #2b3139;
+            border-radius: 6px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .pair-card:hover {
+            border-color: #f0b90b;
+            background: #373a41;
+        }
+
+        .pair-card.pablex-pair {
+            border-color: #f0b90b;
+            background: linear-gradient(135deg, #2b3139 0%, #2b1810 100%);
+        }
+
+        .pair-name {
+            font-weight: 600;
+            color: #eaecef;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .pair-price {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0ecb81;
+            margin-bottom: 4px;
+        }
+
+        .pair-change {
+            font-size: 12px;
+            color: #848e9c;
+        }
+
+        .trading-interface {
+            background: #181a20;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #2b3139;
+        }
+
+        .trading-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #2b3139;
+        }
+
+        .trading-header h3 {
+            color: #f0b90b;
+            margin: 0;
+        }
+
+        .current-price {
+            text-align: right;
+        }
+
+        .current-price span:first-child {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0ecb81;
+            display: block;
+        }
+
+        .change-positive {
+            color: #0ecb81;
+        }
+
+        .change-negative {
+            color: #f6465d;
+        }
+
+        .trading-forms {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .trade-form {
+            background: #2b3139;
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .trade-form h4 {
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .buy-form h4 {
+            color: #0ecb81;
+        }
+
+        .sell-form h4 {
+            color: #f6465d;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            color: #848e9c;
+            font-size: 12px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px 40px 8px 8px;
+            background: #181a20;
+            border: 1px solid #373a41;
+            border-radius: 4px;
+            color: #eaecef;
+            font-size: 14px;
+        }
+
+        .asset-label {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #848e9c;
+            font-size: 12px;
+            margin-top: 14px;
+        }
+
+        .balance-info {
+            font-size: 12px;
+            color: #848e9c;
+            margin-bottom: 12px;
+        }
+
+        .trade-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .buy-button {
+            background: #0ecb81;
+            color: white;
+        }
+
+        .buy-button:hover {
+            background: #0aad6a;
+        }
+
+        .sell-button {
+            background: #f6465d;
+            color: white;
+        }
+
+        .sell-button:hover {
+            background: #d73946;
+        }
+
+        .trading-info {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .commission-info, .market-info {
+            background: #181a20;
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid #2b3139;
+        }
+
+        .commission-info h4, .market-info h4 {
+            color: #f0b90b;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .commission-grid, .market-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .commission-item, .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .commission-item span:first-child, .stat-item span:first-child {
+            color: #848e9c;
+        }
+
+        .commission-rate {
+            color: #f0b90b;
+            font-weight: 600;
+        }
+
+        .stat-item span:last-child {
+            color: #0ecb81;
+            font-weight: 600;
+        }
+
         /* Mobile Responsive */
         @media (max-width: 768px) {
             .header {
@@ -458,6 +701,24 @@
             .portfolio-grid {
                 grid-template-columns: 1fr;
                 gap: 16px;
+            }
+
+            .trading-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .pairs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .trading-forms {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .trading-info {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -582,10 +843,142 @@
         <!-- Trading Section -->
         <div id="trading" class="section">
             <div class="section-header">
-                <h2>Trading</h2>
+                <h2>💹 Trading en Vivo</h2>
+                <div class="trading-status">
+                    <div class="live-indicator">
+                        <div class="live-dot"></div>
+                        PRECIOS REALES
+                    </div>
+                </div>
             </div>
-            <div class="status-message">
-                💹 Trading en vivo disponible después del primer depósito
+
+            <div class="trading-container">
+                <!-- Trading Pairs -->
+                <div class="trading-pairs">
+                    <h3>📊 Pares de Trading</h3>
+                    <div class="pairs-grid">
+                        <div class="pair-card pablex-pair" onclick="selectTradingPair('PABLEX', 'USDT')">
+                            <div class="pair-name">PABLEX/USDT</div>
+                            <div class="pair-price" id="pablexUsdtPrice">$0.000169</div>
+                            <div class="pair-change" id="pablexUsdtChange">0.00%</div>
+                        </div>
+                        <div class="pair-card" onclick="selectTradingPair('PABLEX', 'BNB')">
+                            <div class="pair-name">PABLEX/BNB</div>
+                            <div class="pair-price" id="pablexBnbPrice">0.000001 BNB</div>
+                            <div class="pair-change" id="pablexBnbChange">0.00%</div>
+                        </div>
+                        <div class="pair-card" onclick="selectTradingPair('BTC', 'USDT')">
+                            <div class="pair-name">BTC/USDT</div>
+                            <div class="pair-price" id="btcUsdtPrice">$43,000</div>
+                            <div class="pair-change" id="btcUsdtChange">+2.1%</div>
+                        </div>
+                        <div class="pair-card" onclick="selectTradingPair('ETH', 'USDT')">
+                            <div class="pair-name">ETH/USDT</div>
+                            <div class="pair-price" id="ethUsdtPrice">$2,600</div>
+                            <div class="pair-change" id="ethUsdtChange">+1.5%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trading Interface -->
+                <div class="trading-interface">
+                    <div class="trading-header">
+                        <h3>🎯 <span id="selectedPair">PABLEX/USDT</span></h3>
+                        <div class="current-price">
+                            <span id="currentTradingPrice">$0.000169</span>
+                            <span id="currentTradingChange" class="change-positive">0.00%</span>
+                        </div>
+                    </div>
+
+                    <div class="trading-forms">
+                        <!-- Buy Form -->
+                        <div class="trade-form buy-form">
+                            <h4>🟢 Comprar <span id="buyAsset">PABLEX</span></h4>
+                            <div class="form-group">
+                                <label>Cantidad</label>
+                                <input type="number" id="buyAmount" placeholder="0.00" step="0.000001">
+                                <span class="asset-label" id="buyAssetLabel">PABLEX</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Precio</label>
+                                <input type="number" id="buyPrice" placeholder="0.000169" step="0.000001">
+                                <span class="asset-label" id="buyPriceLabel">USDT</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Total</label>
+                                <input type="number" id="buyTotal" placeholder="0.00" readonly>
+                                <span class="asset-label" id="buyTotalLabel">USDT</span>
+                            </div>
+                            <div class="balance-info">
+                                Balance: <span id="buyBalance">0.00 USDT</span>
+                            </div>
+                            <button class="trade-button buy-button" onclick="placeBuyOrder()">
+                                🟢 Comprar <span id="buyButtonAsset">PABLEX</span>
+                            </button>
+                        </div>
+
+                        <!-- Sell Form -->
+                        <div class="trade-form sell-form">
+                            <h4>🔴 Vender <span id="sellAsset">PABLEX</span></h4>
+                            <div class="form-group">
+                                <label>Cantidad</label>
+                                <input type="number" id="sellAmount" placeholder="0.00" step="0.000001">
+                                <span class="asset-label" id="sellAssetLabel">PABLEX</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Precio</label>
+                                <input type="number" id="sellPrice" placeholder="0.000169" step="0.000001">
+                                <span class="asset-label" id="sellPriceLabel">USDT</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Total</label>
+                                <input type="number" id="sellTotal" placeholder="0.00" readonly>
+                                <span class="asset-label" id="sellTotalLabel">USDT</span>
+                            </div>
+                            <div class="balance-info">
+                                Balance: <span id="sellBalance">0.00 PABLEX</span>
+                            </div>
+                            <button class="trade-button sell-button" onclick="placeSellOrder()">
+                                🔴 Vender <span id="sellButtonAsset">PABLEX</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Trading Info -->
+                <div class="trading-info">
+                    <div class="commission-info">
+                        <h4>💰 Comisiones</h4>
+                        <div class="commission-grid">
+                            <div class="commission-item">
+                                <span>Trading:</span>
+                                <span class="commission-rate">0.25%</span>
+                            </div>
+                            <div class="commission-item">
+                                <span>Retiro:</span>
+                                <span class="commission-rate">0.1%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="market-info">
+                        <h4>📈 Info del Mercado</h4>
+                        <div class="market-stats">
+                            <div class="stat-item">
+                                <span>Volumen 24h:</span>
+                                <span id="volume24h">$125,000</span>
+                            </div>
+                            <div class="stat-item">
+                                <span>Precio Máximo:</span>
+                                <span id="priceHigh">$0.000175</span>
+                            </div>
+                            <div class="stat-item">
+                                <span>Precio Mínimo:</span>
+                                <span id="priceLow">$0.000163</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -962,10 +1355,163 @@
             });
         }
 
+        // Trading Functions
+        let currentTradingPair = { base: 'PABLEX', quote: 'USDT' };
+
+        function selectTradingPair(baseAsset, quoteAsset) {
+            currentTradingPair = { base: baseAsset, quote: quoteAsset };
+            updateTradingInterface();
+        }
+
+        function updateTradingInterface() {
+            const { base, quote } = currentTradingPair;
+            const price = getTradingPrice(base, quote);
+            
+            // Update header
+            document.getElementById('selectedPair').textContent = `${base}/${quote}`;
+            document.getElementById('currentTradingPrice').textContent = formatPrice(price, quote);
+            
+            // Update buy form
+            document.getElementById('buyAsset').textContent = base;
+            document.getElementById('buyAssetLabel').textContent = base;
+            document.getElementById('buyPriceLabel').textContent = quote;
+            document.getElementById('buyTotalLabel').textContent = quote;
+            document.getElementById('buyButtonAsset').textContent = base;
+            document.getElementById('buyPrice').placeholder = price.toFixed(6);
+            
+            // Update sell form
+            document.getElementById('sellAsset').textContent = base;
+            document.getElementById('sellAssetLabel').textContent = base;
+            document.getElementById('sellPriceLabel').textContent = quote;
+            document.getElementById('sellTotalLabel').textContent = quote;
+            document.getElementById('sellButtonAsset').textContent = base;
+            document.getElementById('sellPrice').placeholder = price.toFixed(6);
+            
+            // Update balances
+            updateTradingBalances();
+        }
+
+        function getTradingPrice(base, quote) {
+            if (base === 'PABLEX') {
+                return getPrice('pablex') || 0.000169;
+            } else if (base === 'BTC') {
+                return getPrice('bitcoin') || 43000;
+            } else if (base === 'ETH') {
+                return getPrice('ethereum') || 2600;
+            }
+            return 0;
+        }
+
+        function formatPrice(price, quote) {
+            if (quote === 'USDT') {
+                return `$${price.toFixed(price < 1 ? 6 : 2)}`;
+            } else if (quote === 'BNB') {
+                return `${price.toFixed(8)} BNB`;
+            }
+            return price.toFixed(6);
+        }
+
+        function updateTradingBalances() {
+            const { base, quote } = currentTradingPair;
+            const baseBalance = appState.balances[base] || 0;
+            const quoteBalance = appState.balances[quote] || 0;
+            
+            document.getElementById('buyBalance').textContent = `${quoteBalance.toFixed(6)} ${quote}`;
+            document.getElementById('sellBalance').textContent = `${baseBalance.toFixed(6)} ${base}`;
+        }
+
+        // Auto-calculate totals
+        function setupTradingCalculations() {
+            // Buy form calculations
+            ['buyAmount', 'buyPrice'].forEach(id => {
+                document.getElementById(id).addEventListener('input', function() {
+                    const amount = parseFloat(document.getElementById('buyAmount').value) || 0;
+                    const price = parseFloat(document.getElementById('buyPrice').value) || 0;
+                    const total = amount * price;
+                    document.getElementById('buyTotal').value = total.toFixed(6);
+                });
+            });
+
+            // Sell form calculations
+            ['sellAmount', 'sellPrice'].forEach(id => {
+                document.getElementById(id).addEventListener('input', function() {
+                    const amount = parseFloat(document.getElementById('sellAmount').value) || 0;
+                    const price = parseFloat(document.getElementById('sellPrice').value) || 0;
+                    const total = amount * price;
+                    document.getElementById('sellTotal').value = total.toFixed(6);
+                });
+            });
+        }
+
+        function placeBuyOrder() {
+            const { base, quote } = currentTradingPair;
+            const amount = parseFloat(document.getElementById('buyAmount').value);
+            const price = parseFloat(document.getElementById('buyPrice').value);
+            const total = parseFloat(document.getElementById('buyTotal').value);
+
+            if (!amount || !price || !total) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            const quoteBalance = appState.balances[quote] || 0;
+            if (total > quoteBalance) {
+                alert(`Balance insuficiente. Necesitas ${total.toFixed(6)} ${quote} pero solo tienes ${quoteBalance.toFixed(6)} ${quote}`);
+                return;
+            }
+
+            // Simular orden (en producción se enviaría al backend)
+            const commission = total * 0.0025; // 0.25% commission
+            const finalTotal = total + commission;
+
+            if (confirm(`Confirmar compra:\n\n${amount.toFixed(6)} ${base} a ${price.toFixed(6)} ${quote}\nTotal: ${total.toFixed(6)} ${quote}\nComisión: ${commission.toFixed(6)} ${quote}\nTotal final: ${finalTotal.toFixed(6)} ${quote}`)) {
+                alert('🚀 Función de trading se implementará próximamente\n\nPor ahora puedes:\n✅ Ver direcciones BSC reales\n✅ Recibir depósitos automáticos\n✅ Ver precios en tiempo real');
+            }
+        }
+
+        function placeSellOrder() {
+            const { base, quote } = currentTradingPair;
+            const amount = parseFloat(document.getElementById('sellAmount').value);
+            const price = parseFloat(document.getElementById('sellPrice').value);
+            const total = parseFloat(document.getElementById('sellTotal').value);
+
+            if (!amount || !price || !total) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            const baseBalance = appState.balances[base] || 0;
+            if (amount > baseBalance) {
+                alert(`Balance insuficiente. Necesitas ${amount.toFixed(6)} ${base} pero solo tienes ${baseBalance.toFixed(6)} ${base}`);
+                return;
+            }
+
+            // Simular orden (en producción se enviaría al backend)
+            const commission = total * 0.0025; // 0.25% commission
+            const finalTotal = total - commission;
+
+            if (confirm(`Confirmar venta:\n\n${amount.toFixed(6)} ${base} a ${price.toFixed(6)} ${quote}\nTotal bruto: ${total.toFixed(6)} ${quote}\nComisión: ${commission.toFixed(6)} ${quote}\nTotal neto: ${finalTotal.toFixed(6)} ${quote}`)) {
+                alert('🚀 Función de trading se implementará próximamente\n\nPor ahora puedes:\n✅ Ver direcciones BSC reales\n✅ Recibir depósitos automáticos\n✅ Ver precios en tiempo real');
+            }
+        }
+
+        // Initialize trading when document loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                if (document.getElementById('buyAmount')) {
+                    setupTradingCalculations();
+                    updateTradingInterface();
+                }
+            }, 1000);
+        });
+
         // Auto-refresh balances every 30 seconds
         setInterval(() => {
             if (appState.isLoggedIn && appState.currentUser) {
                 loadUserData();
+                if (document.getElementById('selectedPair')) {
+                    updateTradingBalances();
+                }
             }
         }, 30000);
     </script>
