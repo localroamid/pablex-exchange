@@ -1005,9 +1005,10 @@
                 <h2 class="section-title">Deposit Funds</h2>
                 
                 <div class="deposit-section">
-                    <div class="deposit-title">Add Funds to Your Real Account</div>
+                    <div class="deposit-title">Real Crypto Deposits Only</div>
                     <div class="deposit-description">
-                        Choose your cryptocurrency to deposit. All deposits are converted to USDT for trading.
+                        Send real cryptocurrency from your wallet. NO demo or fake money. 
+                        You must transfer actual crypto to receive trading balance.
                     </div>
                 </div>
                 
@@ -1414,11 +1415,11 @@
             </div>
             
             <div class="deposit-form">
-                <button class="confirm-deposit-btn" onclick="simulateDeposit()" id="confirmDepositBtn" disabled>
-                    Confirm Deposit
+                <button class="confirm-deposit-btn" onclick="submitRealDeposit()" id="confirmDepositBtn" disabled>
+                    Get Deposit Instructions
                 </button>
                 <div style="text-align: center; margin-top: 12px; font-size: 12px; color: #848e9c;">
-                    After sending, funds will appear in your account after confirmation
+                    This will show real wallet instructions - NO automatic deposit
                 </div>
             </div>
         </div>
@@ -1580,8 +1581,8 @@
             });
         }
 
-        // Simulate deposit process
-        function simulateDeposit() {
+        // Real deposit process - NO automatic money adding
+        function submitRealDeposit() {
             const currency = window.currentDepositCurrency;
             const amount = parseFloat(document.getElementById('depositAmountInput').value);
             
@@ -1596,9 +1597,9 @@
             } else if (currency === 'ETH') {
                 price = appState.realPrices.ethereum || 2800;
             } else if (currency === 'BNB') {
-                price = 600; // BNB price placeholder
+                price = 600;
             } else if (currency === 'BUSD') {
-                price = 1; // BUSD is stablecoin
+                price = 1;
             }
             
             const usdValue = amount * price;
@@ -1608,18 +1609,11 @@
                 return;
             }
             
-            // Simulate transaction processing
-            alert(`🔄 TRANSACTION SUBMITTED\n\nYour ${currency} deposit is being processed...\n\n📊 Amount: ${amount} ${currency}\n💰 Value: $${usdValue.toFixed(2)} USDT\n🔗 Network: BNB Smart Chain\n📝 Contract: ${networkInfo[currency].contract}\n⏱️ Est. Time: ${networkInfo[currency].time}\n💸 Network Fee: ~$0.20\n\nYou will receive a confirmation once verified on BSC blockchain.`);
+            // Show real transaction instructions
+            const address = walletAddresses[currency];
+            alert(`📝 REAL DEPOSIT INSTRUCTIONS\n\n🔶 Send EXACTLY ${amount} ${currency} to:\n${address}\n\n⚠️ IMPORTANT:\n• Use BNB Smart Chain network only\n• Send from your wallet app (MetaMask, Trust Wallet, etc.)\n• Double-check the address before sending\n• Funds will appear after blockchain confirmation\n\n💡 TIP: Scan the QR code with your wallet for easier transfer\n\n❌ NO FUNDS ARE ADDED AUTOMATICALLY - You must send real crypto!`);
             
-            // Simulate 3-second processing
-            setTimeout(() => {
-                appState.balances.USDT += usdValue;
-                updateDisplays();
-                updateOrderAvailability();
-                closeDepositModal();
-                
-                alert(`✅ DEPOSIT CONFIRMED!\n\n🎉 ${amount} ${currency} successfully deposited\n💵 Converted to: $${usdValue.toFixed(2)} USDT\n📊 New Balance: $${appState.balances.USDT.toFixed(2)} USDT\n💱 Rate: 1 ${currency} = $${price.toLocaleString()}\n\n🚀 You can now start trading!`);
-            }, 3000);
+            closeDepositModal();
         }
 
         // Enable/disable confirm button based on input
