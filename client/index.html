@@ -1590,10 +1590,10 @@
                 if (response.ok) {
                     const data = await response.json();
                     
-                    // Actualizar todos los precios con valores fijos mientras se resuelve la API de CoinGecko
+                    // Actualizar precios reales de la API
                     appState.realPrices.pablex = { price: data.pablex ? data.pablex.price : 0.012 };
-                    appState.realPrices.binancecoin = { price: 600.00 };
-                    appState.realPrices.tether = { price: 1.00 };
+                    appState.realPrices.binancecoin = { price: data.binancecoin ? data.binancecoin.price : 600.00 };
+                    appState.realPrices.tether = { price: data.tether ? data.tether.price : 1.00 };
                     appState.realPrices.bitcoin = { price: data.bitcoin ? data.bitcoin.price : 43000 };
                     appState.realPrices.ethereum = { price: data.ethereum ? data.ethereum.price : 2600 };
                     
