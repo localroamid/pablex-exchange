@@ -27,7 +27,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Cache para evitar demasiadas requests
   let priceCache: any = null;
   let lastCacheUpdate: number = 0;
-  const CACHE_DURATION = 10000; // 10 segundos máximo entre llamadas a CoinGecko
+  const CACHE_DURATION = 1000; // 1 segundo - precios frescos de CoinGecko
 
   // API para portfolio (SOLO BALANCES - sin llamar a CoinGecko)
   app.get('/api/portfolio', async (req, res) => {
