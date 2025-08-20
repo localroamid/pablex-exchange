@@ -1370,15 +1370,15 @@
             const registerTab = document.querySelector('.auth-tab:last-child');
 
             if (tab === 'login') {
-                loginForm.style.display = 'block';
-                registerForm.style.display = 'none';
-                loginTab.classList.add('active');
-                registerTab.classList.remove('active');
+                if (loginForm) loginForm.style.display = 'block';
+                if (registerForm) registerForm.style.display = 'none';
+                if (loginTab) loginTab.classList.add('active');
+                if (registerTab) registerTab.classList.remove('active');
             } else {
-                loginForm.style.display = 'none';
-                registerForm.style.display = 'block';
-                loginTab.classList.remove('active');
-                registerTab.classList.add('active');
+                if (loginForm) loginForm.style.display = 'none';
+                if (registerForm) registerForm.style.display = 'block';
+                if (loginTab) loginTab.classList.remove('active');
+                if (registerTab) registerTab.classList.add('active');
             }
         }
 
@@ -1564,15 +1564,18 @@
             
             // Hide all sections
             document.querySelectorAll('.section').forEach(section => {
-                section.classList.remove('active');
+                if (section) section.classList.remove('active');
             });
             
             // Show target section
-            document.getElementById(view).classList.add('active');
+            const targetElement = document.getElementById(view);
+            if (targetElement) {
+                targetElement.classList.add('active');
+            }
             
             // Update nav
             document.querySelectorAll('.nav-item').forEach(item => {
-                item.classList.remove('active');
+                if (item) item.classList.remove('active');
             });
             
             const activeNav = document.querySelector(`[onclick="switchView('${view}')"]`);
