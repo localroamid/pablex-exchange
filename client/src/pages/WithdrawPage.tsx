@@ -56,7 +56,6 @@ export default function WithdrawPage() {
       const response = await apiRequest('/api/withdraw', {
         method: 'POST',
         body: JSON.stringify({
-          userId: '3b4469f0-d0d2-4939-bc04-b0fc35858bd9', // Usuario fijo por ahora
           cryptoId: data.cryptoId,
           amount: parseFloat(data.amount),
           toAddress: data.toAddress
