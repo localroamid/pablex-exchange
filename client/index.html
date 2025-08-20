@@ -1499,11 +1499,29 @@
                     displayDepositAddresses();
                 }
 
-                // Load balances
-                const balanceResponse = await fetch(`/api/user/${appState.currentUser.userId}/balances`);
-                if (balanceResponse.ok) {
-                    const balances = await balanceResponse.json();
+                // Load portfolio with prices
+                const portfolioResponse = await fetch(`/api/portfolio`);
+                if (portfolioResponse.ok) {
+                    const portfolio = await portfolioResponse.json();
+                    
+                    // Convert portfolio to balances format + update prices
+                    const balances = {};
+                    const prices = {};
+                    
+                    portfolio.forEach(item => {
+                        balances[item.cryptoId.toUpperCase()] = parseFloat(item.balance);
+                        prices[item.cryptoId] = item.currentPrice || 0;
+                    });
+                    
                     appState.balances = { ...appState.balances, ...balances };
+                    appState.realPrices = { 
+                        pablex: { price: prices['pablex'] || 0.012 },
+                        bnb: { price: prices['bnb'] || 878 },
+                        usdt: { price: prices['usdt'] || 1.0 },
+                        bitcoin: { price: prices['bitcoin'] || 114000 },
+                        ethereum: { price: prices['ethereum'] || 4300 }
+                    };
+                    
                     updatePortfolioDisplay();
                 }
 
