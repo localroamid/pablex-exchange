@@ -1267,6 +1267,22 @@
                 <h2 class="section-title">My Real Portfolio</h2>
                 
                 <div class="portfolio-grid">
+                    <div class="portfolio-card" style="border: 2px solid #f0b90b;">
+                        <div class="portfolio-header">
+                            <div class="asset-info">
+                                <div class="asset-icon" style="background: linear-gradient(45deg, #f0b90b, #ffd700); color: #000; font-weight: bold;">🌟</div>
+                                <div class="asset-details">
+                                    <div class="asset-name" style="color: #f0b90b; font-weight: bold;">Pablex Token</div>
+                                    <div class="asset-symbol" style="color: #f0b90b;">PABLEX</div>
+                                </div>
+                            </div>
+                            <div class="asset-balance-info">
+                                <div class="asset-balance" id="pablexBalance">0.00000000</div>
+                                <div class="asset-value" id="pablexValue">≈ $0.00</div>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <div class="portfolio-card">
                         <div class="portfolio-header">
                             <div class="asset-info">
@@ -1315,21 +1331,6 @@
                         </div>
                     </div>
                     
-                    <div class="portfolio-card">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon ltc">Ł</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">Litecoin</div>
-                                    <div class="asset-symbol">LTC</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="ltcBalance">0.00000000</div>
-                                <div class="asset-value" id="ltcValue">≈ $0.00</div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -1494,7 +1495,7 @@
                 'totalBalance', 'availableBalance', 'btcPrice', 'ethPrice', 'ltcPrice',
                 'currentSymbol', 'currentPrice', 'currentChange', 'symbolSelect',
                 'orderAmount', 'orderPrice', 'orderQuantity', 'orderFee', 'orderTotal',
-                'buyBtn', 'sellBtn', 'usdtBalance', 'btcBalance', 'ethBalance',
+                'buyBtn', 'sellBtn', 'pablexBalance', 'pablexValue', 'usdtBalance', 'btcBalance', 'ethBalance',
                 'btcValue', 'ethValue', 'orderHistoryContent', 'btcChange', 
                 'ethChange', 'apiStatus', 'lastUpdate', 'btcUpdate', 'ethUpdate', 
                 'balanceInfo', 'insufficientFundsMsg', 'depositUsdtBalance',
@@ -1903,11 +1904,15 @@
             }
             
             // Portfolio balances
+            if (elements.pablexBalance) elements.pablexBalance.textContent = appState.balances.PABLEX.toFixed(8);
             if (elements.usdtBalance) elements.usdtBalance.textContent = appState.balances.USDT.toFixed(2);
             if (elements.btcBalance) elements.btcBalance.textContent = appState.balances.BTC.toFixed(8);
             if (elements.ethBalance) elements.ethBalance.textContent = appState.balances.ETH.toFixed(8);
             
             // Portfolio values
+            if (elements.pablexValue) {
+                elements.pablexValue.textContent = '≈ $' + (appState.balances.PABLEX * 0.50).toFixed(2);
+            }
             if (elements.btcValue && appState.realPrices.bitcoin) {
                 elements.btcValue.textContent = '≈ $' + (appState.balances.BTC * appState.realPrices.bitcoin).toFixed(2);
             }
