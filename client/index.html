@@ -169,27 +169,73 @@
             color: #0ecb81;
         }
         
-        .chart-placeholder {
+        .timeframe-buttons {
+            display: flex;
+            gap: 2px;
+            background: #2b3139;
+            border-radius: 4px;
+            padding: 2px;
+        }
+        
+        .timeframe-btn {
+            background: none;
+            border: none;
+            color: #848e9c;
+            padding: 8px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .timeframe-btn.active {
+            background: #f0b90b;
+            color: #0b0e11;
+        }
+        
+        /* Real-time Chart */
+        .chart-container {
             flex: 1;
             background: #0b0e11;
             border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
+            padding: 16px;
             min-height: 400px;
-            border: 2px dashed #2b3139;
+            position: relative;
         }
         
-        .chart-icon {
-            font-size: 48px;
-            color: #2b3139;
-            margin-bottom: 16px;
+        .price-chart {
+            width: 100%;
+            height: 100%;
+            min-height: 360px;
+        }
+        
+        .chart-grid {
+            stroke: #2b3139;
+            stroke-width: 1;
+        }
+        
+        .chart-line {
+            fill: none;
+            stroke: #0ecb81;
+            stroke-width: 2;
+        }
+        
+        .chart-area {
+            fill: url(#gradient);
+            opacity: 0.3;
+        }
+        
+        .chart-dot {
+            fill: #0ecb81;
+            stroke: #0b0e11;
+            stroke-width: 2;
         }
         
         .chart-text {
-            color: #848e9c;
-            font-size: 16px;
+            fill: #848e9c;
+            font-size: 10px;
+            font-family: 'Inter', monospace;
         }
         
         /* Order Panel */
@@ -594,11 +640,47 @@
                             <span class="symbol-price" id="currentPrice">45,230.00</span>
                             <span class="price-change" id="currentChange">+2.45%</span>
                         </div>
+                        <div class="timeframe-buttons">
+                            <button class="timeframe-btn">15m</button>
+                            <button class="timeframe-btn">1h</button>
+                            <button class="timeframe-btn active">4h</button>
+                            <button class="timeframe-btn">1d</button>
+                        </div>
                     </div>
-                    <div class="chart-placeholder">
-                        <div class="chart-icon">📈</div>
-                        <div class="chart-text">Live Price Chart</div>
-                        <div style="margin-top: 8px; font-size: 14px; color: #848e9c;">Real-time trading data</div>
+                    <div class="chart-container">
+                        <svg class="price-chart" id="priceChart" viewBox="0 0 800 360">
+                            <defs>
+                                <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#0ecb81;stop-opacity:0.3" />
+                                    <stop offset="100%" style="stop-color:#0ecb81;stop-opacity:0" />
+                                </linearGradient>
+                            </defs>
+                            
+                            <!-- Grid lines -->
+                            <g class="grid">
+                                <line x1="0" y1="72" x2="800" y2="72" class="chart-grid"/>
+                                <line x1="0" y1="144" x2="800" y2="144" class="chart-grid"/>
+                                <line x1="0" y1="216" x2="800" y2="216" class="chart-grid"/>
+                                <line x1="0" y1="288" x2="800" y2="288" class="chart-grid"/>
+                                
+                                <line x1="160" y1="0" x2="160" y2="360" class="chart-grid"/>
+                                <line x1="320" y1="0" x2="320" y2="360" class="chart-grid"/>
+                                <line x1="480" y1="0" x2="480" y2="360" class="chart-grid"/>
+                                <line x1="640" y1="0" x2="640" y2="360" class="chart-grid"/>
+                            </g>
+                            
+                            <!-- Price line and area -->
+                            <path id="chartArea" class="chart-area"/>
+                            <path id="chartLine" class="chart-line"/>
+                            
+                            <!-- Current price dot -->
+                            <circle id="currentDot" class="chart-dot" r="4" cx="800" cy="180"/>
+                            
+                            <!-- Price labels -->
+                            <text id="highPrice" class="chart-text" x="10" y="20"></text>
+                            <text id="midPrice" class="chart-text" x="10" y="185"></text>
+                            <text id="lowPrice" class="chart-text" x="10" y="350"></text>
+                        </svg>
                     </div>
                 </div>
 
@@ -778,11 +860,88 @@
                 LTC: 180.00
             },
             orders: [],
-            currentSymbol: 'BTC'
+            currentSymbol: 'BTC',
+            priceHistory: {
+                BTC: [],
+                ETH: [],
+                LTC: []
+            }
         };
 
         // DOM elements
         const elements = {};
+
+        // Initialize price history
+        function initPriceHistory() {
+            Object.keys(appState.prices).forEach(symbol => {
+                appState.priceHistory[symbol] = [];
+                const basePrice = appState.prices[symbol];
+                
+                // Generate 50 historical points
+                for (let i = 49; i >= 0; i--) {
+                    const variation = (Math.random() - 0.5) * 0.1; // 10% max variation
+                    const price = basePrice * (1 + variation);
+                    appState.priceHistory[symbol].push({
+                        price: Math.max(price, basePrice * 0.5),
+                        time: Date.now() - (i * 60000) // 1 minute intervals
+                    });
+                }
+            });
+        }
+
+        // Update price chart
+        function updateChart() {
+            const symbol = appState.currentSymbol;
+            const history = appState.priceHistory[symbol];
+            
+            if (!history || history.length === 0) return;
+            
+            const chartLine = document.getElementById('chartLine');
+            const chartArea = document.getElementById('chartArea');
+            const currentDot = document.getElementById('currentDot');
+            const highPrice = document.getElementById('highPrice');
+            const midPrice = document.getElementById('midPrice');
+            const lowPrice = document.getElementById('lowPrice');
+            
+            if (!chartLine || !chartArea) return;
+            
+            const prices = history.map(h => h.price);
+            const minPrice = Math.min(...prices);
+            const maxPrice = Math.max(...prices);
+            const priceRange = maxPrice - minPrice || 1;
+            
+            // Generate path points
+            let linePath = '';
+            let areaPath = '';
+            
+            history.forEach((point, index) => {
+                const x = (index / (history.length - 1)) * 800;
+                const y = 360 - ((point.price - minPrice) / priceRange) * 360;
+                
+                if (index === 0) {
+                    linePath = `M ${x} ${y}`;
+                    areaPath = `M ${x} 360 L ${x} ${y}`;
+                } else {
+                    linePath += ` L ${x} ${y}`;
+                    areaPath += ` L ${x} ${y}`;
+                }
+            });
+            
+            areaPath += ' L 800 360 Z';
+            
+            chartLine.setAttribute('d', linePath);
+            chartArea.setAttribute('d', areaPath);
+            
+            // Update current dot position
+            const lastPrice = prices[prices.length - 1];
+            const lastY = 360 - ((lastPrice - minPrice) / priceRange) * 360;
+            currentDot.setAttribute('cy', lastY);
+            
+            // Update price labels
+            if (highPrice) highPrice.textContent = '$' + maxPrice.toFixed(2);
+            if (midPrice) midPrice.textContent = '$' + ((maxPrice + minPrice) / 2).toFixed(2);
+            if (lowPrice) lowPrice.textContent = '$' + minPrice.toFixed(2);
+        }
 
         // Initialize elements
         function initElements() {
@@ -812,6 +971,11 @@
             // Activate nav item
             const navItem = document.querySelector(`[data-section="${sectionName}"]`);
             if (navItem) navItem.classList.add('active');
+            
+            // Update chart when showing trade section
+            if (sectionName === 'trade') {
+                setTimeout(updateChart, 100);
+            }
         }
 
         // Update all displays
@@ -954,27 +1118,42 @@
             if (elements.symbolSelect) {
                 appState.currentSymbol = elements.symbolSelect.value;
                 updateDisplays();
+                updateChart();
                 calculateOrder();
             }
         }
 
-        // Simulate price changes
+        // Simulate price changes with real-time chart updates
         function simulatePrices() {
             Object.keys(appState.prices).forEach(symbol => {
-                const change = (Math.random() - 0.5) * 0.01; // 1% max change
+                const change = (Math.random() - 0.5) * 0.015; // 1.5% max change
                 appState.prices[symbol] *= (1 + change);
                 appState.prices[symbol] = Math.max(1, appState.prices[symbol]);
+                
+                // Add to price history
+                if (appState.priceHistory[symbol].length >= 50) {
+                    appState.priceHistory[symbol].shift(); // Remove oldest
+                }
+                
+                appState.priceHistory[symbol].push({
+                    price: appState.prices[symbol],
+                    time: Date.now()
+                });
             });
+            
             updateDisplays();
+            updateChart();
         }
 
         // Initialize app
         function initApp() {
-            console.log('Initializing Pablex...');
+            console.log('Initializing Pablex Exchange...');
             
             initElements();
+            initPriceHistory();
             updateDisplays();
             updateOrderHistory();
+            updateChart();
             calculateOrder();
             
             // Event listeners
@@ -1001,15 +1180,15 @@
                 elements.sellBtn.addEventListener('click', () => executeOrder('sell'));
             }
             
-            // Start price simulation
-            setInterval(simulatePrices, 3000);
+            // Start real-time price simulation
+            setInterval(simulatePrices, 2000); // Every 2 seconds
             
             // PWA
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('/sw.js').catch(() => {});
             }
             
-            console.log('Pablex initialized successfully');
+            console.log('Pablex Exchange ready with real-time charts!');
         }
 
         // Start app when DOM is ready
