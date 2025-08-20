@@ -74,7 +74,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // API de precios - Cache inteligente cada 5 segundos
+  // API de precios - Cache inteligente cada 1 segundo para tiempo real
   app.get('/api/prices', async (req, res) => {
     try {
       // Si hay cache reciente, usarlo
@@ -82,8 +82,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(priceCache);
       }
 
+      console.log('🔥 Obteniendo precios frescos de CoinGecko API...');
       // Actualizar precios desde CoinGecko
       const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
+      console.log('📊 Datos de CoinGecko recibidos:', coinGeckoData);
       
       const prices = {
         pablex: { 

@@ -19,7 +19,7 @@ export class CoinGeckoService {
   private baseUrl = 'https://api.coingecko.com/api/v3';
   private apiKey = process.env.COINGECKO_API_KEY || '';
   private cache: { [key: string]: { price: number; change24h: number; timestamp: number } } = {};
-  private readonly CACHE_DURATION = 30000; // 30 segundos de cache
+  private readonly CACHE_DURATION = 1000; // 1 segundo de cache para actualizaciones en tiempo real
 
   private getHeaders() {
     const headers: Record<string, string> = {
