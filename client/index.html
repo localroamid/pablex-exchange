@@ -1892,12 +1892,16 @@
 
         // NUEVO: Procesar retiro real a BSC
         async function processWithdrawalToBSC(cryptoId, amount, toAddress) {
+            // Obtener botón y texto original ANTES del try
+            const withdrawBtn = document.querySelector('[onclick="processWithdrawal()"]');
+            const originalText = withdrawBtn ? withdrawBtn.textContent : '💸 Solicitar Retiro';
+            
             try {
                 // Mostrar indicador de carga
-                const withdrawBtn = document.querySelector('[onclick="processWithdrawal()"]');
-                const originalText = withdrawBtn.textContent;
-                withdrawBtn.textContent = '⏳ Procesando...';
-                withdrawBtn.disabled = true;
+                if (withdrawBtn) {
+                    withdrawBtn.textContent = '⏳ Procesando...';
+                    withdrawBtn.disabled = true;
+                }
 
                 console.log(`🚀 Iniciando retiro: ${amount} ${cryptoId} a ${toAddress}`);
 
@@ -1948,9 +1952,10 @@
                 alert(`❌ Error de conexión:\n\n${error.message}\n\nPor favor intenta nuevamente`);
             } finally {
                 // Restaurar botón
-                const withdrawBtn = document.querySelector('[onclick="processWithdrawal()"]');
-                withdrawBtn.textContent = originalText;
-                withdrawBtn.disabled = false;
+                if (withdrawBtn) {
+                    withdrawBtn.textContent = originalText;
+                    withdrawBtn.disabled = false;
+                }
             }
         }
 
