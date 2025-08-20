@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { 
   Wallet as WalletIcon, 
   Plus, 
@@ -19,7 +18,6 @@ import {
   CircleDollarSign
 } from "lucide-react";
 import { User, Portfolio, Cryptocurrency } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
 import { isUnauthorizedError } from "@/lib/authUtils";
 
 export default function Wallet() {
@@ -27,11 +25,11 @@ export default function Wallet() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
+  const [showDepositForm, setShowDepositForm] = useState(false);
+  const [showWithdrawForm, setShowWithdrawForm] = useState(false);
   const [depositAmount, setDepositAmount] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [selectedCrypto, setSelectedCrypto] = useState("");
-  const [depositDialogOpen, setDepositDialogOpen] = useState(false);
-  const [withdrawDialogOpen, setWithdrawDialogOpen] = useState(false);
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -112,7 +110,7 @@ export default function Wallet() {
       queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
       setDepositAmount("");
       setSelectedCrypto("");
-      setDepositDialogOpen(false);
+      setShowDepositForm(false);
       toast({
         title: "¡Depósito exitoso!",
         description: `Se han agregado $${depositAmount} USD a tu cuenta.`,
@@ -155,7 +153,7 @@ export default function Wallet() {
       queryClient.invalidateQueries({ queryKey: ["/api/portfolio"] });
       setWithdrawAmount("");
       setSelectedCrypto("");
-      setWithdrawDialogOpen(false);
+      setShowWithdrawForm(false);
       toast({
         title: "¡Retiro exitoso!",
         description: `Se han retirado $${withdrawAmount} de tu cuenta.`,
@@ -235,9 +233,6 @@ export default function Wallet() {
   }
 
   const hasBalance = portfolio && portfolio.length > 0;
-  const totalValue = portfolio?.reduce((total, item) => {
-    return total + parseFloat(item.balance || "0");
-  }, 0) || 0;
 
   return (
     <div className="space-y-6 md:space-y-8">
@@ -248,105 +243,131 @@ export default function Wallet() {
         </div>
         
         <div className="flex flex-col sm:flex-row gap-3">
-          <Dialog open={depositDialogOpen} onOpenChange={setDepositDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-green-accent hover:bg-green-accent/80 text-white" data-testid="button-deposit">
-                <Plus className="w-4 h-4 mr-2" />
-                Depositar
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="bg-dark-secondary border-border-dark">
-              <DialogHeader>
-                <DialogTitle className="text-text-primary">Depositar Fondos</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="deposit-crypto" className="text-text-secondary">Moneda</Label>
-                  <Select value={selectedCrypto} onValueChange={setSelectedCrypto}>
-                    <SelectTrigger className="bg-dark-tertiary border-border-dark text-text-primary" data-testid="select-deposit-crypto">
-                      <SelectValue placeholder="Seleccionar moneda" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-dark-secondary border-border-dark">
-                      <SelectItem value="usd">USD ($)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="deposit-amount" className="text-text-secondary">Monto</Label>
-                  <Input
-                    id="deposit-amount"
-                    type="number"
-                    placeholder="0.00"
-                    value={depositAmount}
-                    onChange={(e) => setDepositAmount(e.target.value)}
-                    className="bg-dark-tertiary border-border-dark text-text-primary"
-                    data-testid="input-deposit-amount"
-                  />
-                </div>
+          <Button 
+            onClick={() => setShowDepositForm(!showDepositForm)}
+            className="bg-green-accent hover:bg-green-accent/80 text-white" 
+            data-testid="button-deposit"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Depositar
+          </Button>
+          <Button 
+            onClick={() => setShowWithdrawForm(!showWithdrawForm)}
+            variant="outline" 
+            className="border-border-dark text-text-primary hover:bg-dark-tertiary" 
+            data-testid="button-withdraw"
+          >
+            <Minus className="w-4 h-4 mr-2" />
+            Retirar
+          </Button>
+        </div>
+      </div>
+
+      {/* Deposit Form */}
+      {showDepositForm && (
+        <Card className="bg-dark-secondary border-border-dark">
+          <CardContent className="p-6">
+            <h3 className="text-lg font-semibold text-text-primary mb-4">Depositar Fondos</h3>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="deposit-crypto" className="text-text-secondary">Moneda</Label>
+                <Select value={selectedCrypto} onValueChange={setSelectedCrypto}>
+                  <SelectTrigger className="bg-dark-tertiary border-border-dark text-text-primary" data-testid="select-deposit-crypto">
+                    <SelectValue placeholder="Seleccionar moneda" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-dark-secondary border-border-dark">
+                    <SelectItem value="usd">USD ($)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="deposit-amount" className="text-text-secondary">Monto</Label>
+                <Input
+                  id="deposit-amount"
+                  type="number"
+                  placeholder="0.00"
+                  value={depositAmount}
+                  onChange={(e) => setDepositAmount(e.target.value)}
+                  className="bg-dark-tertiary border-border-dark text-text-primary"
+                  data-testid="input-deposit-amount"
+                />
+              </div>
+              <div className="flex gap-2">
                 <Button 
                   onClick={handleDeposit}
                   disabled={depositMutation.isPending}
-                  className="w-full bg-green-accent hover:bg-green-accent/80"
+                  className="bg-green-accent hover:bg-green-accent/80"
                   data-testid="button-confirm-deposit"
                 >
                   {depositMutation.isPending ? "Procesando..." : "Confirmar Depósito"}
                 </Button>
+                <Button 
+                  onClick={() => setShowDepositForm(false)}
+                  variant="outline"
+                  className="border-border-dark text-text-primary hover:bg-dark-tertiary"
+                >
+                  Cancelar
+                </Button>
               </div>
-            </DialogContent>
-          </Dialog>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-          <Dialog open={withdrawDialogOpen} onOpenChange={setWithdrawDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="border-border-dark text-text-primary hover:bg-dark-tertiary" data-testid="button-withdraw">
-                <Minus className="w-4 h-4 mr-2" />
-                Retirar
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="bg-dark-secondary border-border-dark">
-              <DialogHeader>
-                <DialogTitle className="text-text-primary">Retirar Fondos</DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="withdraw-crypto" className="text-text-secondary">Moneda</Label>
-                  <Select value={selectedCrypto} onValueChange={setSelectedCrypto}>
-                    <SelectTrigger className="bg-dark-tertiary border-border-dark text-text-primary" data-testid="select-withdraw-crypto">
-                      <SelectValue placeholder="Seleccionar moneda" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-dark-secondary border-border-dark">
-                      {portfolio?.map((item) => (
-                        <SelectItem key={item.id} value={item.cryptoId}>
-                          {formatCryptoName(item)} - Balance: {parseFloat(item.balance).toLocaleString()}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="withdraw-amount" className="text-text-secondary">Monto</Label>
-                  <Input
-                    id="withdraw-amount"
-                    type="number"
-                    placeholder="0.00"
-                    value={withdrawAmount}
-                    onChange={(e) => setWithdrawAmount(e.target.value)}
-                    className="bg-dark-tertiary border-border-dark text-text-primary"
-                    data-testid="input-withdraw-amount"
-                  />
-                </div>
+      {/* Withdraw Form */}
+      {showWithdrawForm && (
+        <Card className="bg-dark-secondary border-border-dark">
+          <CardContent className="p-6">
+            <h3 className="text-lg font-semibold text-text-primary mb-4">Retirar Fondos</h3>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="withdraw-crypto" className="text-text-secondary">Moneda</Label>
+                <Select value={selectedCrypto} onValueChange={setSelectedCrypto}>
+                  <SelectTrigger className="bg-dark-tertiary border-border-dark text-text-primary" data-testid="select-withdraw-crypto">
+                    <SelectValue placeholder="Seleccionar moneda" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-dark-secondary border-border-dark">
+                    {portfolio?.map((item) => (
+                      <SelectItem key={item.id} value={item.cryptoId}>
+                        {formatCryptoName(item)} - Balance: {parseFloat(item.balance).toLocaleString()}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="withdraw-amount" className="text-text-secondary">Monto</Label>
+                <Input
+                  id="withdraw-amount"
+                  type="number"
+                  placeholder="0.00"
+                  value={withdrawAmount}
+                  onChange={(e) => setWithdrawAmount(e.target.value)}
+                  className="bg-dark-tertiary border-border-dark text-text-primary"
+                  data-testid="input-withdraw-amount"
+                />
+              </div>
+              <div className="flex gap-2">
                 <Button 
                   onClick={handleWithdraw}
                   disabled={withdrawMutation.isPending}
-                  className="w-full bg-red-accent hover:bg-red-accent/80"
+                  className="bg-red-accent hover:bg-red-accent/80"
                   data-testid="button-confirm-withdraw"
                 >
                   {withdrawMutation.isPending ? "Procesando..." : "Confirmar Retiro"}
                 </Button>
+                <Button 
+                  onClick={() => setShowWithdrawForm(false)}
+                  variant="outline"
+                  className="border-border-dark text-text-primary hover:bg-dark-tertiary"
+                >
+                  Cancelar
+                </Button>
               </div>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Balance Cards */}
       {!hasBalance ? (
