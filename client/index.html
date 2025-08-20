@@ -1346,7 +1346,7 @@
             console.log('🚀 Pablex Exchange iniciado');
             initializeApp();
             fetchPrices();
-            setInterval(fetchPrices, 30000); // Update prices every 30 seconds
+            setInterval(fetchPrices, 300000); // Update prices every 5 minutes
         });
 
         function initializeApp() {
@@ -1533,10 +1533,27 @@
             }
         }
 
-        // Fetch real prices - DESACTIVADO (usamos /api/portfolio)
+        // Fetch real prices - ACTUALIZA CADA 5 MINUTOS
         async function fetchPrices() {
-            console.log('ℹ️ fetchPrices() desactivado - usando /api/portfolio');
-            // No hacer nada - los precios vienen de /api/portfolio
+            try {
+                console.log('🔄 Actualizando precios desde CoinGecko...');
+                const response = await fetch('/api/prices');
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Actualizar solo los precios, mantener la estructura
+                    if (data.pablex) appState.realPrices.pablex = { price: data.pablex.price };
+                    if (data.bnb) appState.realPrices.binancecoin = { price: data.bnb.price };
+                    if (data.usdt) appState.realPrices.tether = { price: data.usdt.price };
+                    if (data.bitcoin) appState.realPrices.bitcoin = { price: data.bitcoin.price };
+                    if (data.ethereum) appState.realPrices.ethereum = { price: data.ethereum.price };
+                    
+                    updatePortfolioDisplay();
+                    console.log('✅ Precios actualizados');
+                }
+            } catch (error) {
+                console.error('Error fetching prices:', error);
+            }
         }
 
         // View switching
