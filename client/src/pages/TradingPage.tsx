@@ -36,6 +36,8 @@ export default function TradingPage() {
   const cryptos = [
     { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC' },
     { id: 'ethereum', name: 'Ethereum', symbol: 'ETH' },
+    { id: 'litecoin', name: 'Litecoin', symbol: 'LTC' },
+    { id: 'bnb', name: 'BNB', symbol: 'BNB' },
     { id: 'usdt', name: 'Tether', symbol: 'USDT' },
     { id: 'pablex', name: 'Pablex Token', symbol: 'PABLEX' },
   ];
@@ -416,15 +418,42 @@ export default function TradingPage() {
                     <div key={crypto.id} style={{
                       display: 'flex',
                       justifyContent: 'space-between',
-                      alignItems: 'center'
+                      alignItems: 'center',
+                      padding: '8px',
+                      borderRadius: '6px',
+                      backgroundColor: isUpdating ? 'rgba(16, 185, 129, 0.1)' : 'transparent',
+                      transition: 'all 0.3s ease',
+                      border: isUpdating ? '1px solid rgba(16, 185, 129, 0.3)' : '1px solid transparent'
                     }}>
                       <div>
-                        <p style={{ fontWeight: '500', margin: '0' }}>{crypto.symbol}</p>
+                        <p style={{ fontWeight: '500', margin: '0' }}>
+                          {crypto.symbol}
+                          <span style={{ 
+                            fontSize: '10px', 
+                            color: '#9ca3af', 
+                            marginLeft: '5px' 
+                          }}>
+                            [{crypto.id}]
+                          </span>
+                        </p>
                         <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0' }}>{crypto.name}</p>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <p style={{ fontWeight: '500', margin: '0' }}>
+                        <p style={{ 
+                          fontWeight: '500', 
+                          margin: '0',
+                          transition: 'all 0.3s ease',
+                          color: isUpdating ? '#10b981' : 'inherit',
+                          fontSize: '14px'
+                        }}>
                           ${price.price.toFixed(crypto.id === 'pablex' ? 6 : 2)}
+                          <span style={{
+                            fontSize: '10px',
+                            color: '#9ca3af',
+                            marginLeft: '5px'
+                          }}>
+                            {new Date().getSeconds()}s
+                          </span>
                         </p>
                         <p style={{
                           fontSize: '12px',
