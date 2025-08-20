@@ -254,6 +254,156 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Wallet routes
+  app.post('/api/wallet/initialize', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Check if user already has a USD balance
+      const existingBalance = await storage.getPortfolioItem(userId, 'usd');
+      if (existingBalance && parseFloat(existingBalance.balance) > 0) {
+        return res.status(400).json({ message: "Balance already initialized" });
+      }
+
+      // Initialize with $5,000 USD
+      await storage.upsertPortfolioItem({
+        userId,
+        cryptoId: 'usd',
+        balance: '5000.00',
+      });
+
+      // Create transaction record for initial deposit
+      await storage.createTransaction({
+        userId,
+        fromCrypto: 'usd',
+        toCrypto: 'usd',
+        fromAmount: '5000.00',
+        toAmount: '5000.00',
+        exchangeRate: 1,
+        commission: '0.00',
+        commissionRate: '0',
+        status: 'completed',
+        type: 'deposit',
+      });
+
+      res.json({ message: "Balance initialized successfully", balance: "5000.00" });
+    } catch (error) {
+      console.error("Error initializing wallet:", error);
+      res.status(500).json({ message: "Failed to initialize wallet" });
+    }
+  });
+
+  const walletSchema = z.object({
+    cryptoId: z.string(),
+    amount: z.string(),
+  });
+
+  app.post('/api/wallet/deposit', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { cryptoId, amount } = walletSchema.parse(req.body);
+
+      if (cryptoId !== 'usd') {
+        return res.status(400).json({ message: "Only USD deposits allowed" });
+      }
+
+      const depositAmount = parseFloat(amount);
+      if (depositAmount <= 0) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+
+      // Get current balance
+      const currentBalance = await storage.getPortfolioItem(userId, cryptoId) || { balance: '0' };
+      const newBalance = parseFloat(currentBalance.balance) + depositAmount;
+
+      // Update balance
+      await storage.upsertPortfolioItem({
+        userId,
+        cryptoId,
+        balance: newBalance.toFixed(2),
+      });
+
+      // Create transaction record
+      await storage.createTransaction({
+        userId,
+        fromCrypto: 'usd',
+        toCrypto: 'usd',
+        fromAmount: amount,
+        toAmount: amount,
+        exchangeRate: 1,
+        commission: '0.00',
+        commissionRate: '0',
+        status: 'completed',
+        type: 'deposit',
+      });
+
+      res.json({ message: "Deposit successful", newBalance: newBalance.toFixed(2) });
+    } catch (error) {
+      console.error("Error processing deposit:", error);
+      res.status(500).json({ message: "Failed to process deposit" });
+    }
+  });
+
+  app.post('/api/wallet/withdraw', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { cryptoId, amount } = walletSchema.parse(req.body);
+
+      const withdrawAmount = parseFloat(amount);
+      if (withdrawAmount <= 0) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+
+      // Get current balance
+      const currentBalance = await storage.getPortfolioItem(userId, cryptoId);
+      if (!currentBalance || parseFloat(currentBalance.balance) < withdrawAmount) {
+        return res.status(400).json({ message: "Insufficient balance" });
+      }
+
+      // Get commission settings
+      const commissionSettings = await storage.getCommissionSettings();
+      const commissionRate = parseFloat(commissionSettings?.withdrawalCommission || "0.001");
+      const commissionAmount = withdrawAmount * commissionRate;
+      const netAmount = withdrawAmount - commissionAmount;
+
+      if (parseFloat(currentBalance.balance) < withdrawAmount) {
+        return res.status(400).json({ message: "Insufficient balance including fees" });
+      }
+
+      const newBalance = parseFloat(currentBalance.balance) - withdrawAmount;
+
+      // Update balance
+      await storage.upsertPortfolioItem({
+        userId,
+        cryptoId,
+        balance: newBalance.toFixed(8),
+      });
+
+      // Create transaction record
+      await storage.createTransaction({
+        userId,
+        fromCrypto: cryptoId,
+        toCrypto: cryptoId,
+        fromAmount: amount,
+        toAmount: netAmount.toFixed(8),
+        exchangeRate: 1,
+        commission: commissionAmount.toFixed(8),
+        commissionRate: commissionRate.toString(),
+        status: 'completed',
+        type: 'withdrawal',
+      });
+
+      res.json({ 
+        message: "Withdrawal successful", 
+        newBalance: newBalance.toFixed(8),
+        commission: commissionAmount.toFixed(8) 
+      });
+    } catch (error) {
+      console.error("Error processing withdrawal:", error);
+      res.status(500).json({ message: "Failed to process withdrawal" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
