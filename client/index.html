@@ -211,6 +211,228 @@
             background: #e6a309;
         }
         
+        /* Deposit Modal */
+        .deposit-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .deposit-modal.show {
+            display: flex;
+        }
+        
+        .deposit-modal-content {
+            background: #181a20;
+            border-radius: 12px;
+            border: 1px solid #2b3139;
+            padding: 32px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #2b3139;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #eaecef;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: #848e9c;
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .close-modal:hover {
+            color: #eaecef;
+        }
+        
+        .deposit-step {
+            margin-bottom: 24px;
+        }
+        
+        .step-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f0b90b;
+            margin-bottom: 12px;
+        }
+        
+        .wallet-address {
+            background: #2b3139;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+            border: 1px solid #3d3d3d;
+        }
+        
+        .address-label {
+            font-size: 12px;
+            color: #848e9c;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        
+        .address-value {
+            font-family: 'Inter', monospace;
+            font-size: 14px;
+            color: #eaecef;
+            word-break: break-all;
+            background: #0b0e11;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #2b3139;
+            position: relative;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #f0b90b;
+            color: #0b0e11;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .copy-btn:hover {
+            background: #e6a309;
+        }
+        
+        .qr-code {
+            text-align: center;
+            margin: 16px 0;
+        }
+        
+        .qr-placeholder {
+            width: 150px;
+            height: 150px;
+            background: #2b3139;
+            border-radius: 8px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #848e9c;
+            font-size: 12px;
+            text-align: center;
+            border: 2px dashed #3d3d3d;
+        }
+        
+        .warning-box {
+            background: #3d1a1a;
+            border: 1px solid #f6465d;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        
+        .warning-title {
+            color: #f6465d;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .warning-text {
+            color: #eaecef;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .info-box {
+            background: #1a2d1a;
+            border: 1px solid #0ecb81;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        
+        .info-title {
+            color: #0ecb81;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-text {
+            color: #eaecef;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .deposit-form {
+            margin-top: 24px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .form-row .form-input {
+            flex: 1;
+        }
+        
+        .confirm-deposit-btn {
+            width: 100%;
+            background: #0ecb81;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 16px;
+        }
+        
+        .confirm-deposit-btn:hover {
+            background: #0bb974;
+        }
+        
+        .confirm-deposit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
         /* Trading Interface */
         .trading-interface {
             display: grid;
@@ -1094,6 +1316,84 @@
         </div>
     </div>
 
+    <!-- Deposit Modal -->
+    <div class="deposit-modal" id="depositModal">
+        <div class="deposit-modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span id="modalCurrencyIcon">₿</span>
+                    <span>Deposit <span id="modalCurrency">BTC</span></span>
+                </div>
+                <button class="close-modal" onclick="closeDepositModal()">×</button>
+            </div>
+            
+            <div class="deposit-step">
+                <div class="step-title">Step 1: Send to Wallet Address</div>
+                <div class="wallet-address">
+                    <div class="address-label">Deposit Address (<span id="modalNetwork">Bitcoin Network</span>)</div>
+                    <div class="address-value" id="walletAddress">
+                        1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
+                        <button class="copy-btn" onclick="copyAddress()">Copy</button>
+                    </div>
+                </div>
+                
+                <div class="qr-code">
+                    <div class="qr-placeholder">
+                        QR Code<br>
+                        <small>Scan with wallet app</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="deposit-step">
+                <div class="step-title">Step 2: Transaction Details</div>
+                <div class="form-row">
+                    <div>
+                        <label class="form-label">Amount</label>
+                        <input type="number" class="form-input" id="depositAmountInput" placeholder="0.00" step="0.00000001" min="0">
+                    </div>
+                    <div style="min-width: 120px;">
+                        <label class="form-label">Currency</label>
+                        <div style="background: #2b3139; padding: 12px; border-radius: 4px; color: #eaecef; font-weight: 600;" id="currencyDisplay">BTC</div>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <div class="info-title">
+                        ℹ️ Transaction Info
+                    </div>
+                    <div class="info-text">
+                        • Minimum deposit: <span id="minDeposit">0.001 BTC</span><br>
+                        • Network: <span id="networkInfo">Bitcoin</span><br>
+                        • Confirmations required: <span id="confirmationsRequired">1</span><br>
+                        • Estimated time: <span id="estimatedTime">10-30 minutes</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="warning-box">
+                <div class="warning-title">
+                    ⚠️ Important Notice
+                </div>
+                <div class="warning-text">
+                    • Only send <span id="warningCurrency">BTC</span> to this address<br>
+                    • Sending other cryptocurrencies will result in permanent loss<br>
+                    • Ensure the network matches: <span id="warningNetwork">Bitcoin Network</span><br>
+                    • Double-check the address before sending
+                </div>
+            </div>
+            
+            <div class="deposit-form">
+                <button class="confirm-deposit-btn" onclick="simulateDeposit()" id="confirmDepositBtn" disabled>
+                    Confirm Deposit
+                </button>
+                <div style="text-align: center; margin-top: 12px; font-size: 12px; color: #848e9c;">
+                    After sending, funds will appear in your account after confirmation
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Real account cryptocurrency exchange (no demo)
         const appState = {
@@ -1154,13 +1454,42 @@
             });
         }
 
-        // Show deposit modal for different currencies
+        // Wallet addresses (demo addresses - do not use for real transactions)
+        const walletAddresses = {
+            'BTC': '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa',
+            'ETH': '0x0000000000000000000000000000000000000000',
+            'LTC': 'LTC1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa',
+            'USDT': '0x0000000000000000000000000000000000000000'
+        };
+
+        const networkInfo = {
+            'BTC': { network: 'Bitcoin Network', confirmations: 1, time: '10-30 minutes', icon: '₿' },
+            'ETH': { network: 'Ethereum Network', confirmations: 12, time: '5-15 minutes', icon: 'Ξ' },
+            'LTC': { network: 'Litecoin Network', confirmations: 6, time: '15-45 minutes', icon: 'Ł' },
+            'USDT': { network: 'Ethereum Network (ERC-20)', confirmations: 12, time: '5-15 minutes', icon: '₮' }
+        };
+
+        // Show professional deposit modal
         function showDepositModal(currency) {
+            const modal = document.getElementById('depositModal');
+            const info = networkInfo[currency];
+            
+            // Update modal content
+            document.getElementById('modalCurrency').textContent = currency;
+            document.getElementById('modalCurrencyIcon').textContent = info.icon;
+            document.getElementById('walletAddress').innerHTML = `${walletAddresses[currency]}<button class="copy-btn" onclick="copyAddress()">Copy</button>`;
+            document.getElementById('modalNetwork').textContent = info.network;
+            document.getElementById('networkInfo').textContent = info.network;
+            document.getElementById('confirmationsRequired').textContent = info.confirmations;
+            document.getElementById('estimatedTime').textContent = info.time;
+            document.getElementById('currencyDisplay').textContent = currency;
+            document.getElementById('warningCurrency').textContent = currency;
+            document.getElementById('warningNetwork').textContent = info.network;
+            
+            // Set minimum deposit
             let price = 1;
-            let symbol = currency;
             let decimals = 2;
             
-            // Get current prices for conversion
             if (currency === 'BTC') {
                 price = appState.realPrices.bitcoin || 45000;
                 decimals = 8;
@@ -1174,29 +1503,90 @@
             
             const minUSD = 10;
             const minAmount = (minUSD / price).toFixed(decimals);
+            document.getElementById('minDeposit').textContent = `${minAmount} ${currency}`;
             
-            const amount = prompt(`Enter ${currency} amount to deposit:\n\nMinimum: ${minAmount} ${currency} (≈ $${minUSD})\nCurrent ${currency} price: $${price.toLocaleString()}`);
+            // Reset form
+            document.getElementById('depositAmountInput').value = '';
+            document.getElementById('confirmDepositBtn').disabled = true;
             
-            if (amount && parseFloat(amount) > 0) {
-                const depositAmount = parseFloat(amount);
-                const usdValue = depositAmount * price;
-                
-                if (usdValue < minUSD) {
-                    alert(`❌ Minimum deposit is $${minUSD} equivalent\nYou entered: $${usdValue.toFixed(2)} equivalent`);
-                    return;
-                }
-                
-                // Convert everything to USDT for trading
+            // Store current currency for simulation
+            window.currentDepositCurrency = currency;
+            
+            modal.classList.add('show');
+        }
+
+        // Close deposit modal
+        function closeDepositModal() {
+            document.getElementById('depositModal').classList.remove('show');
+        }
+
+        // Copy wallet address
+        function copyAddress() {
+            const address = document.getElementById('walletAddress').textContent.replace('Copy', '').trim();
+            navigator.clipboard.writeText(address).then(() => {
+                const copyBtn = document.querySelector('.copy-btn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                copyBtn.style.background = '#0ecb81';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.style.background = '#f0b90b';
+                }, 2000);
+            });
+        }
+
+        // Simulate deposit process
+        function simulateDeposit() {
+            const currency = window.currentDepositCurrency;
+            const amount = parseFloat(document.getElementById('depositAmountInput').value);
+            
+            if (!amount || amount <= 0) {
+                alert('❌ Please enter a valid amount');
+                return;
+            }
+            
+            let price = 1;
+            if (currency === 'BTC') {
+                price = appState.realPrices.bitcoin || 45000;
+            } else if (currency === 'ETH') {
+                price = appState.realPrices.ethereum || 2800;
+            } else if (currency === 'LTC') {
+                price = appState.realPrices.litecoin || 180;
+            }
+            
+            const usdValue = amount * price;
+            
+            if (usdValue < 10) {
+                alert(`❌ Minimum deposit is $10 equivalent\nYou entered: $${usdValue.toFixed(2)} equivalent`);
+                return;
+            }
+            
+            // Simulate transaction processing
+            alert(`🔄 TRANSACTION SUBMITTED\n\nYour ${currency} deposit is being processed...\n\n📊 Amount: ${amount} ${currency}\n💰 Value: $${usdValue.toFixed(2)} USDT\n🔗 Network: ${networkInfo[currency].network}\n⏱️ Est. Time: ${networkInfo[currency].time}\n\nYou will receive a confirmation once the transaction is verified on the blockchain.`);
+            
+            // Simulate 3-second processing
+            setTimeout(() => {
                 appState.balances.USDT += usdValue;
-                
                 updateDisplays();
                 updateOrderAvailability();
+                closeDepositModal();
                 
-                alert(`✅ ${currency} DEPOSIT SUCCESSFUL!\n\n💰 +${depositAmount.toFixed(decimals)} ${currency}\n💵 Value: $${usdValue.toFixed(2)} USDT\n📊 New USDT Balance: $${appState.balances.USDT.toFixed(2)}\n💱 Exchange Rate: 1 ${currency} = $${price.toLocaleString()}\n\nFunds converted to USDT for trading!`);
-            } else if (amount) {
-                alert(`❌ Invalid ${currency} amount`);
-            }
+                alert(`✅ DEPOSIT CONFIRMED!\n\n🎉 ${amount} ${currency} successfully deposited\n💵 Converted to: $${usdValue.toFixed(2)} USDT\n📊 New Balance: $${appState.balances.USDT.toFixed(2)} USDT\n💱 Rate: 1 ${currency} = $${price.toLocaleString()}\n\n🚀 You can now start trading!`);
+            }, 3000);
         }
+
+        // Enable/disable confirm button based on input
+        document.addEventListener('DOMContentLoaded', function() {
+            const amountInput = document.getElementById('depositAmountInput');
+            const confirmBtn = document.getElementById('confirmDepositBtn');
+            
+            if (amountInput && confirmBtn) {
+                amountInput.addEventListener('input', function() {
+                    const amount = parseFloat(this.value);
+                    confirmBtn.disabled = !amount || amount <= 0;
+                });
+            }
+        });
 
         // Update order availability based on balance
         function updateOrderAvailability() {
