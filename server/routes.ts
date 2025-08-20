@@ -717,6 +717,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
             eq(portfolios.cryptoId, cryptoId.toLowerCase())
           ));
 
+        // Crear registro de transacción
+        await storage.createTransaction({
+          userId: userId,
+          type: 'withdrawal',
+          status: 'completed',
+          fromCryptoId: cryptoId.toLowerCase(),
+          toCryptoId: cryptoId.toLowerCase(),
+          fromAmount: withdrawAmount.toString(),
+          toAmount: netAmount.toString(),
+          price: '1.0',
+          commission: commission.toString(),
+          commissionRate: '0.001'
+        });
+
         console.log(`✅ Retiro completado: ${withdrawalResult.txHash}`);
 
         res.json({
@@ -1329,6 +1343,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           txHash: `0x${Math.random().toString(16).slice(2)}${Date.now()}`, // Hash simulado
         })
         .returning();
+
+      // Crear registro de transacción
+      await storage.createTransaction({
+        userId: userId,
+        type: 'withdrawal',
+        status: 'completed',
+        fromCryptoId: cryptoId,
+        toCryptoId: cryptoId,
+        fromAmount: withdrawAmount.toString(),
+        toAmount: netAmount.toString(),
+        price: '1.0',
+        commission: commission.toString(),
+        commissionRate: '0.001'
+      });
 
       // TODO: Transferir comisión al dueño (función pendiente)
       console.log(`💰 Comisión registrada: ${commission} ${cryptoId}`);

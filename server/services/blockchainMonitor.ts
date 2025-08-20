@@ -1,5 +1,6 @@
 import { bscWalletService } from './bscWalletService';
 import { db } from '../db';
+import { storage } from '../storage';
 import { depositAddresses, blockchainDeposits, portfolios } from '@shared/schema';
 import { eq, and } from 'drizzle-orm';
 
@@ -124,6 +125,20 @@ export class BlockchainMonitor {
         addressRecord.cryptoId,
         transaction.value
       );
+
+      // Crear registro de transacción
+      await storage.createTransaction({
+        userId: addressRecord.userId,
+        type: 'deposit',
+        status: 'completed',
+        fromCryptoId: addressRecord.cryptoId,
+        toCryptoId: addressRecord.cryptoId,
+        fromAmount: transaction.value,
+        toAmount: transaction.value,
+        price: '1.0',
+        commission: '0',
+        commissionRate: '0'
+      });
 
       // Marcar como procesado
       await db
