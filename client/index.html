@@ -1346,7 +1346,9 @@
             console.log('🚀 Pablex Exchange iniciado');
             initializeApp();
             fetchPrices();
+            updateBalances(); // Carga inicial de saldos
             setInterval(fetchPrices, 300000); // Update prices every 5 minutes
+            setInterval(updateBalances, 1000); // Update balances every 1 second
         });
 
         function initializeApp() {
@@ -1639,6 +1641,29 @@
         function getPrice(priceId) {
             const priceData = appState.realPrices[priceId];
             return priceData ? priceData.price : 0;
+        }
+
+        // Update balances every second
+        async function updateBalances() {
+            if (!appState.isLoggedIn || !appState.currentUser) return;
+            
+            try {
+                const portfolioResponse = await fetch(`/api/portfolio`);
+                if (portfolioResponse.ok) {
+                    const portfolio = await portfolioResponse.json();
+                    
+                    // Update only balances, keep existing prices
+                    const balances = {};
+                    portfolio.forEach(item => {
+                        balances[item.cryptoId.toUpperCase()] = parseFloat(item.balance);
+                    });
+                    
+                    appState.balances = { ...appState.balances, ...balances };
+                    updatePortfolioDisplay();
+                }
+            } catch (error) {
+                // Silent error - no spam en consola
+            }
         }
 
         // Display deposit addresses
