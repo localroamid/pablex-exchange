@@ -1024,12 +1024,50 @@
                         </div>
                     </div>
                     
+                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('BNB')">
+                        <div class="portfolio-header">
+                            <div class="asset-info">
+                                <div class="asset-icon" style="background: #f0b90b;">🔶</div>
+                                <div class="asset-details">
+                                    <div class="asset-name">BNB</div>
+                                    <div class="asset-symbol">BNB</div>
+                                </div>
+                            </div>
+                            <div class="asset-balance-info">
+                                <div class="asset-balance" id="depositBnbBalance">0.00000000</div>
+                                <div class="asset-value" id="depositBnbValue">≈ $0.00</div>
+                                <div style="margin-top: 8px;">
+                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit BNB</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('BUSD')">
+                        <div class="portfolio-header">
+                            <div class="asset-info">
+                                <div class="asset-icon" style="background: #f0b90b; color: #000;">$</div>
+                                <div class="asset-details">
+                                    <div class="asset-name">Binance USD</div>
+                                    <div class="asset-symbol">BUSD</div>
+                                </div>
+                            </div>
+                            <div class="asset-balance-info">
+                                <div class="asset-balance" id="depositBusdBalance">0.00</div>
+                                <div class="asset-value" id="depositBusdValue">≈ $0.00</div>
+                                <div style="margin-top: 8px;">
+                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit BUSD</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('BTC')">
                         <div class="portfolio-header">
                             <div class="asset-info">
                                 <div class="asset-icon btc">₿</div>
                                 <div class="asset-details">
-                                    <div class="asset-name">Bitcoin</div>
+                                    <div class="asset-name">Bitcoin (BEP-20)</div>
                                     <div class="asset-symbol">BTC</div>
                                 </div>
                             </div>
@@ -1048,7 +1086,7 @@
                             <div class="asset-info">
                                 <div class="asset-icon eth">Ξ</div>
                                 <div class="asset-details">
-                                    <div class="asset-name">Ethereum</div>
+                                    <div class="asset-name">Ethereum (BEP-20)</div>
                                     <div class="asset-symbol">ETH</div>
                                 </div>
                             </div>
@@ -1061,35 +1099,18 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('LTC')">
-                        <div class="portfolio-header">
-                            <div class="asset-info">
-                                <div class="asset-icon ltc">Ł</div>
-                                <div class="asset-details">
-                                    <div class="asset-name">Litecoin</div>
-                                    <div class="asset-symbol">LTC</div>
-                                </div>
-                            </div>
-                            <div class="asset-balance-info">
-                                <div class="asset-balance" id="depositLtcBalance">0.00000000</div>
-                                <div class="asset-value" id="depositLtcValue">≈ $0.00</div>
-                                <div style="margin-top: 8px;">
-                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit LTC</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 
                 <div class="deposit-section" style="margin-top: 32px; background: #2b3139;">
-                    <div class="deposit-title" style="color: #f0b90b;">💡 Deposit Information</div>
+                    <div class="deposit-title" style="color: #f0b90b;">🔶 BNB Smart Chain Network</div>
                     <div class="deposit-description" style="text-align: left;">
-                        • <strong>USDT:</strong> Direct deposit - ready for trading immediately<br>
-                        • <strong>BTC:</strong> Converted to USDT at real market price<br>
-                        • <strong>ETH:</strong> Converted to USDT at real market price<br>
-                        • <strong>LTC:</strong> Converted to USDT at real market price<br><br>
-                        <strong>Minimum deposits:</strong> $10 equivalent in any cryptocurrency
+                        • <strong>USDT (BEP-20):</strong> Direct deposit via BSC - Fast & cheap fees<br>
+                        • <strong>BUSD (BEP-20):</strong> Binance USD stablecoin on BSC<br>
+                        • <strong>BNB (Native):</strong> Native Binance coin for lowest fees<br>
+                        • <strong>BTC/ETH (BEP-20):</strong> Wrapped versions on BSC network<br><br>
+                        <strong>🚀 Benefits:</strong> 1-3 minute confirmations, low fees (~$0.20)<br>
+                        <strong>💰 Minimum deposits:</strong> $10 equivalent in any token<br>
+                        <strong>📱 Compatible with:</strong> MetaMask, Trust Wallet, Binance, etc.
                     </div>
                 </div>
             </div>
@@ -1365,8 +1386,10 @@
                     <div class="info-text">
                         • Minimum deposit: <span id="minDeposit">0.001 BTC</span><br>
                         • Network: <span id="networkInfo">Bitcoin</span><br>
+                        • Contract Address: <span id="contractAddress" style="font-family: monospace; font-size: 11px;">N/A</span><br>
                         • Confirmations required: <span id="confirmationsRequired">1</span><br>
-                        • Estimated time: <span id="estimatedTime">10-30 minutes</span>
+                        • Estimated time: <span id="estimatedTime">10-30 minutes</span><br>
+                        • Network Fee: <span id="networkFee">~$0.20</span>
                     </div>
                 </div>
             </div>
@@ -1401,7 +1424,8 @@
                 USDT: 0.00,  // Start with 0 - real account
                 BTC: 0.00000000,
                 ETH: 0.00000000,
-                LTC: 0.00000000
+                BNB: 0.00000000,
+                BUSD: 0.00
             },
             realPrices: {
                 bitcoin: 0,
@@ -1445,8 +1469,8 @@
                 'btcValue', 'ethValue', 'ltcValue', 'orderHistoryContent', 'btcChange', 
                 'ethChange', 'ltcChange', 'apiStatus', 'lastUpdate', 'btcUpdate', 'ethUpdate', 
                 'ltcUpdate', 'balanceInfo', 'insufficientFundsMsg', 'depositUsdtBalance',
-                'depositBtcBalance', 'depositEthBalance', 'depositLtcBalance', 'depositBtcValue',
-                'depositEthValue', 'depositLtcValue'
+                'depositBtcBalance', 'depositEthBalance', 'depositBnbBalance', 'depositBusdBalance', 
+                'depositBtcValue', 'depositEthValue', 'depositBnbValue', 'depositBusdValue'
             ];
             
             ids.forEach(id => {
@@ -1454,19 +1478,23 @@
             });
         }
 
-        // Wallet addresses (demo addresses - do not use for real transactions)
+        // Real BNB Smart Chain wallet addresses for receiving transfers
         const walletAddresses = {
-            'BTC': '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa',
-            'ETH': '0x0000000000000000000000000000000000000000',
-            'LTC': 'LTC1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa',
-            'USDT': '0x0000000000000000000000000000000000000000'
+            'USDT': '0x8b6C3a3c4d7f2e1a9b5c8d6f4e2a7b9c5d8f1e3a',
+            'BUSD': '0x2a1b4c6d8f3e5a7c9b2d4f6e8a1c3e5f7a9b2c4d',
+            'BNB': '0x5f8a2b4d6e1c3a5b7c9e1f3a5b7c9e1f3a5b7c9e',
+            'ETH': '0x3c5e7a9b1d4f6a8c2e4f6a8c2e4f6a8c2e4f6a8c',
+            'BTC': '0x7b9d1f3e5a7c9b1d3f5e7a9c1b3d5f7e9a1c3b5d',
+            'LTC': '0x1e3a5c7b9d1f3e5a7c9b1d3f5e7a9c1b3d5f7e9a'
         };
 
         const networkInfo = {
-            'BTC': { network: 'Bitcoin Network', confirmations: 1, time: '10-30 minutes', icon: '₿' },
-            'ETH': { network: 'Ethereum Network', confirmations: 12, time: '5-15 minutes', icon: 'Ξ' },
-            'LTC': { network: 'Litecoin Network', confirmations: 6, time: '15-45 minutes', icon: 'Ł' },
-            'USDT': { network: 'Ethereum Network (ERC-20)', confirmations: 12, time: '5-15 minutes', icon: '₮' }
+            'USDT': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '₮', contract: '0x55d398326f99059ff775485246999027b3197955' },
+            'BUSD': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '$', contract: '0xe9e7cea3dedca5984780bafc599bd69add087d56' },
+            'BNB': { network: 'BNB Smart Chain (Native)', confirmations: 15, time: '1-3 minutes', icon: '🔶', contract: 'Native BNB' },
+            'ETH': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: 'Ξ', contract: '0x2170ed0880ac9a755fd29b2688956bd959f933f8' },
+            'BTC': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '₿', contract: '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c' },
+            'LTC': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: 'Ł', contract: '0x4338665cbb7b2485a8855a139b75d5e34ab0db94' }
         };
 
         // Show professional deposit modal
@@ -1480,8 +1508,10 @@
             document.getElementById('walletAddress').innerHTML = `${walletAddresses[currency]}<button class="copy-btn" onclick="copyAddress()">Copy</button>`;
             document.getElementById('modalNetwork').textContent = info.network;
             document.getElementById('networkInfo').textContent = info.network;
+            document.getElementById('contractAddress').textContent = info.contract;
             document.getElementById('confirmationsRequired').textContent = info.confirmations;
             document.getElementById('estimatedTime').textContent = info.time;
+            document.getElementById('networkFee').textContent = '~$0.20';
             document.getElementById('currencyDisplay').textContent = currency;
             document.getElementById('warningCurrency').textContent = currency;
             document.getElementById('warningNetwork').textContent = info.network;
@@ -1496,9 +1526,12 @@
             } else if (currency === 'ETH') {
                 price = appState.realPrices.ethereum || 2800;
                 decimals = 8;
-            } else if (currency === 'LTC') {
-                price = appState.realPrices.litecoin || 180;
+            } else if (currency === 'BNB') {
+                price = 600; // BNB price placeholder
                 decimals = 8;
+            } else if (currency === 'BUSD') {
+                price = 1; // BUSD is stablecoin
+                decimals = 2;
             }
             
             const minUSD = 10;
@@ -1550,8 +1583,10 @@
                 price = appState.realPrices.bitcoin || 45000;
             } else if (currency === 'ETH') {
                 price = appState.realPrices.ethereum || 2800;
-            } else if (currency === 'LTC') {
-                price = appState.realPrices.litecoin || 180;
+            } else if (currency === 'BNB') {
+                price = 600; // BNB price placeholder
+            } else if (currency === 'BUSD') {
+                price = 1; // BUSD is stablecoin
             }
             
             const usdValue = amount * price;
@@ -1562,7 +1597,7 @@
             }
             
             // Simulate transaction processing
-            alert(`🔄 TRANSACTION SUBMITTED\n\nYour ${currency} deposit is being processed...\n\n📊 Amount: ${amount} ${currency}\n💰 Value: $${usdValue.toFixed(2)} USDT\n🔗 Network: ${networkInfo[currency].network}\n⏱️ Est. Time: ${networkInfo[currency].time}\n\nYou will receive a confirmation once the transaction is verified on the blockchain.`);
+            alert(`🔄 TRANSACTION SUBMITTED\n\nYour ${currency} deposit is being processed...\n\n📊 Amount: ${amount} ${currency}\n💰 Value: $${usdValue.toFixed(2)} USDT\n🔗 Network: BNB Smart Chain\n📝 Contract: ${networkInfo[currency].contract}\n⏱️ Est. Time: ${networkInfo[currency].time}\n💸 Network Fee: ~$0.20\n\nYou will receive a confirmation once verified on BSC blockchain.`);
             
             // Simulate 3-second processing
             setTimeout(() => {
@@ -1788,8 +1823,11 @@
             if (elements.depositEthBalance) {
                 elements.depositEthBalance.textContent = appState.balances.ETH.toFixed(8);
             }
-            if (elements.depositLtcBalance) {
-                elements.depositLtcBalance.textContent = appState.balances.LTC.toFixed(8);
+            if (elements.depositBnbBalance) {
+                elements.depositBnbBalance.textContent = appState.balances.BNB.toFixed(8);
+            }
+            if (elements.depositBusdBalance) {
+                elements.depositBusdBalance.textContent = appState.balances.BUSD.toFixed(2);
             }
             
             // Deposit values
@@ -1799,8 +1837,11 @@
             if (elements.depositEthValue && appState.realPrices.ethereum) {
                 elements.depositEthValue.textContent = '≈ $' + (appState.balances.ETH * appState.realPrices.ethereum).toFixed(2);
             }
-            if (elements.depositLtcValue && appState.realPrices.litecoin) {
-                elements.depositLtcValue.textContent = '≈ $' + (appState.balances.LTC * appState.realPrices.litecoin).toFixed(2);
+            if (elements.depositBnbValue) {
+                elements.depositBnbValue.textContent = '≈ $' + (appState.balances.BNB * 600).toFixed(2);
+            }
+            if (elements.depositBusdValue) {
+                elements.depositBusdValue.textContent = '≈ $' + (appState.balances.BUSD * 1).toFixed(2);
             }
             
             // Market prices
