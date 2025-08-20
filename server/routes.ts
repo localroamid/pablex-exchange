@@ -77,9 +77,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // API de precios - Actualizaciones en tiempo real cada segundo
   app.get('/api/prices', async (req, res) => {
     try {
-      const now = Date.now();
-      const cacheAge = now - lastUpdate;
-      
+      // DESACTIVAR CACHE HTTP COMPLETAMENTE
+      res.set({
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+        'Surrogate-Control': 'no-store',
+        'ETag': Date.now().toString() // Cambiar ETag cada vez para forzar actualización
+      });
+
       // SIEMPRE obtener precios frescos cada segundo
       console.log(`🚀 Obteniendo precios TIEMPO REAL (cada 1 segundo)...`);
       // Actualizar precios desde CoinGecko
