@@ -645,7 +645,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         privateKey: depositAddress.privateKey,
         toAddress: toAddress,
         amount: withdrawAmount.toString(),
-        cryptoId: cryptoId.toUpperCase()
+        cryptoId: cryptoId.toUpperCase(),
+        userId: userId
       });
 
       if (withdrawalResult.success) {
