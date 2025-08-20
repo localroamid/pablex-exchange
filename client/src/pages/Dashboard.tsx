@@ -71,24 +71,24 @@ export default function Dashboard() {
   const activeOrders = transactions?.filter((tx: Transaction) => tx.status === 'pending').length || 0;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       {/* Header */}
       <div>
-        <h2 className="text-3xl font-bold text-text-primary mb-6">Dashboard</h2>
+        <h2 className="text-2xl md:text-3xl font-bold text-text-primary mb-4 md:mb-6">Dashboard</h2>
         
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
           <Card className="bg-dark-secondary border-border-dark hover-scale" data-testid="card-available-balance">
-            <CardContent className="p-6">
+            <CardContent className="p-3 md:p-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-text-muted text-sm">Balance Disponible</p>
-                  <p className="text-2xl font-bold text-text-primary" data-testid="text-available-balance">
+                <div className="min-w-0 flex-1">
+                  <p className="text-text-muted text-xs md:text-sm truncate">Balance Disponible</p>
+                  <p className="text-base md:text-2xl font-bold text-text-primary truncate" data-testid="text-available-balance">
                     ${parseFloat(availableBalance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </p>
                 </div>
-                <div className="w-12 h-12 bg-green-accent bg-opacity-20 rounded-lg flex items-center justify-center">
-                  <Wallet className="h-6 w-6 text-green-accent" />
+                <div className="w-8 h-8 md:w-12 md:h-12 bg-green-accent bg-opacity-20 rounded-lg flex items-center justify-center ml-2">
+                  <Wallet className="h-4 w-4 md:h-6 md:w-6 text-green-accent" />
                 </div>
               </div>
             </CardContent>

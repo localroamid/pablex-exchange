@@ -13,7 +13,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { User, Portfolio as PortfolioType } from "@shared/schema";
 
-export default function Sidebar() {
+interface SidebarProps {
+  onItemClick?: () => void;
+}
+
+export default function Sidebar({ onItemClick }: SidebarProps) {
   const [location] = useLocation();
   const { user } = useAuth() as { user: User | null };
 
@@ -38,7 +42,7 @@ export default function Sidebar() {
   ];
 
   return (
-    <aside className="w-64 bg-dark-secondary border-r border-border-dark min-h-screen p-6" data-testid="sidebar">
+    <aside className="w-64 bg-dark-secondary border-r border-border-dark min-h-screen p-4 md:p-6" data-testid="sidebar">
       <div className="space-y-6">
         {/* Balance Card */}
         <div className="bg-dark-tertiary rounded-lg p-4" data-testid="card-balance">
@@ -59,15 +63,16 @@ export default function Sidebar() {
               <Link key={item.path} href={item.path}>
                 <a 
                   className={cn(
-                    "flex items-center space-x-3 p-3 rounded-lg transition-colors",
+                    "flex items-center space-x-3 p-4 rounded-lg transition-colors touch-manipulation",
                     isActive 
                       ? "bg-dark-tertiary text-text-primary" 
-                      : "text-text-secondary hover:text-text-primary hover:bg-dark-tertiary"
+                      : "text-text-secondary hover:text-text-primary hover:bg-dark-tertiary active:bg-dark-tertiary"
                   )}
                   data-testid={`nav-${item.label.toLowerCase().replace(' ', '-')}`}
+                  onClick={onItemClick}
                 >
                   <Icon className="w-5 h-5" />
-                  <span>{item.label}</span>
+                  <span className="font-medium">{item.label}</span>
                 </a>
               </Link>
             );
@@ -78,15 +83,16 @@ export default function Sidebar() {
             <Link href="/admin">
               <a 
                 className={cn(
-                  "flex items-center space-x-3 p-3 rounded-lg transition-colors",
+                  "flex items-center space-x-3 p-4 rounded-lg transition-colors touch-manipulation",
                   location === "/admin"
                     ? "bg-dark-tertiary text-text-primary" 
-                    : "text-text-secondary hover:text-text-primary hover:bg-dark-tertiary"
+                    : "text-text-secondary hover:text-text-primary hover:bg-dark-tertiary active:bg-dark-tertiary"
                 )}
                 data-testid="nav-admin"
+                onClick={onItemClick}
               >
                 <Crown className="w-5 h-5" />
-                <span>Admin Panel</span>
+                <span className="font-medium">Admin Panel</span>
               </a>
             </Link>
           )}

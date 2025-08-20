@@ -187,10 +187,10 @@ export default function TradingForm() {
             variant="ghost"
             size="icon"
             onClick={handleSwap}
-            className="w-10 h-10 bg-dark-tertiary rounded-full text-text-primary hover:bg-border-dark transition-colors"
+            className="w-12 h-12 bg-dark-tertiary rounded-full text-text-primary hover:bg-border-dark transition-colors touch-manipulation"
             data-testid="button-swap"
           >
-            <ArrowUpDown className="h-4 w-4" />
+            <ArrowUpDown className="h-5 w-5" />
           </Button>
         </div>
 
@@ -243,7 +243,7 @@ export default function TradingForm() {
         <Button
           onClick={handleTrade}
           disabled={tradeMutation.isPending || !fromAmount || parseFloat(fromAmount) <= 0}
-          className="w-full bg-green-accent hover:bg-green-accent/80 text-white font-semibold py-3 rounded-lg transition-colors disabled:opacity-50"
+          className="w-full bg-green-accent hover:bg-green-accent/80 text-white font-semibold py-4 rounded-lg transition-colors disabled:opacity-50 text-lg touch-manipulation"
           data-testid="button-trade"
         >
           {tradeMutation.isPending ? "Procesando..." : "Intercambiar"}
