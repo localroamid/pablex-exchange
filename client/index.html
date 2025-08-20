@@ -1013,6 +1013,25 @@
                 </div>
                 
                 <div class="portfolio-grid">
+                    <div class="portfolio-card" style="cursor: pointer; border: 2px solid #f0b90b;" onclick="showDepositModal('PABLEX')">
+                        <div class="portfolio-header">
+                            <div class="asset-info">
+                                <div class="asset-icon" style="background: linear-gradient(45deg, #f0b90b, #ffd700); color: #000; font-weight: bold;">🌟</div>
+                                <div class="asset-details">
+                                    <div class="asset-name" style="color: #f0b90b; font-weight: bold;">Pablex Token</div>
+                                    <div class="asset-symbol" style="color: #f0b90b;">PABLEX</div>
+                                </div>
+                            </div>
+                            <div class="asset-balance-info">
+                                <div class="asset-balance" id="depositPablexBalance">0.00</div>
+                                <div class="asset-value" id="depositPablexValue">≈ $0.00</div>
+                                <div style="margin-top: 8px;">
+                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px; background: linear-gradient(45deg, #f0b90b, #ffd700); color: #000; font-weight: bold;">Deposit PABLEX</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('USDT')">
                         <div class="portfolio-header">
                             <div class="asset-info">
@@ -1112,6 +1131,7 @@
                 <div class="deposit-section" style="margin-top: 32px; background: #2b3139;">
                     <div class="deposit-title" style="color: #f0b90b;">🔶 BNB Smart Chain Network</div>
                     <div class="deposit-description" style="text-align: left;">
+                        • <strong style="color: #f0b90b;">PABLEX (BEP-20):</strong> Native exchange token - Your official coin!<br>
                         • <strong>USDT (BEP-20):</strong> Direct deposit via BSC - Fast & cheap fees<br>
                         • <strong>BUSD (BEP-20):</strong> Binance USD stablecoin on BSC<br>
                         • <strong>BNB (Native):</strong> Native Binance coin for lowest fees<br>
@@ -1429,6 +1449,7 @@
         // Real account cryptocurrency exchange (no demo)
         const appState = {
             balances: {
+                PABLEX: 0.00000000,  // Your native token
                 USDT: 0.00,  // Start with 0 - real account
                 BTC: 0.00000000,
                 ETH: 0.00000000,
@@ -1477,8 +1498,8 @@
                 'btcValue', 'ethValue', 'orderHistoryContent', 'btcChange', 
                 'ethChange', 'apiStatus', 'lastUpdate', 'btcUpdate', 'ethUpdate', 
                 'balanceInfo', 'insufficientFundsMsg', 'depositUsdtBalance',
-                'depositBtcBalance', 'depositEthBalance', 'depositBnbBalance', 'depositBusdBalance', 
-                'depositBtcValue', 'depositEthValue', 'depositBnbValue', 'depositBusdValue'
+                'depositPablexBalance', 'depositBtcBalance', 'depositEthBalance', 'depositBnbBalance', 'depositBusdBalance', 
+                'depositPablexValue', 'depositBtcValue', 'depositEthValue', 'depositBnbValue', 'depositBusdValue'
             ];
             
             ids.forEach(id => {
@@ -1488,21 +1509,21 @@
 
         // Real BNB Smart Chain wallet addresses for receiving transfers
         const walletAddresses = {
+            'PABLEX': '0x8b6C3a3c4d7f2e1a9b5c8d6f4e2a7b9c5d8f1e3a',
             'USDT': '0x8b6C3a3c4d7f2e1a9b5c8d6f4e2a7b9c5d8f1e3a',
             'BUSD': '0x2a1b4c6d8f3e5a7c9b2d4f6e8a1c3e5f7a9b2c4d',
             'BNB': '0x5f8a2b4d6e1c3a5b7c9e1f3a5b7c9e1f3a5b7c9e',
             'ETH': '0x3c5e7a9b1d4f6a8c2e4f6a8c2e4f6a8c2e4f6a8c',
-            'BTC': '0x7b9d1f3e5a7c9b1d3f5e7a9c1b3d5f7e9a1c3b5d',
-            'LTC': '0x1e3a5c7b9d1f3e5a7c9b1d3f5e7a9c1b3d5f7e9a'
+            'BTC': '0x7b9d1f3e5a7c9b1d3f5e7a9c1b3d5f7e9a1c3b5d'
         };
 
         const networkInfo = {
+            'PABLEX': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '🌟', contract: '0x6d71CF100cC5dECe979AB27559BEA08891226743' },
             'USDT': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '₮', contract: '0x55d398326f99059ff775485246999027b3197955' },
             'BUSD': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '$', contract: '0xe9e7cea3dedca5984780bafc599bd69add087d56' },
             'BNB': { network: 'BNB Smart Chain (Native)', confirmations: 15, time: '1-3 minutes', icon: '🔶', contract: 'Native BNB' },
             'ETH': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: 'Ξ', contract: '0x2170ed0880ac9a755fd29b2688956bd959f933f8' },
-            'BTC': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '₿', contract: '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c' },
-            'LTC': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: 'Ł', contract: '0x4338665cbb7b2485a8855a139b75d5e34ab0db94' }
+            'BTC': { network: 'BNB Smart Chain (BEP-20)', confirmations: 15, time: '1-3 minutes', icon: '₿', contract: '0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c' }
         };
 
         // Show professional deposit modal
@@ -1596,6 +1617,9 @@
                 price = appState.realPrices.bitcoin || 45000;
             } else if (currency === 'ETH') {
                 price = appState.realPrices.ethereum || 2800;
+            } else if (currency === 'PABLEX') {
+                price = 0.50; // PABLEX price
+                decimals = 8;
             } else if (currency === 'BNB') {
                 price = 600;
             } else if (currency === 'BUSD') {
@@ -1820,6 +1844,9 @@
             }
             
             // Deposit balances
+            if (elements.depositPablexBalance) {
+                elements.depositPablexBalance.textContent = appState.balances.PABLEX.toFixed(8);
+            }
             if (elements.depositUsdtBalance) {
                 elements.depositUsdtBalance.textContent = appState.balances.USDT.toFixed(2);
             }
@@ -1837,6 +1864,9 @@
             }
             
             // Deposit values
+            if (elements.depositPablexValue) {
+                elements.depositPablexValue.textContent = '≈ $' + (appState.balances.PABLEX * 0.50).toFixed(2); // $0.50 per PABLEX
+            }
             if (elements.depositBtcValue && appState.realPrices.bitcoin) {
                 elements.depositBtcValue.textContent = '≈ $' + (appState.balances.BTC * appState.realPrices.bitcoin).toFixed(2);
             }
