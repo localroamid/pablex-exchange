@@ -71,16 +71,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Datos de CoinGecko con fallback
+      // Datos de CoinGecko con fallback (INCLUIR BNB Y USDT)
       let coinGeckoData = {};
       try {
-        coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin']);
+        coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
       } catch (error) {
         console.log('CoinGecko limit reached, using fallback prices');
         coinGeckoData = {
           bitcoin: { usd: 43000, usd_24h_change: 2.1 },
           ethereum: { usd: 2600, usd_24h_change: 1.5 },
-          litecoin: { usd: 70, usd_24h_change: -0.8 }
+          litecoin: { usd: 70, usd_24h_change: -0.8 },
+          binancecoin: { usd: 600, usd_24h_change: 1.2 },
+          tether: { usd: 1.0, usd_24h_change: 0.1 }
         };
       }
       
@@ -116,6 +118,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
           name: 'Litecoin',
           volume_24h: 2000000000,
           market_cap: 13000000000
+        },
+        bnb: { 
+          price: (coinGeckoData as any).binancecoin?.usd || 600, 
+          change24h: (coinGeckoData as any).binancecoin?.usd_24h_change || 0,
+          symbol: 'BNB',
+          name: 'BNB',
+          volume_24h: 1800000000,
+          market_cap: 90000000000
+        },
+        usdt: { 
+          price: (coinGeckoData as any).tether?.usd || 1.0, 
+          change24h: (coinGeckoData as any).tether?.usd_24h_change || 0,
+          symbol: 'USDT',
+          name: 'Tether USD',
+          volume_24h: 45000000000,
+          market_cap: 120000000000
         }
       };
 
