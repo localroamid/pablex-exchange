@@ -378,7 +378,7 @@ export default function TradingPage() {
               <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '20px' }}>
                 💰 Precios
               </h3>
-              <div style={{ space: '12px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {cryptos.map(crypto => {
                   const price = prices[crypto.id];
                   if (!price) return null;
@@ -387,8 +387,7 @@ export default function TradingPage() {
                     <div key={crypto.id} style={{
                       display: 'flex',
                       justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: '12px'
+                      alignItems: 'center'
                     }}>
                       <div>
                         <p style={{ fontWeight: '500', margin: '0' }}>{crypto.symbol}</p>
