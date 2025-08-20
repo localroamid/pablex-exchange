@@ -4,7 +4,7 @@ import { coinGeckoService } from "./services/coinGeckoService";
 import { bscWalletService } from "./services/bscWalletService";
 import { blockchainMonitor } from "./services/blockchainMonitor";
 import { db } from "./db";
-import { depositAddresses, portfolios, cryptocurrencies, userSessions } from "@shared/schema";
+import { depositAddresses, portfolios, cryptocurrencies, userSessions, users } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import * as crypto from "crypto";
 import { coinMarketCapService } from "./services/coinMarketCapService";
@@ -255,23 +255,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Hash password
       const passwordHash = crypto.createHash('sha256').update(password).digest('hex');
 
-      // Crear usuario
+      // Crear usuario en tabla users primero
+      const userId = crypto.randomUUID();
       const [newUser] = await db
-        .insert(userSessions)
+        .insert(users)
         .values({
-          userId: crypto.randomUUID(),
-          username,
-          passwordHash,
-          isActive: true
+          id: userId,
+          email: `${username}@pablex.local`, // Email temporal
+          firstName: username,
+          lastName: null,
+          profileImageUrl: null
         })
         .returning();
 
+      // Crear sesión de usuario
+      await db
+        .insert(userSessions)
+        .values({
+          userId: userId,
+          username,
+          passwordHash,
+          isActive: true
+        });
+
       // Inicializar cryptos básicas
-      await initializeUserCryptos(newUser.userId);
+      await initializeUserCryptos(userId);
 
       res.json({ 
         success: true, 
-        userId: newUser.userId,
+        userId: userId,
         message: 'Usuario registrado exitosamente' 
       });
 
