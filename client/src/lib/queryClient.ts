@@ -45,9 +45,9 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       queryFn: getQueryFn({ on401: "throw" }),
-      refetchInterval: false,
-      refetchOnWindowFocus: false,
-      staleTime: Infinity,
+      refetchInterval: 1000, // ACTUALIZAR CADA 1 SEGUNDO TIEMPO REAL
+      refetchOnWindowFocus: true,
+      staleTime: 0, // Siempre considerar datos obsoletos para forzar actualizaciones
       retry: false,
     },
     mutations: {
