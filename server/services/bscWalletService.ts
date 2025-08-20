@@ -156,20 +156,97 @@ export class BSCWalletService {
     }
   }
 
-  // Monitorear transacciones nuevas
+  // Monitorear transacciones nuevas (BNB + tokens ERC20)
   async getTransactionsForAddress(address: string, fromBlock: number = 0): Promise<any[]> {
     try {
       const currentBlock = await this.provider.getBlockNumber();
       const transactions = [];
 
-      // Buscar transacciones BNB nativas
+      console.log(`🔍 Buscando transacciones desde bloque ${Math.max(fromBlock, currentBlock - 200)} hasta ${currentBlock}`);
+
+      // Contratos a monitorear
+      const PABLEX_CONTRACT = '0x6d71CF100cC5dECe979AB27559BEA08891226743';
+      const USDT_CONTRACT = '0x55d398326f99059fF775485246999027B3197955';
+
+      // Buscar transferencias de tokens ERC20
+      const transferTopic = ethers.id("Transfer(address,address,uint256)");
+      
+      try {
+        // Filtrar logs de transferencias PABLEX
+        const pablexFilter = {
+          address: PABLEX_CONTRACT,
+          topics: [
+            transferTopic,
+            null, // from (cualquier dirección)
+            ethers.zeroPadValue(address.toLowerCase(), 32) // to (nuestra dirección)
+          ],
+          fromBlock: Math.max(fromBlock, currentBlock - 200),
+          toBlock: currentBlock
+        };
+
+        const pablexLogs = await this.provider.getLogs(pablexFilter);
+        
+        for (const log of pablexLogs) {
+          const receipt = await this.provider.getTransactionReceipt(log.transactionHash);
+          if (receipt) {
+            const amount = ethers.formatUnits(log.data, 18); // Asumiendo 18 decimales para PABLEX
+            
+            transactions.push({
+              hash: log.transactionHash,
+              from: '0x' + log.topics[1].slice(26), // from address
+              to: address,
+              value: amount,
+              blockNumber: log.blockNumber,
+              type: 'PABLEX'
+            });
+            
+            console.log(`💰 Transferencia PABLEX detectada: ${amount} PABLEX a ${address}`);
+          }
+        }
+
+        // Filtrar logs de transferencias USDT
+        const usdtFilter = {
+          address: USDT_CONTRACT,
+          topics: [
+            transferTopic,
+            null, // from
+            ethers.zeroPadValue(address.toLowerCase(), 32) // to
+          ],
+          fromBlock: Math.max(fromBlock, currentBlock - 200),
+          toBlock: currentBlock
+        };
+
+        const usdtLogs = await this.provider.getLogs(usdtFilter);
+        
+        for (const log of usdtLogs) {
+          const receipt = await this.provider.getTransactionReceipt(log.transactionHash);
+          if (receipt) {
+            const amount = ethers.formatUnits(log.data, 18);
+            
+            transactions.push({
+              hash: log.transactionHash,
+              from: '0x' + log.topics[1].slice(26),
+              to: address,
+              value: amount,
+              blockNumber: log.blockNumber,
+              type: 'USDT'
+            });
+            
+            console.log(`💰 Transferencia USDT detectada: ${amount} USDT a ${address}`);
+          }
+        }
+        
+      } catch (logError) {
+        console.error('Error buscando logs de tokens:', logError);
+      }
+
+      // También buscar transacciones BNB nativas (código original)
       for (let blockNumber = Math.max(fromBlock, currentBlock - 100); blockNumber <= currentBlock; blockNumber++) {
         try {
           const block = await this.provider.getBlock(blockNumber, true);
           if (block && block.transactions) {
             for (const txHash of block.transactions) {
               try {
-                // Obtener detalles de la transacción
                 const tx = await this.provider.getTransaction(txHash as string);
                 
                 if (tx && tx.to?.toLowerCase() === address.toLowerCase() && tx.value > 0) {
@@ -181,19 +258,22 @@ export class BSCWalletService {
                     blockNumber: blockNumber,
                     type: 'BNB'
                   });
+                  
+                  console.log(`💰 Transferencia BNB detectada: ${ethers.formatEther(tx.value)} BNB a ${address}`);
                 }
               } catch (txError) {
-                // Skip this transaction if there's an error
                 continue;
               }
             }
           }
         } catch (blockError: any) {
-          console.log(`Error en bloque ${blockNumber}:`, blockError?.message || 'Unknown error');
+          // Skip problematic blocks silently
         }
       }
 
+      console.log(`🔍 Total transacciones encontradas: ${transactions.length}`);
       return transactions;
+      
     } catch (error) {
       console.error('Error monitoreando transacciones:', error);
       return [];
