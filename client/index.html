@@ -61,6 +61,7 @@
             text-decoration: none;
             font-weight: 500;
             transition: color 0.2s;
+            cursor: pointer;
         }
         
         .nav-item:hover, .nav-item.active {
@@ -80,25 +81,6 @@
             border-radius: 4px;
             font-weight: 600;
             font-size: 14px;
-        }
-        
-        /* Main Layout */
-        .main-container {
-            display: flex;
-            height: calc(100vh - 64px);
-        }
-        
-        .sidebar {
-            width: 280px;
-            background: #181a20;
-            border-right: 1px solid #2b3139;
-            padding: 24px;
-        }
-        
-        .content-area {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
         }
         
         /* Market Stats */
@@ -132,12 +114,16 @@
         .positive { color: #0ecb81; }
         .negative { color: #f6465d; }
         
+        /* Main Layout */
+        .main-container {
+            min-height: calc(100vh - 120px);
+        }
+        
         /* Trading Interface */
         .trading-interface {
-            flex: 1;
             display: grid;
             grid-template-columns: 1fr 320px;
-            height: 100%;
+            height: calc(100vh - 120px);
         }
         
         .chart-section {
@@ -203,6 +189,7 @@
             background: #181a20;
             border-radius: 4px;
             padding: 16px;
+            min-height: 400px;
         }
         
         /* Order Panel */
@@ -328,58 +315,11 @@
             background: #e63946;
         }
         
-        /* Market List */
-        .market-list {
-            background: #0b0e11;
-        }
-        
-        .market-header {
-            background: #181a20;
-            padding: 16px 24px;
-            border-bottom: 1px solid #2b3139;
-            font-weight: 600;
-            color: #eaecef;
-        }
-        
-        .market-table {
-            width: 100%;
-        }
-        
-        .market-row {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr;
-            padding: 12px 24px;
-            border-bottom: 1px solid #2b3139;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        
-        .market-row:hover {
-            background: #181a20;
-        }
-        
-        .market-symbol {
-            font-weight: 600;
-            color: #eaecef;
-        }
-        
-        .market-price {
-            font-weight: 600;
-            font-family: 'Inter', monospace;
-        }
-        
-        .market-change {
-            font-weight: 600;
-        }
-        
-        .market-volume {
-            color: #848e9c;
-            font-family: 'Inter', monospace;
-        }
-        
         /* Portfolio Section */
         .portfolio-section {
             padding: 24px;
+            background: #0b0e11;
+            min-height: calc(100vh - 120px);
         }
         
         .section-title {
@@ -407,7 +347,6 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
         }
         
         .asset-info {
@@ -468,8 +407,19 @@
             color: #eaecef;
         }
         
-        .history-table {
-            width: 100%;
+        .history-content {
+            min-height: 200px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #848e9c;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 8px;
+            color: #eaecef;
         }
         
         .history-row {
@@ -478,6 +428,7 @@
             padding: 16px 24px;
             border-bottom: 1px solid #2b3139;
             font-size: 13px;
+            align-items: center;
         }
         
         .history-header-row {
@@ -494,6 +445,7 @@
             font-size: 11px;
             font-weight: 600;
             text-align: center;
+            display: inline-block;
         }
         
         .order-type {
@@ -503,20 +455,17 @@
         .buy-order { color: #0ecb81; }
         .sell-order { color: #f6465d; }
         
+        /* Section visibility */
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
         /* Mobile Responsive */
         @media (max-width: 768px) {
-            .main-container {
-                flex-direction: column;
-            }
-            
-            .sidebar {
-                width: 100%;
-                height: auto;
-                border-right: none;
-                border-bottom: 1px solid #2b3139;
-                padding: 16px;
-            }
-            
             .trading-interface {
                 grid-template-columns: 1fr;
             }
@@ -524,6 +473,7 @@
             .order-panel {
                 border-left: none;
                 border-top: 1px solid #2b3139;
+                order: -1;
             }
             
             .nav-menu {
@@ -545,37 +495,6 @@
                 gap: 8px;
             }
         }
-        
-        .section {
-            display: none;
-        }
-        
-        .section.active {
-            display: block;
-        }
-        
-        /* Additional Binance-style elements */
-        .price-ticker {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-family: 'Inter', monospace;
-        }
-        
-        .ticker-arrow {
-            font-size: 12px;
-        }
-        
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #848e9c;
-        }
-        
-        .empty-state h3 {
-            margin-bottom: 8px;
-            color: #eaecef;
-        }
     </style>
 </head>
 <body>
@@ -584,10 +503,9 @@
         <div class="header-left">
             <div class="logo">Pablex</div>
             <nav class="nav-menu">
-                <a href="#" class="nav-item active" onclick="showSection('trade')">Trade</a>
-                <a href="#" class="nav-item" onclick="showSection('portfolio')">Portfolio</a>
-                <a href="#" class="nav-item" onclick="showSection('history')">Orders</a>
-                <a href="#" class="nav-item" onclick="showSection('markets')">Markets</a>
+                <div class="nav-item active" onclick="showSection('trade')">Trade</div>
+                <div class="nav-item" onclick="showSection('portfolio')">Portfolio</div>
+                <div class="nav-item" onclick="showSection('history')">Orders</div>
             </nav>
         </div>
         <div class="header-right">
@@ -631,11 +549,6 @@
                         <div class="symbol-selector">
                             <span class="symbol-name" id="currentSymbol">BTC/USDT</span>
                             <span class="symbol-price" id="currentPrice">45,230.00</span>
-                            <span class="price-ticker positive">
-                                <span class="ticker-arrow">▲</span>
-                                <span>+1,125.40</span>
-                                <span>+2.55%</span>
-                            </span>
                         </div>
                         <div class="timeframe-buttons">
                             <button class="timeframe-btn">15m</button>
@@ -653,8 +566,8 @@
                 <!-- Order Panel -->
                 <div class="order-panel">
                     <div class="order-tabs">
-                        <button class="order-tab active" onclick="setOrderType('spot')">Spot</button>
-                        <button class="order-tab" onclick="setOrderType('margin')">Margin</button>
+                        <button class="order-tab active">Spot</button>
+                        <button class="order-tab">Margin</button>
                     </div>
                     
                     <div class="order-form">
@@ -664,15 +577,6 @@
                                 <option value="BTC">BTC/USDT</option>
                                 <option value="ETH">ETH/USDT</option>
                                 <option value="LTC">LTC/USDT</option>
-                            </select>
-                        </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Order Type</label>
-                            <select class="form-select">
-                                <option value="market">Market</option>
-                                <option value="limit">Limit</option>
-                                <option value="stop">Stop</option>
                             </select>
                         </div>
                         
@@ -750,7 +654,7 @@
                             </div>
                             <div style="text-align: right;">
                                 <div class="asset-balance" id="btcBalance">0.00000000</div>
-                                <div class="asset-value">≈ $0.00</div>
+                                <div class="asset-value" id="btcValue">≈ $0.00</div>
                             </div>
                         </div>
                     </div>
@@ -766,7 +670,7 @@
                             </div>
                             <div style="text-align: right;">
                                 <div class="asset-balance" id="ethBalance">0.00000000</div>
-                                <div class="asset-value">≈ $0.00</div>
+                                <div class="asset-value" id="ethValue">≈ $0.00</div>
                             </div>
                         </div>
                     </div>
@@ -782,7 +686,7 @@
                             </div>
                             <div style="text-align: right;">
                                 <div class="asset-balance" id="ltcBalance">0.00000000</div>
-                                <div class="asset-value">≈ $0.00</div>
+                                <div class="asset-value" id="ltcValue">≈ $0.00</div>
                             </div>
                         </div>
                     </div>
@@ -797,7 +701,7 @@
                 
                 <div class="order-history">
                     <div class="history-header">Open Orders</div>
-                    <div class="history-table">
+                    <div class="history-content">
                         <div class="history-row history-header-row">
                             <div>Status</div>
                             <div>Type</div>
@@ -813,42 +717,6 @@
                                 <p>Your trading history will appear here</p>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Markets Section -->
-        <div id="markets" class="section">
-            <div class="market-list">
-                <div class="market-header">Markets</div>
-                <div class="market-table">
-                    <div class="market-row" style="background: #2b3139; font-weight: 600; color: #848e9c;">
-                        <div>Symbol</div>
-                        <div>Price</div>
-                        <div>24h Change</div>
-                        <div>24h Volume</div>
-                    </div>
-                    
-                    <div class="market-row" onclick="selectMarket('BTC')">
-                        <div class="market-symbol">BTC/USDT</div>
-                        <div class="market-price positive">45,230.00</div>
-                        <div class="market-change positive">+2.45%</div>
-                        <div class="market-volume">1,247,392.84</div>
-                    </div>
-                    
-                    <div class="market-row" onclick="selectMarket('ETH')">
-                        <div class="market-symbol">ETH/USDT</div>
-                        <div class="market-price positive">2,890.00</div>
-                        <div class="market-change positive">+1.82%</div>
-                        <div class="market-volume">892,183.42</div>
-                    </div>
-                    
-                    <div class="market-row" onclick="selectMarket('LTC')">
-                        <div class="market-symbol">LTC/USDT</div>
-                        <div class="market-price negative">180.00</div>
-                        <div class="market-change negative">-0.32%</div>
-                        <div class="market-volume">234,567.89</div>
                     </div>
                 </div>
             </div>
@@ -873,237 +741,350 @@
             currentSymbol: 'BTC'
         };
 
-        let chart;
+        let chart = null;
 
         // Initialize chart
         function initChart() {
-            const ctx = document.getElementById('tradingChart').getContext('2d');
-            const now = Date.now();
-            const interval = 4 * 60 * 60 * 1000; // 4 hours
-            
-            const data = [];
-            for (let i = 23; i >= 0; i--) {
-                const time = now - (i * interval);
-                const basePrice = state.prices[state.currentSymbol];
-                const variation = (Math.random() - 0.5) * 0.05;
-                data.push({
-                    x: time,
-                    y: basePrice * (1 + variation)
-                });
-            }
+            try {
+                const canvas = document.getElementById('tradingChart');
+                if (!canvas) return;
+                
+                const ctx = canvas.getContext('2d');
+                const now = Date.now();
+                const interval = 4 * 60 * 60 * 1000; // 4 hours
+                
+                const data = [];
+                for (let i = 23; i >= 0; i--) {
+                    const time = now - (i * interval);
+                    const basePrice = state.prices[state.currentSymbol];
+                    const variation = (Math.random() - 0.5) * 0.05;
+                    data.push({
+                        x: time,
+                        y: basePrice * (1 + variation)
+                    });
+                }
 
-            chart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    datasets: [{
-                        label: state.currentSymbol + '/USDT',
-                        data: data,
-                        borderColor: '#0ecb81',
-                        backgroundColor: 'rgba(14, 203, 129, 0.1)',
-                        borderWidth: 2,
-                        fill: true,
-                        tension: 0.1,
-                        pointRadius: 0,
-                        pointHoverRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
+                if (chart) {
+                    chart.destroy();
+                }
+
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [{
+                            label: state.currentSymbol + '/USDT',
+                            data: data,
+                            borderColor: '#0ecb81',
+                            backgroundColor: 'rgba(14, 203, 129, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.1,
+                            pointRadius: 0,
+                            pointHoverRadius: 4
+                        }]
                     },
-                    scales: {
-                        x: {
-                            type: 'time',
-                            time: { unit: 'hour' },
-                            grid: { color: '#2b3139' },
-                            ticks: { color: '#848e9c' }
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
                         },
-                        y: {
-                            grid: { color: '#2b3139' },
-                            ticks: {
-                                color: '#848e9c',
-                                callback: value => '$' + value.toLocaleString()
+                        scales: {
+                            x: {
+                                type: 'time',
+                                time: { unit: 'hour' },
+                                grid: { color: '#2b3139' },
+                                ticks: { color: '#848e9c' }
+                            },
+                            y: {
+                                grid: { color: '#2b3139' },
+                                ticks: {
+                                    color: '#848e9c',
+                                    callback: function(value) {
+                                        return '$' + value.toLocaleString();
+                                    }
+                                }
                             }
                         }
                     }
-                }
-            });
+                });
+            } catch (error) {
+                console.log('Chart initialization skipped');
+            }
         }
 
         // Navigation
         function showSection(section) {
+            // Remove active class from all sections and nav items
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             
-            document.getElementById(section).classList.add('active');
-            event.target.classList.add('active');
+            // Activate selected section and nav item
+            const sectionElement = document.getElementById(section);
+            if (sectionElement) {
+                sectionElement.classList.add('active');
+            }
+            
+            // Find and activate the nav item that was clicked
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
 
-            if (section === 'trade' && !chart) {
+            // Initialize chart when showing trade section
+            if (section === 'trade') {
                 setTimeout(initChart, 100);
             }
         }
 
         // Trading functions
         function calculateOrder() {
-            const amount = parseFloat(document.getElementById('orderAmount').value) || 0;
-            const symbol = document.getElementById('symbolSelect').value;
-            const price = state.prices[symbol];
-            
-            const fee = amount * 0.0025;
-            const quantity = (amount - fee) / price;
-            const total = amount;
-            
-            document.getElementById('orderPrice').textContent = price.toLocaleString();
-            document.getElementById('orderQuantity').textContent = quantity.toFixed(8);
-            document.getElementById('orderFee').textContent = fee.toFixed(2);
-            document.getElementById('orderTotal').textContent = total.toFixed(2) + ' USDT';
+            try {
+                const amountInput = document.getElementById('orderAmount');
+                const symbolSelect = document.getElementById('symbolSelect');
+                
+                if (!amountInput || !symbolSelect) return;
+                
+                const amount = parseFloat(amountInput.value) || 0;
+                const symbol = symbolSelect.value;
+                const price = state.prices[symbol] || 0;
+                
+                const fee = amount * 0.0025;
+                const quantity = amount > 0 ? (amount - fee) / price : 0;
+                const total = amount;
+                
+                // Update display elements
+                const priceEl = document.getElementById('orderPrice');
+                const quantityEl = document.getElementById('orderQuantity');
+                const feeEl = document.getElementById('orderFee');
+                const totalEl = document.getElementById('orderTotal');
+                
+                if (priceEl) priceEl.textContent = price.toLocaleString();
+                if (quantityEl) quantityEl.textContent = quantity.toFixed(8);
+                if (feeEl) feeEl.textContent = fee.toFixed(2);
+                if (totalEl) totalEl.textContent = total.toFixed(2) + ' USDT';
+            } catch (error) {
+                console.log('Calculate order error:', error);
+            }
         }
 
         function executeOrder(side) {
-            const amount = parseFloat(document.getElementById('orderAmount').value);
-            const symbol = document.getElementById('symbolSelect').value;
-            
-            if (!amount || amount < 10) {
-                alert('Minimum order amount is 10 USDT');
-                return;
-            }
-            
-            if (side === 'buy' && amount > state.balances.USDT) {
-                alert('Insufficient USDT balance');
-                return;
-            }
-            
-            const price = state.prices[symbol];
-            const fee = amount * 0.0025;
-            const quantity = (amount - fee) / price;
-            
-            // Execute trade
-            if (side === 'buy') {
-                state.balances.USDT -= amount;
-                state.balances[symbol] += quantity;
-            } else {
-                if (state.balances[symbol] * price < amount) {
-                    alert(`Insufficient ${symbol} balance`);
+            try {
+                const amountInput = document.getElementById('orderAmount');
+                const symbolSelect = document.getElementById('symbolSelect');
+                
+                if (!amountInput || !symbolSelect) return;
+                
+                const amount = parseFloat(amountInput.value);
+                const symbol = symbolSelect.value;
+                
+                if (!amount || amount < 10) {
+                    alert('Minimum order amount is 10 USDT');
                     return;
                 }
-                state.balances[symbol] -= quantity;
-                state.balances.USDT += (amount - fee);
+                
+                if (side === 'buy' && amount > state.balances.USDT) {
+                    alert('Insufficient USDT balance');
+                    return;
+                }
+                
+                const price = state.prices[symbol];
+                const fee = amount * 0.0025;
+                const quantity = (amount - fee) / price;
+                
+                // Execute trade
+                if (side === 'buy') {
+                    state.balances.USDT -= amount;
+                    state.balances[symbol] += quantity;
+                } else {
+                    if (state.balances[symbol] * price < amount) {
+                        alert(`Insufficient ${symbol} balance`);
+                        return;
+                    }
+                    state.balances[symbol] -= quantity;
+                    state.balances.USDT += (amount - fee);
+                }
+                
+                // Add order to history
+                const order = {
+                    id: Date.now(),
+                    side: side.toUpperCase(),
+                    symbol: symbol + '/USDT',
+                    amount: quantity.toFixed(8),
+                    price: price.toLocaleString(),
+                    total: amount.toFixed(2),
+                    fee: fee.toFixed(2),
+                    time: new Date().toLocaleString(),
+                    status: 'Filled'
+                };
+                
+                state.orders.unshift(order);
+                
+                // Update UI
+                updateBalances();
+                updateOrderHistory();
+                
+                // Clear form
+                amountInput.value = '';
+                calculateOrder();
+                
+                alert(`Order executed!\n${side.toUpperCase()} ${quantity.toFixed(8)} ${symbol}\nPrice: $${price.toLocaleString()}\nTotal: $${amount.toFixed(2)}`);
+            } catch (error) {
+                console.log('Execute order error:', error);
             }
-            
-            // Add order
-            const order = {
-                id: Date.now(),
-                side: side.toUpperCase(),
-                symbol: symbol + '/USDT',
-                amount: quantity.toFixed(8),
-                price: price.toLocaleString(),
-                total: amount.toFixed(2),
-                fee: fee.toFixed(2),
-                time: new Date().toLocaleString(),
-                status: 'Filled'
-            };
-            
-            state.orders.unshift(order);
-            
-            updateBalances();
-            updateOrderHistory();
-            
-            // Clear form
-            document.getElementById('orderAmount').value = '';
-            calculateOrder();
-            
-            alert(`Order executed successfully!\n${side.toUpperCase()} ${quantity.toFixed(8)} ${symbol} at $${price.toLocaleString()}`);
         }
 
         function updateBalances() {
-            document.getElementById('totalBalance').textContent = state.balances.USDT.toFixed(2);
-            document.getElementById('availableBalance').textContent = state.balances.USDT.toFixed(2);
-            
-            document.getElementById('usdtBalance').textContent = state.balances.USDT.toFixed(2);
-            document.getElementById('btcBalance').textContent = state.balances.BTC.toFixed(8);
-            document.getElementById('ethBalance').textContent = state.balances.ETH.toFixed(8);
-            document.getElementById('ltcBalance').textContent = state.balances.LTC.toFixed(8);
+            try {
+                // Update header balance
+                const totalBalanceEl = document.getElementById('totalBalance');
+                const availableBalanceEl = document.getElementById('availableBalance');
+                
+                if (totalBalanceEl) totalBalanceEl.textContent = state.balances.USDT.toFixed(2);
+                if (availableBalanceEl) availableBalanceEl.textContent = state.balances.USDT.toFixed(2);
+                
+                // Update portfolio balances
+                const balanceElements = {
+                    usdtBalance: state.balances.USDT.toFixed(2),
+                    btcBalance: state.balances.BTC.toFixed(8),
+                    ethBalance: state.balances.ETH.toFixed(8),
+                    ltcBalance: state.balances.LTC.toFixed(8)
+                };
+                
+                Object.keys(balanceElements).forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = balanceElements[id];
+                });
+                
+                // Update values
+                const values = {
+                    btcValue: '≈ $' + (state.balances.BTC * state.prices.BTC).toFixed(2),
+                    ethValue: '≈ $' + (state.balances.ETH * state.prices.ETH).toFixed(2),
+                    ltcValue: '≈ $' + (state.balances.LTC * state.prices.LTC).toFixed(2)
+                };
+                
+                Object.keys(values).forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = values[id];
+                });
+            } catch (error) {
+                console.log('Update balances error:', error);
+            }
         }
 
         function updateOrderHistory() {
-            const container = document.getElementById('orderHistoryContent');
-            
-            if (state.orders.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <h3>No orders yet</h3>
-                        <p>Your trading history will appear here</p>
-                    </div>
-                `;
-                return;
+            try {
+                const container = document.getElementById('orderHistoryContent');
+                if (!container) return;
+                
+                if (state.orders.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <h3>No orders yet</h3>
+                            <p>Your trading history will appear here</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                state.orders.forEach(order => {
+                    html += `
+                        <div class="history-row">
+                            <div><span class="status-badge">${order.status}</span></div>
+                            <div class="order-type ${order.side === 'BUY' ? 'buy-order' : 'sell-order'}">${order.side}</div>
+                            <div>${order.symbol}</div>
+                            <div>${order.amount}</div>
+                            <div>$${order.price}</div>
+                            <div>${order.total} USDT</div>
+                            <div>${order.time}</div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+            } catch (error) {
+                console.log('Update order history error:', error);
             }
-            
-            let html = '';
-            state.orders.forEach(order => {
-                html += `
-                    <div class="history-row">
-                        <div><span class="status-badge">${order.status}</span></div>
-                        <div class="order-type ${order.side === 'BUY' ? 'buy-order' : 'sell-order'}">${order.side}</div>
-                        <div>${order.symbol}</div>
-                        <div>${order.amount}</div>
-                        <div>$${order.price}</div>
-                        <div>${order.total} USDT</div>
-                        <div>${order.time}</div>
-                    </div>
-                `;
-            });
-            
-            container.innerHTML = html;
         }
 
         function updateOrderForm() {
-            const symbol = document.getElementById('symbolSelect').value;
-            state.currentSymbol = symbol;
-            
-            document.getElementById('currentSymbol').textContent = symbol + '/USDT';
-            document.getElementById('currentPrice').textContent = state.prices[symbol].toLocaleString();
-            
-            calculateOrder();
-        }
-
-        function selectMarket(symbol) {
-            document.getElementById('symbolSelect').value = symbol;
-            updateOrderForm();
-            showSection('trade');
-        }
-
-        function setOrderType(type) {
-            document.querySelectorAll('.order-tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
+            try {
+                const symbolSelect = document.getElementById('symbolSelect');
+                if (!symbolSelect) return;
+                
+                const symbol = symbolSelect.value;
+                state.currentSymbol = symbol;
+                
+                // Update display elements
+                const symbolNameEl = document.getElementById('currentSymbol');
+                const priceEl = document.getElementById('currentPrice');
+                
+                if (symbolNameEl) symbolNameEl.textContent = symbol + '/USDT';
+                if (priceEl) priceEl.textContent = state.prices[symbol].toLocaleString();
+                
+                calculateOrder();
+            } catch (error) {
+                console.log('Update order form error:', error);
+            }
         }
 
         // Price simulation
-        setInterval(() => {
-            Object.keys(state.prices).forEach(symbol => {
-                const change = (Math.random() - 0.5) * 0.005;
-                state.prices[symbol] *= (1 + change);
-                state.prices[symbol] = Math.max(1, state.prices[symbol]);
-            });
-            
-            // Update displays
-            document.getElementById('btcPrice').textContent = state.prices.BTC.toFixed(2);
-            document.getElementById('ethPrice').textContent = state.prices.ETH.toFixed(2);
-            document.getElementById('ltcPrice').textContent = state.prices.LTC.toFixed(2);
-            document.getElementById('currentPrice').textContent = state.prices[state.currentSymbol].toLocaleString();
-            
-            calculateOrder();
-        }, 2000);
+        function simulatePrices() {
+            try {
+                Object.keys(state.prices).forEach(symbol => {
+                    const change = (Math.random() - 0.5) * 0.005; // 0.5% max change
+                    state.prices[symbol] *= (1 + change);
+                    state.prices[symbol] = Math.max(1, state.prices[symbol]);
+                });
+                
+                // Update price displays
+                const priceElements = {
+                    btcPrice: state.prices.BTC.toFixed(2),
+                    ethPrice: state.prices.ETH.toFixed(2),
+                    ltcPrice: state.prices.LTC.toFixed(2)
+                };
+                
+                Object.keys(priceElements).forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = priceElements[id];
+                });
+                
+                const currentPriceEl = document.getElementById('currentPrice');
+                if (currentPriceEl) {
+                    currentPriceEl.textContent = state.prices[state.currentSymbol].toLocaleString();
+                }
+                
+                calculateOrder();
+                updateBalances();
+            } catch (error) {
+                console.log('Price simulation error:', error);
+            }
+        }
 
-        // Initialize
+        // Initialize everything
         document.addEventListener('DOMContentLoaded', function() {
-            updateBalances();
-            calculateOrder();
-            
-            // PWA
-            if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            try {
+                console.log('Pablex Exchange loading...');
+                
+                updateBalances();
+                calculateOrder();
+                
+                // Start price simulation
+                setInterval(simulatePrices, 3000);
+                
+                // Initialize chart after a delay
+                setTimeout(initChart, 1000);
+                
+                // PWA service worker
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.register('/sw.js')
+                        .then(() => console.log('SW registered'))
+                        .catch(() => console.log('SW registration failed'));
+                }
+                
+                console.log('Pablex Exchange initialized');
+            } catch (error) {
+                console.log('Initialization error:', error);
             }
         });
     </script>
