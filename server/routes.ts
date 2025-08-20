@@ -29,12 +29,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   let lastUpdate = 0;
   const CACHE_TIME = 5000; // 5 segundos máximo
 
-  // API para portfolio (SOLO BALANCES - sin llamar a CoinGecko)
+  // API para portfolio completo con saldos reales
   app.get('/api/portfolio', async (req, res) => {
     try {
-      const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9'; // Usuario actual
+      const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
       
-      // Obtener SOLO balances del usuario (sin precios)
+      // Obtener TODOS los saldos del usuario
       const balances = await db
         .select({
           cryptoId: portfolios.cryptoId,
@@ -42,28 +42,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
           updatedAt: portfolios.updatedAt
         })
         .from(portfolios)
-        .where(eq(portfolios.userId, userId));
+        .where(eq(portfolios.userId, userId))
+        .orderBy(portfolios.cryptoId);
 
-      // Usar precios fallback sin cache
-      const prices = {
-        'pablex': 0.012,
-        'bitcoin': 43000,
-        'ethereum': 2600,
-        'bnb': 600,
-        'usdt': 1.0,
-        'litecoin': 70
+      console.log(`📊 Portfolio encontrado: ${balances.length} cryptos para usuario ${userId}`);
+      balances.forEach(b => {
+        console.log(`💰 ${b.cryptoId}: ${b.balance}`);
+      });
+
+      // Usar precios del cache si está disponible
+      const currentPrices = priceCache || {
+        'pablex': { price: 0.012, change24h: 0 },
+        'bitcoin': { price: 43000, change24h: 0 },
+        'ethereum': { price: 2600, change24h: 0 },
+        'bnb': { price: 600, change24h: 0 },
+        'usdt': { price: 1.0, change24h: 0 },
+        'litecoin': { price: 70, change24h: 0 }
       };
 
-      // Combinar balances con precios en cache
-      const portfolio = balances.map(item => ({
-        ...item,
-        currentPrice: (prices as any)[item.cryptoId.toLowerCase()] || 0,
-        priceChange24h: 0
-      }));
+      // Combinar balances con precios actuales
+      const portfolio = balances.map(item => {
+        const priceData = currentPrices[item.cryptoId.toLowerCase()];
+        return {
+          cryptoId: item.cryptoId,
+          balance: item.balance,
+          currentPrice: priceData?.price || 0,
+          priceChange24h: priceData?.change24h || 0,
+          updatedAt: item.updatedAt
+        };
+      });
 
+      console.log(`✅ Portfolio respuesta: ${portfolio.length} items`);
       res.json(portfolio);
     } catch (error) {
-      console.error('Error fetching portfolio:', error);
+      console.error('❌ Error fetching portfolio:', error);
       res.status(500).json({ error: 'Failed to fetch portfolio' });
     }
   });
