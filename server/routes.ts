@@ -29,12 +29,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   let lastCacheUpdate: number = 0;
   const CACHE_DURATION = 60000; // 1 minuto
 
-  // API para portfolio (balances + precios)
+  // API para portfolio (SOLO BALANCES - sin llamar a CoinGecko)
   app.get('/api/portfolio', async (req, res) => {
     try {
       const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9'; // Usuario actual
       
-      // Obtener balances del usuario
+      // Obtener SOLO balances del usuario (sin precios)
       const balances = await db
         .select({
           cryptoId: portfolios.cryptoId,
@@ -44,35 +44,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(portfolios)
         .where(eq(portfolios.userId, userId));
 
-      // Obtener precios actuales
-      let prices: any = {};
-      try {
-        const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
-        prices = {
-          'pablex': 0.012,
-          'bitcoin': coinGeckoData.bitcoin?.usd || 43000,
-          'ethereum': coinGeckoData.ethereum?.usd || 2600,
-          'bnb': coinGeckoData.binancecoin?.usd || 600,
-          'usdt': coinGeckoData.tether?.usd || 1.0,
-          'litecoin': coinGeckoData.litecoin?.usd || 70
-        };
-      } catch (error) {
-        // Fallback prices
-        prices = {
-          'pablex': 0.012,
-          'bitcoin': 43000,
-          'ethereum': 2600,
-          'bnb': 600,
-          'usdt': 1.0,
-          'litecoin': 70
-        };
-      }
+      // NO llamar a CoinGecko - usar cache de precios
+      const prices = {
+        'pablex': 0.012,
+        'bitcoin': priceCache?.bitcoin?.price || 43000,
+        'ethereum': priceCache?.ethereum?.price || 2600,
+        'bnb': priceCache?.bnb?.price || 600,
+        'usdt': priceCache?.usdt?.price || 1.0,
+        'litecoin': priceCache?.litecoin?.price || 70
+      };
 
-      // Combinar balances con precios
+      // Combinar balances con precios en cache
       const portfolio = balances.map(item => ({
         ...item,
-        currentPrice: prices[item.cryptoId.toLowerCase()] || 0,
-        priceChange24h: 0 // Por ahora 0, luego se puede mejorar
+        currentPrice: (prices as any)[item.cryptoId.toLowerCase()] || 0,
+        priceChange24h: 0
       }));
 
       res.json(portfolio);
