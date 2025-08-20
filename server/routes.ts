@@ -639,10 +639,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`🚀 Procesando retiro ID: ${withdrawal.id}`);
 
+      // HACK TEMPORAL: Para PABLEX, siempre usar wallet BNB (que tiene gas)
+      let actualAddress = depositAddress.address;
+      let actualPrivateKey = depositAddress.privateKey;
+      
+      if (cryptoId.toUpperCase() === 'PABLEX') {
+        console.log('🔧 FORZANDO uso de wallet BNB para retiro PABLEX...');
+        // Obtener dirección BNB del mismo usuario
+        const bnbAddressRecord = await db.select()
+          .from(depositAddresses)
+          .where(and(
+            eq(depositAddresses.userId, userId),
+            eq(depositAddresses.cryptoId, 'bnb')
+          ));
+        
+        if (bnbAddressRecord.length > 0) {
+          actualAddress = bnbAddressRecord[0].address;
+          actualPrivateKey = bnbAddressRecord[0].privateKey;
+          console.log(`🔑 Usando wallet BNB: ${actualAddress}`);
+        }
+      }
+
       // Procesar retiro real en BSC
       const withdrawalResult = await bscWalletService.processWithdrawal({
-        fromAddress: depositAddress.address,
-        privateKey: depositAddress.privateKey,
+        fromAddress: actualAddress,
+        privateKey: actualPrivateKey,
         toAddress: toAddress,
         amount: withdrawAmount.toString(),
         cryptoId: cryptoId.toUpperCase(),
