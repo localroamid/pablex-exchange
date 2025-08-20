@@ -491,12 +491,12 @@ export class BSCWalletService {
         return;
       }
       
-      // PASO 1: Enviar gas BNB a wallet de tokens
-      const gasNeeded = ethers.parseUnits('0.001', 18); // 0.001 BNB para gas
+      // PASO 1: Enviar gas BNB a wallet de tokens (MÍNIMO NECESARIO)
+      const gasNeeded = ethers.parseUnits('0.00005', 18); // 0.00005 BNB para gas (50,000 gwei)
       const bnbBalance = await this.provider.getBalance(bnbWallet.address);
       
       if (bnbBalance < gasNeeded) {
-        throw new Error(`Insufficient BNB for consolidation gas. Need: 0.001 BNB, Have: ${ethers.formatEther(bnbBalance)}`);
+        throw new Error(`Insufficient BNB for consolidation gas. Need: ${ethers.formatEther(gasNeeded)} BNB, Have: ${ethers.formatEther(bnbBalance)}`);
       }
       
       console.log(`💸 Enviando gas BNB a wallet ${cryptoId}...`);
