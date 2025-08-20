@@ -2192,15 +2192,15 @@
             }, 1000);
         });
 
-        // Auto-refresh balances every 30 seconds
+        // Auto-refresh user data every 5 seconds para tiempo real
         setInterval(() => {
             if (appState.isLoggedIn && appState.currentUser) {
-                loadUserData();
+                updateBalances(); // Solo actualizar saldos, no cargar todo
                 if (document.getElementById('selectedPair')) {
                     updateTradingBalances();
                 }
             }
-        }, 30000);
+        }, 5000);
     </script>
 </body>
 </html>
