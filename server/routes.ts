@@ -6,56 +6,127 @@ import { coinMarketCapService } from "./services/coinMarketCapService";
 export async function registerRoutes(app: Express): Promise<Server> {
   console.log('🚀 Iniciando servidor Pablex sin autenticación');
   
-  // API para precios reales combinando CoinGecko y CoinMarketCap
+  // Cache para evitar demasiadas requests
+  let priceCache: any = null;
+  let lastCacheUpdate: number = 0;
+  const CACHE_DURATION = 60000; // 1 minuto
+
+  // API para precios reales con cache
   app.get('/api/prices', async (req, res) => {
     try {
-      // Datos de CoinGecko
-      const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin']);
+      // Usar cache si está disponible y es reciente
+      if (priceCache && Date.now() - lastCacheUpdate < CACHE_DURATION) {
+        return res.json(priceCache);
+      }
+
+      // Obtener precio real de PABLEX desde múltiples fuentes BSC
+      let pablexPrice = 0.012; // fallback más realista
+      let pablexChange = 0;
+      
+      try {
+        // Intentar DexScreener primero (más confiable para BSC tokens)
+        const dexResponse = await fetch('https://api.dexscreener.com/latest/dex/tokens/0x6d71CF100cC5dECe979AB27559BEA08891226743');
+        if (dexResponse.ok) {
+          const dexData = await dexResponse.json();
+          if (dexData?.pairs && dexData.pairs.length > 0) {
+            const pair = dexData.pairs[0];
+            pablexPrice = parseFloat(pair.priceUsd) || pablexPrice;
+            pablexChange = parseFloat(pair.priceChange?.h24) || 0;
+            console.log('✅ PABLEX precio desde DexScreener:', pablexPrice);
+          }
+        }
+      } catch (error) {
+        console.log('DexScreener failed, trying other sources...');
+        
+        // Backup: PooCoin API
+        try {
+          const pooCoinResponse = await fetch('https://poocoin.app/api/tokens/0x6d71CF100cC5dECe979AB27559BEA08891226743');
+          if (pooCoinResponse.ok) {
+            const pooCoinData = await pooCoinResponse.json();
+            if (pooCoinData?.price) {
+              pablexPrice = parseFloat(pooCoinData.price);
+              console.log('✅ PABLEX precio desde PooCoin:', pablexPrice);
+            }
+          }
+        } catch (pooCoinError) {
+          console.log('Usando precio PABLEX estimado');
+        }
+      }
+
+      // Datos de CoinGecko con fallback
+      let coinGeckoData = {};
+      try {
+        coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin']);
+      } catch (error) {
+        console.log('CoinGecko limit reached, using fallback prices');
+        coinGeckoData = {
+          bitcoin: { usd: 43000, usd_24h_change: 2.1 },
+          ethereum: { usd: 2600, usd_24h_change: 1.5 },
+          litecoin: { usd: 70, usd_24h_change: -0.8 }
+        };
+      }
       
       const prices = {
         pablex: { 
-          price: 0.50, 
-          change24h: 0.00,
+          price: pablexPrice, 
+          change24h: pablexChange,
           symbol: 'PABLEX',
           name: 'Pablex Token',
           volume_24h: 125000,
-          market_cap: 2500000
+          market_cap: pablexPrice * 5000000 // Estimado con 5M supply
         },
         bitcoin: { 
-          price: coinGeckoData.bitcoin?.usd || 45000, 
-          change24h: coinGeckoData.bitcoin?.usd_24h_change || 0,
+          price: (coinGeckoData as any).bitcoin?.usd || 43000, 
+          change24h: (coinGeckoData as any).bitcoin?.usd_24h_change || 0,
           symbol: 'BTC',
           name: 'Bitcoin',
           volume_24h: 25000000000,
           market_cap: 850000000000
         },
         ethereum: { 
-          price: coinGeckoData.ethereum?.usd || 2800, 
-          change24h: coinGeckoData.ethereum?.usd_24h_change || 0,
+          price: (coinGeckoData as any).ethereum?.usd || 2600, 
+          change24h: (coinGeckoData as any).ethereum?.usd_24h_change || 0,
           symbol: 'ETH',
           name: 'Ethereum',
           volume_24h: 15000000000,
           market_cap: 340000000000
         },
         litecoin: { 
-          price: coinGeckoData.litecoin?.usd || 180, 
-          change24h: coinGeckoData.litecoin?.usd_24h_change || 0,
+          price: (coinGeckoData as any).litecoin?.usd || 70, 
+          change24h: (coinGeckoData as any).litecoin?.usd_24h_change || 0,
           symbol: 'LTC',
           name: 'Litecoin',
           volume_24h: 2000000000,
           market_cap: 13000000000
         }
       };
+
+      // Actualizar cache
+      priceCache = prices;
+      lastCacheUpdate = Date.now();
       
       res.json(prices);
     } catch (error) {
       console.error('Error fetching prices:', error);
-      // Fallback to default prices
+      
+      // Si hay cache, usarlo aunque sea viejo
+      if (priceCache) {
+        return res.json(priceCache);
+      }
+      
+      // Último fallback con precio real estimado de PABLEX
       res.json({
-        pablex: { price: 0.50, change24h: 0.00, symbol: 'PABLEX', name: 'Pablex Token' },
-        bitcoin: { price: 45000, change24h: 2.5, symbol: 'BTC', name: 'Bitcoin' },
-        ethereum: { price: 2800, change24h: 1.8, symbol: 'ETH', name: 'Ethereum' },
-        litecoin: { price: 180, change24h: -0.3, symbol: 'LTC', name: 'Litecoin' }
+        pablex: { 
+          price: 0.012, // Precio estimado más realista
+          change24h: 0.00, 
+          symbol: 'PABLEX', 
+          name: 'Pablex Token',
+          volume_24h: 125000,
+          market_cap: 60000
+        },
+        bitcoin: { price: 43000, change24h: 2.5, symbol: 'BTC', name: 'Bitcoin' },
+        ethereum: { price: 2600, change24h: 1.8, symbol: 'ETH', name: 'Ethereum' },
+        litecoin: { price: 70, change24h: -0.3, symbol: 'LTC', name: 'Litecoin' }
       });
     }
   });
