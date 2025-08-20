@@ -51,25 +51,36 @@ export default function TradingPage() {
   const loadData = async () => {
     try {
       setIsUpdating(true);
+      const timestamp = Date.now();
       const [pricesRes, tradesRes, commissionRes, portfolioRes] = await Promise.all([
-        fetch('/api/prices', { cache: 'no-cache', headers: { 'Cache-Control': 'no-cache' } }),
+        fetch(`/api/prices?t=${timestamp}`, { 
+          cache: 'no-store', 
+          headers: { 
+            'Cache-Control': 'no-cache, no-store, must-revalidate',
+            'Pragma': 'no-cache',
+            'Expires': '0'
+          } 
+        }),
         fetch('/api/trade/history'),
         fetch('/api/commission-settings'),
         fetch('/api/portfolio')
       ]);
       
       const newPrices = await pricesRes.json();
-      setPrices(newPrices);
+      
+      // Forzar actualización del estado con nuevo objeto
+      setPrices(prevPrices => ({ ...newPrices, _timestamp: timestamp }));
       setTrades(await tradesRes.json());
       setCommission(await commissionRes.json());
       setPortfolios(await portfolioRes.json());
       setLastUpdate(new Date());
       
-      console.log('Precios actualizados:', newPrices);
+      console.log('🔄 Precios actualizados:', timestamp, newPrices);
+      console.log('🕐 Timestamp actual:', new Date().toLocaleTimeString());
     } catch (error) {
-      console.error('Error loading data:', error);
+      console.error('❌ Error loading data:', error);
     } finally {
-      setIsUpdating(false);
+      setTimeout(() => setIsUpdating(false), 100);
     }
   };
 
@@ -410,12 +421,12 @@ export default function TradingPage() {
                 Última actualización: {lastUpdate.toLocaleTimeString()}
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {cryptos.map(crypto => {
+                {cryptos.map((crypto, index) => {
                   const price = prices[crypto.id];
                   if (!price) return null;
                   
                   return (
-                    <div key={crypto.id} style={{
+                    <div key={`${crypto.id}-${prices._timestamp || 0}-${index}`} style={{
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
