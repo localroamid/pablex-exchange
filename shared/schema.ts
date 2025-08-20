@@ -175,6 +175,27 @@ export const insertUserSessionSchema = createInsertSchema(userSessions).omit({
 // Export types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+// Withdrawals table
+export const withdrawals = pgTable("withdrawals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  cryptoId: varchar("crypto_id").notNull(), // PABLEX, USDT, BNB
+  amount: varchar("amount").notNull(), // Using string to preserve precision
+  toAddress: varchar("to_address").notNull(),
+  commission: varchar("commission").notNull(),
+  netAmount: varchar("net_amount").notNull(), // amount - commission
+  status: varchar("status").notNull().default("pending"), // pending, processing, completed, failed
+  txHash: varchar("tx_hash"), // BSC transaction hash
+  blockNumber: varchar("block_number"),
+  gasUsed: varchar("gas_used"),
+  errorMessage: varchar("error_message"),
+  createdAt: timestamp("created_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export type Withdrawal = typeof withdrawals.$inferSelect;
+export type InsertWithdrawal = typeof withdrawals.$inferInsert;
 export type Cryptocurrency = typeof cryptocurrencies.$inferSelect;
 export type InsertCryptocurrency = z.infer<typeof insertCryptocurrencySchema>;
 export type Portfolio = typeof portfolios.$inferSelect;

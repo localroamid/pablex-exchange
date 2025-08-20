@@ -169,6 +169,217 @@ export class BSCWalletService {
       return [];
     }
   }
+
+  // NUEVO: Procesar retiro real a la blockchain BSC
+  async processWithdrawal(params: {
+    fromAddress: string;
+    privateKey: string;
+    toAddress: string;
+    amount: string;
+    cryptoId: string;
+  }): Promise<{
+    success: boolean;
+    txHash?: string;
+    blockNumber?: number;
+    gasUsed?: string;
+    error?: string;
+  }> {
+    try {
+      console.log(`🚀 Iniciando retiro real: ${params.amount} ${params.cryptoId} a ${params.toAddress}`);
+
+      // Desencriptar clave privada
+      const decryptedPrivateKey = this.decryptPrivateKey(params.privateKey);
+      
+      // Crear wallet con la clave privada
+      const wallet = new ethers.Wallet(decryptedPrivateKey, this.provider);
+      
+      // Verificar que el wallet corresponde a la dirección
+      if (wallet.address.toLowerCase() !== params.fromAddress.toLowerCase()) {
+        throw new Error('Private key does not match address');
+      }
+
+      let txResponse;
+
+      if (params.cryptoId === 'BNB') {
+        // Retiro de BNB nativo
+        const amountInWei = ethers.parseEther(params.amount);
+        
+        // Estimar gas
+        const gasEstimate = await this.provider.estimateGas({
+          to: params.toAddress,
+          value: amountInWei,
+          from: wallet.address
+        });
+
+        // Obtener precio del gas
+        const feeData = await this.provider.getFeeData();
+        const gasPrice = feeData.gasPrice || ethers.parseUnits('5', 'gwei');
+        const gasCost = gasEstimate * gasPrice;
+
+        // Verificar que hay suficiente BNB para gas + transferencia
+        const balance = await this.provider.getBalance(wallet.address);
+        if (balance < amountInWei + gasCost) {
+          throw new Error(`Insufficient BNB for transfer + gas. Need: ${ethers.formatEther(amountInWei + gasCost)}, Have: ${ethers.formatEther(balance)}`);
+        }
+
+        // Enviar transacción
+        txResponse = await wallet.sendTransaction({
+          to: params.toAddress,
+          value: amountInWei,
+          gasLimit: gasEstimate,
+          gasPrice: gasPrice
+        });
+
+      } else {
+        // Retiro de tokens ERC20 (PABLEX, USDT)
+        const contractAddresses = {
+          'PABLEX': '0x6d71CF100cC5dECe979AB27559BEA08891226743',
+          'USDT': '0x55d398326f99059fF775485246999027B3197955'
+        };
+
+        const contractAddress = contractAddresses[params.cryptoId as keyof typeof contractAddresses];
+        if (!contractAddress) {
+          throw new Error(`Unsupported crypto: ${params.cryptoId}`);
+        }
+
+        // ERC20 ABI para transfer
+        const erc20Abi = [
+          'function transfer(address to, uint256 amount) returns (bool)',
+          'function decimals() view returns (uint8)',
+          'function balanceOf(address owner) view returns (uint256)'
+        ];
+
+        const contract = new ethers.Contract(contractAddress, erc20Abi, wallet);
+        
+        // Obtener decimales del token
+        const decimals = await contract.decimals();
+        const amountInTokenUnits = ethers.parseUnits(params.amount, decimals);
+
+        // Verificar balance del token
+        const tokenBalance = await contract.balanceOf(wallet.address);
+        if (tokenBalance < amountInTokenUnits) {
+          throw new Error(`Insufficient ${params.cryptoId} balance. Need: ${params.amount}, Have: ${ethers.formatUnits(tokenBalance, decimals)}`);
+        }
+
+        // Verificar balance de BNB para gas
+        const bnbBalance = await this.provider.getBalance(wallet.address);
+        const gasEstimate = await contract.transfer.estimateGas(params.toAddress, amountInTokenUnits);
+        const feeData = await this.provider.getFeeData();
+        const gasPrice = feeData.gasPrice || ethers.parseUnits('5', 'gwei');
+        const gasCost = gasEstimate * gasPrice;
+
+        if (bnbBalance < gasCost) {
+          throw new Error(`Insufficient BNB for gas. Need: ${ethers.formatEther(gasCost)}, Have: ${ethers.formatEther(bnbBalance)}`);
+        }
+
+        // Enviar transacción de transferencia de token
+        txResponse = await contract.transfer(params.toAddress, amountInTokenUnits, {
+          gasLimit: gasEstimate,
+          gasPrice: gasPrice
+        });
+      }
+
+      console.log(`⏳ Transacción enviada: ${txResponse.hash}`);
+
+      // Esperar confirmación
+      const receipt = await txResponse.wait();
+      
+      if (receipt.status === 1) {
+        console.log(`✅ Retiro completado: ${receipt.transactionHash}`);
+        return {
+          success: true,
+          txHash: receipt.transactionHash,
+          blockNumber: receipt.blockNumber,
+          gasUsed: receipt.gasUsed.toString()
+        };
+      } else {
+        throw new Error('Transaction failed');
+      }
+
+    } catch (error: any) {
+      console.error('❌ Error en retiro:', error);
+      return {
+        success: false,
+        error: error.message || 'Unknown error during withdrawal'
+      };
+    }
+  }
+
+  // Obtener balance de BNB para gas fees
+  async getBNBBalance(address: string): Promise<string> {
+    try {
+      const balance = await this.provider.getBalance(address);
+      return ethers.formatEther(balance);
+    } catch (error) {
+      console.error('Error getting BNB balance:', error);
+      return '0';
+    }
+  }
+
+  // Estimar gas cost para una transacción
+  async estimateWithdrawalGas(params: {
+    fromAddress: string;
+    toAddress: string;
+    amount: string;
+    cryptoId: string;
+  }): Promise<{
+    gasEstimate: string;
+    gasCost: string;
+    gasCostUSD: string;
+  }> {
+    try {
+      const feeData = await this.provider.getFeeData();
+      const gasPrice = feeData.gasPrice || ethers.parseUnits('5', 'gwei');
+      let gasEstimate: bigint;
+
+      if (params.cryptoId === 'BNB') {
+        // Estimar gas para transferencia BNB
+        gasEstimate = await this.provider.estimateGas({
+          to: params.toAddress,
+          value: ethers.parseEther(params.amount),
+          from: params.fromAddress
+        });
+      } else {
+        // Estimar gas para transferencia de token
+        const contractAddresses = {
+          'PABLEX': '0x6d71CF100cC5dECe979AB27559BEA08891226743',
+          'USDT': '0x55d398326f99059fF775485246999027B3197955'
+        };
+
+        const contractAddress = contractAddresses[params.cryptoId as keyof typeof contractAddresses];
+        const erc20Abi = ['function transfer(address to, uint256 amount) returns (bool)', 'function decimals() view returns (uint8)'];
+        const contract = new ethers.Contract(contractAddress, erc20Abi, this.provider);
+        
+        const decimals = await contract.decimals();
+        const amountInTokenUnits = ethers.parseUnits(params.amount, decimals);
+        
+        gasEstimate = await contract.transfer.estimateGas(params.toAddress, amountInTokenUnits, {
+          from: params.fromAddress
+        });
+      }
+
+      const gasCost = gasEstimate * gasPrice;
+      const gasCostBNB = ethers.formatEther(gasCost);
+      
+      // Estimar costo en USD (BNB ≈ $300)
+      const bnbPriceUSD = 300;
+      const gasCostUSD = (parseFloat(gasCostBNB) * bnbPriceUSD).toFixed(4);
+
+      return {
+        gasEstimate: gasEstimate.toString(),
+        gasCost: gasCostBNB,
+        gasCostUSD: gasCostUSD
+      };
+      
+    } catch (error) {
+      console.error('Error estimating gas:', error);
+      return {
+        gasEstimate: '21000',
+        gasCost: '0.001',
+        gasCostUSD: '0.30'
+      };
+    }
+  }
 }
 
 export const bscWalletService = new BSCWalletService();

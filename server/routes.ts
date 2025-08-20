@@ -4,8 +4,8 @@ import { coinGeckoService } from "./services/coinGeckoService";
 import { bscWalletService } from "./services/bscWalletService";
 import { blockchainMonitor } from "./services/blockchainMonitor";
 import { db } from "./db";
-import { depositAddresses, portfolios, cryptocurrencies, userSessions, users } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import { depositAddresses, portfolios, cryptocurrencies, userSessions, users, withdrawals } from "@shared/schema";
+import { eq, and, desc } from "drizzle-orm";
 import * as crypto from "crypto";
 import { coinMarketCapService } from "./services/coinMarketCapService";
 
@@ -499,6 +499,216 @@ export async function registerRoutes(app: Express): Promise<Server> {
     };
     return names[cryptoId] || cryptoId.toUpperCase();
   }
+
+  // ===============================
+  // WITHDRAWAL ENDPOINTS (REAL BSC)
+  // ===============================
+
+  // Procesar retiro real a BSC
+  app.post('/api/withdraw', async (req, res) => {
+    try {
+      const { userId, cryptoId, amount, toAddress } = req.body;
+
+      // Validaciones básicas
+      if (!userId || !cryptoId || !amount || !toAddress) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // Validar dirección BSC
+      if (!/^0x[a-fA-F0-9]{40}$/.test(toAddress)) {
+        return res.status(400).json({ error: 'Invalid BSC address format' });
+      }
+
+      // Validar cantidad
+      const withdrawAmount = parseFloat(amount);
+      if (withdrawAmount <= 0) {
+        return res.status(400).json({ error: 'Amount must be positive' });
+      }
+
+      // Obtener balance actual
+      const [portfolio] = await db
+        .select()
+        .from(portfolios)
+        .where(and(
+          eq(portfolios.userId, userId),
+          eq(portfolios.cryptoId, cryptoId.toLowerCase())
+        ))
+        .limit(1);
+
+      if (!portfolio) {
+        return res.status(404).json({ error: 'Portfolio not found' });
+      }
+
+      const currentBalance = parseFloat(portfolio.balance);
+      if (currentBalance < withdrawAmount) {
+        return res.status(400).json({ 
+          error: `Insufficient balance. Available: ${currentBalance}, Requested: ${withdrawAmount}` 
+        });
+      }
+
+      // Calcular comisión (0.1%)
+      const commission = withdrawAmount * 0.001;
+      const netAmount = withdrawAmount - commission;
+
+      // Obtener dirección y clave privada del usuario
+      const [depositAddress] = await db
+        .select()
+        .from(depositAddresses)
+        .where(and(
+          eq(depositAddresses.userId, userId),
+          eq(depositAddresses.cryptoId, cryptoId.toLowerCase())
+        ))
+        .limit(1);
+
+      if (!depositAddress) {
+        return res.status(404).json({ error: 'User address not found' });
+      }
+
+      // Crear registro de retiro
+      const [withdrawal] = await db
+        .insert(withdrawals)
+        .values({
+          userId: userId,
+          cryptoId: cryptoId.toUpperCase(),
+          amount: withdrawAmount.toString(),
+          toAddress: toAddress,
+          commission: commission.toString(),
+          netAmount: netAmount.toString(),
+          status: 'processing'
+        })
+        .returning();
+
+      console.log(`🚀 Procesando retiro ID: ${withdrawal.id}`);
+
+      // Procesar retiro real en BSC
+      const withdrawalResult = await bscWalletService.processWithdrawal({
+        fromAddress: depositAddress.address,
+        privateKey: depositAddress.privateKey,
+        toAddress: toAddress,
+        amount: withdrawAmount.toString(),
+        cryptoId: cryptoId.toUpperCase()
+      });
+
+      if (withdrawalResult.success) {
+        // Actualizar registro de retiro exitoso
+        await db
+          .update(withdrawals)
+          .set({
+            status: 'completed',
+            txHash: withdrawalResult.txHash,
+            blockNumber: withdrawalResult.blockNumber?.toString(),
+            gasUsed: withdrawalResult.gasUsed,
+            completedAt: new Date()
+          })
+          .where(eq(withdrawals.id, withdrawal.id));
+
+        // Actualizar balance del usuario
+        await db
+          .update(portfolios)
+          .set({
+            balance: (currentBalance - withdrawAmount).toString(),
+            updatedAt: new Date()
+          })
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, cryptoId.toLowerCase())
+          ));
+
+        console.log(`✅ Retiro completado: ${withdrawalResult.txHash}`);
+
+        res.json({
+          success: true,
+          withdrawal: {
+            id: withdrawal.id,
+            txHash: withdrawalResult.txHash,
+            amount: withdrawAmount,
+            commission: commission,
+            netAmount: netAmount,
+            status: 'completed'
+          }
+        });
+
+      } else {
+        // Actualizar registro de retiro fallido
+        await db
+          .update(withdrawals)
+          .set({
+            status: 'failed',
+            errorMessage: withdrawalResult.error
+          })
+          .where(eq(withdrawals.id, withdrawal.id));
+
+        console.log(`❌ Retiro fallido: ${withdrawalResult.error}`);
+
+        res.status(400).json({
+          success: false,
+          error: withdrawalResult.error
+        });
+      }
+
+    } catch (error: any) {
+      console.error('❌ Error en endpoint de retiros:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Internal server error during withdrawal' 
+      });
+    }
+  });
+
+  // Obtener historial de retiros
+  app.get('/api/user/:userId/withdrawals', async (req, res) => {
+    try {
+      const { userId } = req.params;
+
+      const userWithdrawals = await db
+        .select()
+        .from(withdrawals)
+        .where(eq(withdrawals.userId, userId))
+        .orderBy(desc(withdrawals.createdAt))
+        .limit(50);
+
+      res.json(userWithdrawals);
+
+    } catch (error) {
+      console.error('Error obteniendo retiros:', error);
+      res.status(500).json({ error: 'Error fetching withdrawals' });
+    }
+  });
+
+  // Estimar costos de gas para retiro
+  app.post('/api/estimate-withdrawal-gas', async (req, res) => {
+    try {
+      const { userId, cryptoId, amount, toAddress } = req.body;
+
+      // Obtener dirección del usuario
+      const [depositAddress] = await db
+        .select()
+        .from(depositAddresses)
+        .where(and(
+          eq(depositAddresses.userId, userId),
+          eq(depositAddresses.cryptoId, cryptoId.toLowerCase())
+        ))
+        .limit(1);
+
+      if (!depositAddress) {
+        return res.status(404).json({ error: 'User address not found' });
+      }
+
+      // Estimar gas
+      const gasEstimate = await bscWalletService.estimateWithdrawalGas({
+        fromAddress: depositAddress.address,
+        toAddress: toAddress,
+        amount: amount.toString(),
+        cryptoId: cryptoId.toUpperCase()
+      });
+
+      res.json(gasEstimate);
+
+    } catch (error) {
+      console.error('Error estimando gas:', error);
+      res.status(500).json({ error: 'Error estimating gas' });
+    }
+  });
 
   // Remover TODAS las rutas de autenticación problemáticas
   console.log('✅ Servidor configurado sin autenticación');

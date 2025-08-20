@@ -1885,12 +1885,72 @@
                 `⚠️ Esta acción no se puede deshacer`;
 
             if (confirm(confirmMessage)) {
-                alert('🚀 Sistema de retiros se implementará próximamente\n\n' +
-                      'Funciones actuales disponibles:\n' +
-                      '✅ Direcciones BSC reales generadas\n' +
-                      '✅ Depósitos automáticos detectados\n' +
-                      '✅ Trading con precios reales\n' +
-                      '✅ Validación de direcciones BSC');
+                // Procesar retiro real usando el endpoint BSC
+                processWithdrawalToBSC(asset, amount, address);
+            }
+        }
+
+        // NUEVO: Procesar retiro real a BSC
+        async function processWithdrawalToBSC(cryptoId, amount, toAddress) {
+            try {
+                // Mostrar indicador de carga
+                const withdrawBtn = document.querySelector('[onclick="processWithdrawal()"]');
+                const originalText = withdrawBtn.textContent;
+                withdrawBtn.textContent = '⏳ Procesando...';
+                withdrawBtn.disabled = true;
+
+                console.log(`🚀 Iniciando retiro: ${amount} ${cryptoId} a ${toAddress}`);
+
+                // Hacer llamada al endpoint real
+                const response = await fetch('/api/withdraw', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId: appState.currentUser.id,
+                        cryptoId: cryptoId,
+                        amount: amount.toString(),
+                        toAddress: toAddress
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Retiro exitoso
+                    alert(`✅ ¡Retiro completado exitosamente!\n\n` +
+                          `Hash de transacción: ${result.withdrawal.txHash}\n` +
+                          `Cantidad enviada: ${result.withdrawal.netAmount} ${cryptoId}\n` +
+                          `Comisión: ${result.withdrawal.commission} ${cryptoId}\n\n` +
+                          `🔍 Puedes verificar tu transacción en BSCScan:\n` +
+                          `https://bscscan.com/tx/${result.withdrawal.txHash}`);
+
+                    // Limpiar formulario
+                    document.getElementById('withdrawAmount').value = '';
+                    document.getElementById('withdrawAddress').value = '';
+                    calculateWithdrawal();
+
+                    // Actualizar balances
+                    await loadUserData();
+                    updateWithdrawalBalance();
+
+                } else {
+                    // Error en el retiro
+                    alert(`❌ Error en el retiro:\n\n${result.error}\n\nPor favor verifica:\n` +
+                          `• Que tengas suficiente balance\n` +
+                          `• Que la dirección sea válida\n` +
+                          `• Que tengas BNB suficiente para gas`);
+                }
+
+            } catch (error) {
+                console.error('❌ Error procesando retiro:', error);
+                alert(`❌ Error de conexión:\n\n${error.message}\n\nPor favor intenta nuevamente`);
+            } finally {
+                // Restaurar botón
+                const withdrawBtn = document.querySelector('[onclick="processWithdrawal()"]');
+                withdrawBtn.textContent = originalText;
+                withdrawBtn.disabled = false;
             }
         }
 
