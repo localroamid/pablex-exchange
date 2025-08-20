@@ -210,3 +210,33 @@ export type BlockchainDeposit = typeof blockchainDeposits.$inferSelect;
 export type InsertBlockchainDeposit = z.infer<typeof insertBlockchainDepositSchema>;
 export type UserSession = typeof userSessions.$inferSelect;
 export type InsertUserSession = z.infer<typeof insertUserSessionSchema>;
+
+// Exchange wallet para comisiones del dueño
+export const exchangeWallet = pgTable("exchange_wallet", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  cryptoId: varchar("crypto_id").notNull().references(() => cryptocurrencies.id),
+  balance: decimal("balance", { precision: 20, scale: 8 }).notNull().default("0"),
+  totalCommissions: decimal("total_commissions", { precision: 20, scale: 8 }).notNull().default("0"),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+});
+
+// Trading orders (órdenes de compra/venta)
+export const tradingOrders = pgTable("trading_orders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  type: varchar("type").notNull(), // 'buy' o 'sell'
+  fromCryptoId: varchar("from_crypto_id").notNull().references(() => cryptocurrencies.id),
+  toCryptoId: varchar("to_crypto_id").notNull().references(() => cryptocurrencies.id),
+  fromAmount: decimal("from_amount", { precision: 20, scale: 8 }).notNull(),
+  toAmount: decimal("to_amount", { precision: 20, scale: 8 }).notNull(),
+  commission: decimal("commission", { precision: 20, scale: 8 }).notNull(),
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 4 }).notNull(),
+  price: decimal("price", { precision: 20, scale: 8 }).notNull(),
+  status: varchar("status").notNull().default("completed"), // completed, failed
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export type ExchangeWallet = typeof exchangeWallet.$inferSelect;
+export type InsertExchangeWallet = typeof exchangeWallet.$inferInsert;
+export type TradingOrder = typeof tradingOrders.$inferSelect;
+export type InsertTradingOrder = typeof tradingOrders.$inferInsert;

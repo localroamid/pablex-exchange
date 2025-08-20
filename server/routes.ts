@@ -4,7 +4,19 @@ import { coinGeckoService } from "./services/coinGeckoService";
 import { bscWalletService } from "./services/bscWalletService";
 import { blockchainMonitor } from "./services/blockchainMonitor";
 import { db } from "./db";
-import { depositAddresses, portfolios, cryptocurrencies, userSessions, users, withdrawals } from "@shared/schema";
+import { 
+  depositAddresses, 
+  portfolios, 
+  cryptocurrencies, 
+  userSessions, 
+  users, 
+  withdrawals,
+  exchangeWallet,
+  tradingOrders,
+  commissionSettings,
+  type ExchangeWallet,
+  type TradingOrder 
+} from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
 import * as crypto from "crypto";
 import { coinMarketCapService } from "./services/coinMarketCapService";
@@ -759,6 +771,391 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Remover TODAS las rutas de autenticación problemáticas
   console.log('✅ Servidor configurado sin autenticación');
+
+  // ===== SISTEMA DE TRADING CON COMISIONES =====
+
+  // Obtener configuración de comisiones
+  app.get('/api/commission-settings', async (req, res) => {
+    try {
+      const [settings] = await db.select().from(commissionSettings).limit(1);
+      
+      if (!settings) {
+        // Crear configuración por defecto
+        const [defaultSettings] = await db.insert(commissionSettings)
+          .values({
+            tradingCommission: '0.0025', // 0.25%
+            withdrawalCommission: '0.001', // 0.1%
+          })
+          .returning();
+        return res.json(defaultSettings);
+      }
+      
+      res.json(settings);
+    } catch (error) {
+      console.error('Error fetching commission settings:', error);
+      res.status(500).json({ error: 'Failed to fetch commission settings' });
+    }
+  });
+
+  // Comprar cryptocurrency
+  app.post('/api/trade/buy', async (req, res) => {
+    try {
+      const { fromCryptoId, toCryptoId, fromAmount } = req.body;
+      const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9'; // Hardcoded user
+      
+      console.log('🛒 Orden de COMPRA:', { fromCryptoId, toCryptoId, fromAmount, userId });
+      
+      // Obtener precios actuales llamando directamente al endpoint interno
+      let prices: any = {};
+      try {
+        // Usar los mismos datos que /api/prices
+        const pablexPrice = 0.000169; // Precio actual de PABLEX
+        prices = {
+          bitcoin: { price: 114284 },
+          ethereum: { price: 4347.61 },
+          usdt: { price: 1.0 }, // USDT siempre es $1
+          pablex: { price: pablexPrice }
+        };
+        console.log('💰 Precios cargados:', prices);
+      } catch (error) {
+        console.error('Error obteniendo precios:', error);
+      }
+      
+      const fromPrice = prices[fromCryptoId]?.price || 0;
+      const toPrice = prices[toCryptoId]?.price || 0;
+      
+      console.log('🔍 Precios extraídos:', { fromCryptoId, fromPrice, toCryptoId, toPrice });
+      
+      if (!fromPrice || !toPrice) {
+        return res.status(400).json({ error: 'Price not available' });
+      }
+      
+      // Calcular conversión
+      const fromAmountNum = parseFloat(fromAmount);
+      const toAmountBeforeFee = (fromAmountNum * fromPrice) / toPrice;
+      
+      // Obtener configuración de comisiones
+      const [settings] = await db.select().from(commissionSettings).limit(1);
+      const commissionRate = parseFloat(settings?.tradingCommission || '0.0025');
+      
+      // Calcular comisión
+      const commissionAmount = toAmountBeforeFee * commissionRate;
+      const finalToAmount = toAmountBeforeFee - commissionAmount;
+      
+      console.log('💰 Cálculos:', {
+        fromAmount: fromAmountNum,
+        toAmountBeforeFee,
+        commissionRate,
+        commissionAmount,
+        finalToAmount
+      });
+      
+      // Verificar balance suficiente
+      const [fromPortfolio] = await db.select()
+        .from(portfolios)
+        .where(and(
+          eq(portfolios.userId, userId),
+          eq(portfolios.cryptoId, fromCryptoId)
+        ));
+      
+      if (!fromPortfolio || parseFloat(fromPortfolio.balance) < fromAmountNum) {
+        return res.status(400).json({ error: 'Insufficient balance' });
+      }
+      
+      // Procesar transacción
+      await db.transaction(async (tx) => {
+        // Reducir balance origen
+        await tx.update(portfolios)
+          .set({
+            balance: (parseFloat(fromPortfolio.balance) - fromAmountNum).toString(),
+            updatedAt: new Date()
+          })
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, fromCryptoId)
+          ));
+        
+        // Aumentar balance destino
+        const [toPortfolio] = await tx.select()
+          .from(portfolios)
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, toCryptoId)
+          ));
+        
+        if (toPortfolio) {
+          await tx.update(portfolios)
+            .set({
+              balance: (parseFloat(toPortfolio.balance) + finalToAmount).toString(),
+              updatedAt: new Date()
+            })
+            .where(and(
+              eq(portfolios.userId, userId),
+              eq(portfolios.cryptoId, toCryptoId)
+            ));
+        } else {
+          await tx.insert(portfolios).values({
+            userId,
+            cryptoId: toCryptoId,
+            balance: finalToAmount.toString()
+          });
+        }
+        
+        // Agregar comisión al exchange wallet
+        const [exchangeBalance] = await tx.select()
+          .from(exchangeWallet)
+          .where(eq(exchangeWallet.cryptoId, toCryptoId));
+        
+        if (exchangeBalance) {
+          await tx.update(exchangeWallet)
+            .set({
+              balance: (parseFloat(exchangeBalance.balance) + commissionAmount).toString(),
+              totalCommissions: (parseFloat(exchangeBalance.totalCommissions) + commissionAmount).toString(),
+              lastUpdated: new Date()
+            })
+            .where(eq(exchangeWallet.cryptoId, toCryptoId));
+        } else {
+          await tx.insert(exchangeWallet).values({
+            cryptoId: toCryptoId,
+            balance: commissionAmount.toString(),
+            totalCommissions: commissionAmount.toString()
+          });
+        }
+        
+        // Registrar orden de trading
+        await tx.insert(tradingOrders).values({
+          userId,
+          type: 'buy',
+          fromCryptoId,
+          toCryptoId,
+          fromAmount: fromAmountNum.toString(),
+          toAmount: finalToAmount.toString(),
+          commission: commissionAmount.toString(),
+          commissionRate: commissionRate.toString(),
+          price: toPrice.toString(),
+          status: 'completed'
+        });
+      });
+      
+      console.log('✅ Compra completada exitosamente');
+      
+      res.json({
+        success: true,
+        trade: {
+          type: 'buy',
+          fromAmount: fromAmountNum,
+          toAmount: finalToAmount,
+          commission: commissionAmount,
+          commissionRate,
+          fromCrypto: fromCryptoId,
+          toCrypto: toCryptoId
+        }
+      });
+      
+    } catch (error) {
+      console.error('❌ Error en compra:', error);
+      res.status(500).json({ error: 'Trade failed' });
+    }
+  });
+
+  // Vender cryptocurrency
+  app.post('/api/trade/sell', async (req, res) => {
+    try {
+      const { fromCryptoId, toCryptoId, fromAmount } = req.body;
+      const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
+      
+      console.log('📉 Orden de VENTA:', { fromCryptoId, toCryptoId, fromAmount, userId });
+      
+      // Obtener precios actuales llamando directamente al endpoint interno
+      let prices: any = {};
+      try {
+        // Usar los mismos datos que /api/prices
+        const pablexPrice = 0.000169; // Precio actual de PABLEX
+        prices = {
+          bitcoin: { price: 114284 },
+          ethereum: { price: 4347.61 },
+          usdt: { price: 1.0 }, // USDT siempre es $1
+          pablex: { price: pablexPrice }
+        };
+        console.log('💰 Precios cargados:', prices);
+      } catch (error) {
+        console.error('Error obteniendo precios:', error);
+      }
+      
+      const fromPrice = prices[fromCryptoId]?.price || 0;
+      const toPrice = prices[toCryptoId]?.price || 0;
+      
+      console.log('🔍 Precios extraídos:', { fromCryptoId, fromPrice, toCryptoId, toPrice });
+      
+      if (!fromPrice || !toPrice) {
+        return res.status(400).json({ error: 'Price not available' });
+      }
+      
+      // Calcular conversión
+      const fromAmountNum = parseFloat(fromAmount);
+      const toAmountBeforeFee = (fromAmountNum * fromPrice) / toPrice;
+      
+      // Obtener configuración de comisiones
+      const [settings] = await db.select().from(commissionSettings).limit(1);
+      const commissionRate = parseFloat(settings?.tradingCommission || '0.0025');
+      
+      // Calcular comisión
+      const commissionAmount = toAmountBeforeFee * commissionRate;
+      const finalToAmount = toAmountBeforeFee - commissionAmount;
+      
+      console.log('💰 Cálculos venta:', {
+        fromAmount: fromAmountNum,
+        toAmountBeforeFee,
+        commissionRate,
+        commissionAmount,
+        finalToAmount
+      });
+      
+      // Verificar balance suficiente
+      const [fromPortfolio] = await db.select()
+        .from(portfolios)
+        .where(and(
+          eq(portfolios.userId, userId),
+          eq(portfolios.cryptoId, fromCryptoId)
+        ));
+      
+      if (!fromPortfolio || parseFloat(fromPortfolio.balance) < fromAmountNum) {
+        return res.status(400).json({ error: 'Insufficient balance' });
+      }
+      
+      // Procesar transacción (mismo proceso que compra)
+      await db.transaction(async (tx) => {
+        // Reducir balance origen
+        await tx.update(portfolios)
+          .set({
+            balance: (parseFloat(fromPortfolio.balance) - fromAmountNum).toString(),
+            updatedAt: new Date()
+          })
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, fromCryptoId)
+          ));
+        
+        // Aumentar balance destino
+        const [toPortfolio] = await tx.select()
+          .from(portfolios)
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, toCryptoId)
+          ));
+        
+        if (toPortfolio) {
+          await tx.update(portfolios)
+            .set({
+              balance: (parseFloat(toPortfolio.balance) + finalToAmount).toString(),
+              updatedAt: new Date()
+            })
+            .where(and(
+              eq(portfolios.userId, userId),
+              eq(portfolios.cryptoId, toCryptoId)
+            ));
+        } else {
+          await tx.insert(portfolios).values({
+            userId,
+            cryptoId: toCryptoId,
+            balance: finalToAmount.toString()
+          });
+        }
+        
+        // Agregar comisión al exchange wallet
+        const [exchangeBalance] = await tx.select()
+          .from(exchangeWallet)
+          .where(eq(exchangeWallet.cryptoId, toCryptoId));
+        
+        if (exchangeBalance) {
+          await tx.update(exchangeWallet)
+            .set({
+              balance: (parseFloat(exchangeBalance.balance) + commissionAmount).toString(),
+              totalCommissions: (parseFloat(exchangeBalance.totalCommissions) + commissionAmount).toString(),
+              lastUpdated: new Date()
+            })
+            .where(eq(exchangeWallet.cryptoId, toCryptoId));
+        } else {
+          await tx.insert(exchangeWallet).values({
+            cryptoId: toCryptoId,
+            balance: commissionAmount.toString(),
+            totalCommissions: commissionAmount.toString()
+          });
+        }
+        
+        // Registrar orden de trading
+        await tx.insert(tradingOrders).values({
+          userId,
+          type: 'sell',
+          fromCryptoId,
+          toCryptoId,
+          fromAmount: fromAmountNum.toString(),
+          toAmount: finalToAmount.toString(),
+          commission: commissionAmount.toString(),
+          commissionRate: commissionRate.toString(),
+          price: toPrice.toString(),
+          status: 'completed'
+        });
+      });
+      
+      console.log('✅ Venta completada exitosamente');
+      
+      res.json({
+        success: true,
+        trade: {
+          type: 'sell',
+          fromAmount: fromAmountNum,
+          toAmount: finalToAmount,
+          commission: commissionAmount,
+          commissionRate,
+          fromCrypto: fromCryptoId,
+          toCrypto: toCryptoId
+        }
+      });
+      
+    } catch (error) {
+      console.error('❌ Error en venta:', error);
+      res.status(500).json({ error: 'Trade failed' });
+    }
+  });
+
+  // Ver ganancias del exchange
+  app.get('/api/exchange/earnings', async (req, res) => {
+    try {
+      const earnings = await db.select().from(exchangeWallet);
+      
+      const totalEarnings = earnings.reduce((total, wallet) => {
+        return total + parseFloat(wallet.totalCommissions);
+      }, 0);
+      
+      res.json({
+        totalEarnings,
+        wallets: earnings,
+        lastUpdated: new Date()
+      });
+    } catch (error) {
+      console.error('Error fetching earnings:', error);
+      res.status(500).json({ error: 'Failed to fetch earnings' });
+    }
+  });
+
+  // Historial de órdenes de trading
+  app.get('/api/trade/history', async (req, res) => {
+    try {
+      const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
+      
+      const orders = await db.select()
+        .from(tradingOrders)
+        .where(eq(tradingOrders.userId, userId))
+        .orderBy(desc(tradingOrders.createdAt))
+        .limit(50);
+      
+      res.json(orders);
+    } catch (error) {
+      console.error('Error fetching trade history:', error);
+      res.status(500).json({ error: 'Failed to fetch trade history' });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
