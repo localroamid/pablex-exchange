@@ -87,6 +87,8 @@ export class BSCWalletService {
   // Desencriptar clave privada real
   private decryptPrivateKey(encryptedData: string): string {
     try {
+      console.log(`🔍 Attempting to decrypt key of length: ${encryptedData.length}`);
+      
       // NUEVO: Detectar y manejar formato viejo (64-66 caracteres sin ':')
       if ((encryptedData.length === 64 || encryptedData.length === 66) && !encryptedData.includes(':')) {
         console.log('🔍 Detected old unencrypted private key format, using directly');
@@ -103,8 +105,11 @@ export class BSCWalletService {
       
       const parts = encryptedData.split(':');
       if (parts.length !== 2) {
+        console.log(`❌ Invalid format - parts: ${parts.length}, data: ${encryptedData.substring(0, 50)}...`);
         throw new Error('Invalid encrypted data format');
       }
+      
+      console.log(`🔑 IV length: ${parts[0].length}, encrypted length: ${parts[1].length}`);
       
       const iv = Buffer.from(parts[0], 'hex');
       const encryptedText = parts[1];
@@ -113,9 +118,11 @@ export class BSCWalletService {
       let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
       decrypted += decipher.final('utf8');
       
+      console.log('✅ Successfully decrypted private key');
       return decrypted;
     } catch (error) {
       console.error('Error decrypting private key:', error);
+      console.log('🔄 FALLBACK: Regenerating new address due to decryption failure');
       throw new Error('Failed to decrypt private key - may need to regenerate address');
     }
   }
