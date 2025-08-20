@@ -778,14 +778,12 @@
                 <div class="deposit-section">
                     <div class="deposit-title">Add Funds to Your Real Account</div>
                     <div class="deposit-description">
-                        Deposit USDT to start trading cryptocurrencies with real money. 
-                        Minimum deposit: $10 USDT
+                        Choose your cryptocurrency to deposit. All deposits are converted to USDT for trading.
                     </div>
-                    <button class="deposit-button" onclick="showDepositModal()">Deposit USDT</button>
                 </div>
                 
                 <div class="portfolio-grid">
-                    <div class="portfolio-card">
+                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('USDT')">
                         <div class="portfolio-header">
                             <div class="asset-info">
                                 <div class="asset-icon usdt">₮</div>
@@ -797,8 +795,79 @@
                             <div class="asset-balance-info">
                                 <div class="asset-balance" id="depositUsdtBalance">0.00</div>
                                 <div class="asset-value">≈ $0.00</div>
+                                <div style="margin-top: 8px;">
+                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit USDT</button>
+                                </div>
                             </div>
                         </div>
+                    </div>
+                    
+                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('BTC')">
+                        <div class="portfolio-header">
+                            <div class="asset-info">
+                                <div class="asset-icon btc">₿</div>
+                                <div class="asset-details">
+                                    <div class="asset-name">Bitcoin</div>
+                                    <div class="asset-symbol">BTC</div>
+                                </div>
+                            </div>
+                            <div class="asset-balance-info">
+                                <div class="asset-balance" id="depositBtcBalance">0.00000000</div>
+                                <div class="asset-value" id="depositBtcValue">≈ $0.00</div>
+                                <div style="margin-top: 8px;">
+                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit BTC</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('ETH')">
+                        <div class="portfolio-header">
+                            <div class="asset-info">
+                                <div class="asset-icon eth">Ξ</div>
+                                <div class="asset-details">
+                                    <div class="asset-name">Ethereum</div>
+                                    <div class="asset-symbol">ETH</div>
+                                </div>
+                            </div>
+                            <div class="asset-balance-info">
+                                <div class="asset-balance" id="depositEthBalance">0.00000000</div>
+                                <div class="asset-value" id="depositEthValue">≈ $0.00</div>
+                                <div style="margin-top: 8px;">
+                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit ETH</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="portfolio-card" style="cursor: pointer;" onclick="showDepositModal('LTC')">
+                        <div class="portfolio-header">
+                            <div class="asset-info">
+                                <div class="asset-icon ltc">Ł</div>
+                                <div class="asset-details">
+                                    <div class="asset-name">Litecoin</div>
+                                    <div class="asset-symbol">LTC</div>
+                                </div>
+                            </div>
+                            <div class="asset-balance-info">
+                                <div class="asset-balance" id="depositLtcBalance">0.00000000</div>
+                                <div class="asset-value" id="depositLtcValue">≈ $0.00</div>
+                                <div style="margin-top: 8px;">
+                                    <button class="deposit-button" style="font-size: 12px; padding: 8px 16px;">Deposit LTC</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="deposit-section" style="margin-top: 32px; background: #2b3139;">
+                    <div class="deposit-title" style="color: #f0b90b;">💡 Deposit Information</div>
+                    <div class="deposit-description" style="text-align: left;">
+                        • <strong>USDT:</strong> Direct deposit - ready for trading immediately<br>
+                        • <strong>BTC:</strong> Converted to USDT at real market price<br>
+                        • <strong>ETH:</strong> Converted to USDT at real market price<br>
+                        • <strong>LTC:</strong> Converted to USDT at real market price<br><br>
+                        <strong>Minimum deposits:</strong> $10 equivalent in any cryptocurrency
                     </div>
                 </div>
             </div>
@@ -1075,7 +1144,9 @@
                 'buyBtn', 'sellBtn', 'usdtBalance', 'btcBalance', 'ethBalance', 'ltcBalance',
                 'btcValue', 'ethValue', 'ltcValue', 'orderHistoryContent', 'btcChange', 
                 'ethChange', 'ltcChange', 'apiStatus', 'lastUpdate', 'btcUpdate', 'ethUpdate', 
-                'ltcUpdate', 'balanceInfo', 'insufficientFundsMsg', 'depositUsdtBalance'
+                'ltcUpdate', 'balanceInfo', 'insufficientFundsMsg', 'depositUsdtBalance',
+                'depositBtcBalance', 'depositEthBalance', 'depositLtcBalance', 'depositBtcValue',
+                'depositEthValue', 'depositLtcValue'
             ];
             
             ids.forEach(id => {
@@ -1083,17 +1154,47 @@
             });
         }
 
-        // Show deposit modal
-        function showDepositModal() {
-            const amount = prompt('Enter USDT amount to deposit (minimum $10):');
-            if (amount && parseFloat(amount) >= 10) {
+        // Show deposit modal for different currencies
+        function showDepositModal(currency) {
+            let price = 1;
+            let symbol = currency;
+            let decimals = 2;
+            
+            // Get current prices for conversion
+            if (currency === 'BTC') {
+                price = appState.realPrices.bitcoin || 45000;
+                decimals = 8;
+            } else if (currency === 'ETH') {
+                price = appState.realPrices.ethereum || 2800;
+                decimals = 8;
+            } else if (currency === 'LTC') {
+                price = appState.realPrices.litecoin || 180;
+                decimals = 8;
+            }
+            
+            const minUSD = 10;
+            const minAmount = (minUSD / price).toFixed(decimals);
+            
+            const amount = prompt(`Enter ${currency} amount to deposit:\n\nMinimum: ${minAmount} ${currency} (≈ $${minUSD})\nCurrent ${currency} price: $${price.toLocaleString()}`);
+            
+            if (amount && parseFloat(amount) > 0) {
                 const depositAmount = parseFloat(amount);
-                appState.balances.USDT += depositAmount;
+                const usdValue = depositAmount * price;
+                
+                if (usdValue < minUSD) {
+                    alert(`❌ Minimum deposit is $${minUSD} equivalent\nYou entered: $${usdValue.toFixed(2)} equivalent`);
+                    return;
+                }
+                
+                // Convert everything to USDT for trading
+                appState.balances.USDT += usdValue;
+                
                 updateDisplays();
                 updateOrderAvailability();
-                alert(`✅ DEPOSIT SUCCESSFUL!\n\n💰 +$${depositAmount.toFixed(2)} USDT deposited\n📊 New Balance: $${appState.balances.USDT.toFixed(2)} USDT\n\nYou can now start trading with real money!`);
+                
+                alert(`✅ ${currency} DEPOSIT SUCCESSFUL!\n\n💰 +${depositAmount.toFixed(decimals)} ${currency}\n💵 Value: $${usdValue.toFixed(2)} USDT\n📊 New USDT Balance: $${appState.balances.USDT.toFixed(2)}\n💱 Exchange Rate: 1 ${currency} = $${price.toLocaleString()}\n\nFunds converted to USDT for trading!`);
             } else if (amount) {
-                alert('❌ Minimum deposit is $10 USDT');
+                alert(`❌ Invalid ${currency} amount`);
             }
         }
 
@@ -1287,9 +1388,29 @@
                 elements.availableBalance.textContent = appState.balances.USDT.toFixed(2);
             }
             
-            // Deposit balance
+            // Deposit balances
             if (elements.depositUsdtBalance) {
                 elements.depositUsdtBalance.textContent = appState.balances.USDT.toFixed(2);
+            }
+            if (elements.depositBtcBalance) {
+                elements.depositBtcBalance.textContent = appState.balances.BTC.toFixed(8);
+            }
+            if (elements.depositEthBalance) {
+                elements.depositEthBalance.textContent = appState.balances.ETH.toFixed(8);
+            }
+            if (elements.depositLtcBalance) {
+                elements.depositLtcBalance.textContent = appState.balances.LTC.toFixed(8);
+            }
+            
+            // Deposit values
+            if (elements.depositBtcValue && appState.realPrices.bitcoin) {
+                elements.depositBtcValue.textContent = '≈ $' + (appState.balances.BTC * appState.realPrices.bitcoin).toFixed(2);
+            }
+            if (elements.depositEthValue && appState.realPrices.ethereum) {
+                elements.depositEthValue.textContent = '≈ $' + (appState.balances.ETH * appState.realPrices.ethereum).toFixed(2);
+            }
+            if (elements.depositLtcValue && appState.realPrices.litecoin) {
+                elements.depositLtcValue.textContent = '≈ $' + (appState.balances.LTC * appState.realPrices.litecoin).toFixed(2);
             }
             
             // Market prices
