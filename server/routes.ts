@@ -1179,13 +1179,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ===== RETIRO DE GANANCIAS DEL EXCHANGE (SOLO PARA EL DUEÑO) =====
-  app.post('/api/exchange/withdraw-earnings', async (req, res) => {
+  // ===== TRANSFERENCIA INTERNA DE GANANCIAS (SOLO PARA EL DUEÑO) =====
+  app.post('/api/exchange/transfer-earnings', async (req, res) => {
     try {
-      const { amount, toAddress } = req.body;
+      const { amount } = req.body;
       const ownerId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9'; // Tu user ID como dueño
       
-      console.log('💸 Retiro de ganancias del dueño:', { amount, toAddress });
+      console.log('🏦 Transferencia interna de ganancias:', { amount, ownerId });
       
       // Verificar balance del exchange
       const [earnings] = await db.select().from(exchangeWallet)
@@ -1195,7 +1195,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'Insufficient exchange balance' });
       }
       
-      // Procesar retiro
+      // Procesar transferencia interna
       await db.transaction(async (tx) => {
         // Reducir balance del exchange
         await tx.update(exchangeWallet)
@@ -1205,28 +1205,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
           })
           .where(eq(exchangeWallet.cryptoId, 'usdt'));
         
-        // Registrar el retiro
-        await tx.insert(withdrawals).values({
-          user_id: ownerId,
-          crypto_id: 'usdt',
-          amount: amount,
-          to_address: toAddress,
-          status: 'completed',
-          tx_hash: 'owner-withdrawal-' + Date.now()
-        });
+        // Aumentar balance personal del dueño
+        const [ownerPortfolio] = await tx.select()
+          .from(portfolios)
+          .where(and(
+            eq(portfolios.userId, ownerId),
+            eq(portfolios.cryptoId, 'usdt')
+          ));
+        
+        if (ownerPortfolio) {
+          await tx.update(portfolios)
+            .set({
+              balance: (parseFloat(ownerPortfolio.balance) + parseFloat(amount)).toString(),
+              updatedAt: new Date()
+            })
+            .where(and(
+              eq(portfolios.userId, ownerId),
+              eq(portfolios.cryptoId, 'usdt')
+            ));
+        } else {
+          await tx.insert(portfolios).values({
+            userId: ownerId,
+            cryptoId: 'usdt',
+            balance: amount
+          });
+        }
       });
       
-      console.log('✅ Retiro de ganancias del dueño completado');
+      console.log('✅ Transferencia interna completada');
       
       res.json({
         success: true,
-        message: `Retiro de ${amount} USDT completado`,
-        newBalance: (parseFloat(earnings.balance) - parseFloat(amount)).toString()
+        message: `Transferencia de ${amount} USDT a tu cuenta personal completada`,
+        newExchangeBalance: (parseFloat(earnings.balance) - parseFloat(amount)).toString()
       });
       
     } catch (error) {
-      console.error('❌ Error en retiro de ganancias:', error);
-      res.status(500).json({ error: 'Owner withdrawal failed' });
+      console.error('❌ Error en transferencia interna:', error);
+      res.status(500).json({ error: 'Internal transfer failed' });
     }
   });
 
