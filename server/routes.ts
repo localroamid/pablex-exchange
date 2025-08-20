@@ -255,40 +255,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Hash password
       const passwordHash = crypto.createHash('sha256').update(password).digest('hex');
 
-      // Crear usuario en tabla users primero
-      const userId = crypto.randomUUID();
-      const [newUser] = await db
-        .insert(users)
-        .values({
-          id: userId,
-          email: `${username}@pablex.local`, // Email temporal
-          firstName: username,
-          lastName: null,
-          profileImageUrl: null
-        })
-        .returning();
+      // Usar transacción para garantizar consistencia
+      const result = await db.transaction(async (tx) => {
+        // Crear usuario en tabla users primero
+        const userId = crypto.randomUUID();
+        console.log('🔵 Creando usuario con ID:', userId);
+        
+        const [newUser] = await tx
+          .insert(users)
+          .values({
+            id: userId,
+            email: `${username}@pablex.local`,
+            firstName: username,
+            lastName: null,
+            profileImageUrl: null
+          })
+          .returning();
+        
+        console.log('✅ Usuario creado en tabla users:', newUser.id);
 
-      // Crear sesión de usuario
-      await db
-        .insert(userSessions)
-        .values({
-          userId: userId,
-          username,
-          passwordHash,
-          isActive: true
-        });
+        // Crear sesión de usuario
+        const [newSession] = await tx
+          .insert(userSessions)
+          .values({
+            userId: userId,
+            username,
+            passwordHash,
+            isActive: true
+          })
+          .returning();
+        
+        console.log('✅ Sesión creada:', newSession.id);
 
-      // Inicializar cryptos básicas
-      await initializeUserCryptos(userId);
+        return { userId, newUser, newSession };
+      });
+
+      // Inicializar cryptos básicas fuera de la transacción
+      await initializeUserCryptos(result.userId);
+      console.log('✅ Cryptos inicializadas para usuario:', result.userId);
 
       res.json({ 
         success: true, 
-        userId: userId,
+        userId: result.userId,
         message: 'Usuario registrado exitosamente' 
       });
 
     } catch (error) {
-      console.error('Error registrando usuario:', error);
+      console.error('❌ Error registrando usuario:', error);
       res.status(500).json({ error: 'Error creating user' });
     }
   });
