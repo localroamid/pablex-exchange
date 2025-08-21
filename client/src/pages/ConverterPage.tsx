@@ -26,6 +26,11 @@ export default function ConverterPage() {
     refetchInterval: 1000, // Actualizar cada segundo
   });
 
+  // Debug temporal del portfolio completo
+  if (portfolio.length > 0) {
+    console.log('📋 Portfolio completo:', portfolio);
+  }
+
   // Mapeo de IDs del frontend a IDs de la base de datos
   const mapToPortfolioId = (frontendId: string) => {
     switch (frontendId) {
@@ -38,14 +43,20 @@ export default function ConverterPage() {
   // Función para obtener balance del usuario
   const getUserBalance = (cryptoId: string) => {
     const portfolioId = mapToPortfolioId(cryptoId);
-    console.log('🔍 Debug getUserBalance:', {
-      originalId: cryptoId,
-      mappedId: portfolioId,
-      portfolio: portfolio,
-      foundItem: portfolio.find((item: any) => item.cryptoId === portfolioId)
-    });
     const portfolioItem = portfolio.find((item: any) => item.cryptoId === portfolioId);
-    return portfolioItem ? parseFloat(portfolioItem.balance) : 0;
+    const balance = portfolioItem ? parseFloat(portfolioItem.balance) : 0;
+    
+    // Solo mostrar log para USDT para evitar spam
+    if (portfolioId === 'usdt') {
+      console.log('🔍 USDT Balance Debug:', {
+        portfolioId,
+        portfolioItem,
+        balance,
+        portfolioLength: portfolio.length
+      });
+    }
+    
+    return balance;
   };
 
   // Función para validar si hay balance suficiente
