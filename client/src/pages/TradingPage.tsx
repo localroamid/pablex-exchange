@@ -1,273 +1,466 @@
-import React, { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { apiRequest, queryClient } from '../lib/queryClient';
+import { useState, useEffect } from 'react';
 
-interface CryptoPrice {
-  price: number;
-  change24h: number;
-  symbol: string;
-  name: string;
+interface Trade {
+  id: string;
+  type: 'buy' | 'sell';
+  fromCryptoId: string;
+  toCryptoId: string;
+  fromAmount: string;
+  toAmount: string;
+  commission: string;
+  commissionRate: string;
+  price: string;
+  createdAt: string;
 }
 
-interface PricesResponse {
-  [key: string]: CryptoPrice;
-}
-
-interface PortfolioItem {
-  cryptoId: string;
-  balance: string;
+interface Prices {
+  [key: string]: {
+    price: number;
+    change24h: number;
+    symbol: string;
+  };
 }
 
 export default function TradingPage() {
-  const [selectedPair, setSelectedPair] = useState('PABLEX/USDT');
-  const [lastManualUpdate, setLastManualUpdate] = useState<Date>(new Date());
-
-  // Query para precios - SIN refetch automático
-  const { data: prices, isLoading: pricesLoading, refetch: refetchPrices } = useQuery<PricesResponse>({
-    queryKey: ['/api/prices'],
-    queryFn: () => apiRequest('/api/prices'),
-    staleTime: 30000, // 30 segundos
-    refetchInterval: false, // SIN actualizaciones automáticas
-  });
-
-  // Query para portfolio
-  const { data: portfolio, isLoading: portfolioLoading } = useQuery<PortfolioItem[]>({
-    queryKey: ['/api/portfolio'],
-    queryFn: () => apiRequest('/api/portfolio'),
-    staleTime: 60000, // 1 minuto
-    refetchInterval: false, // SIN actualizaciones automáticas
-  });
-
-  // Mutación para actualizar precios manualmente
-  const updatePricesMutation = useMutation({
-    mutationFn: () => apiRequest('/api/prices?manual=true&t=' + Date.now()),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/prices'] });
-      setLastManualUpdate(new Date());
-      console.log('✅ Precios actualizados manualmente');
-    },
-    onError: (error) => {
-      console.error('❌ Error actualizando precios:', error);
-    }
-  });
+  const [fromCrypto, setFromCrypto] = useState('usdt');
+  const [toCrypto, setToCrypto] = useState('pablex');
+  const [amount, setAmount] = useState('');
+  const [trades, setTrades] = useState<Trade[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [prices, setPrices] = useState<Prices>({});
+  const [portfolios, setPortfolios] = useState<any[]>([]);
+  const [commission, setCommission] = useState<any>(null);
 
   const cryptos = [
-    { id: 'pablex', name: 'Pablex Token', symbol: 'PABLEX', native: true },
-    { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC', native: false },
-    { id: 'ethereum', name: 'Ethereum', symbol: 'ETH', native: false },
-    { id: 'bnb', name: 'BNB', symbol: 'BNB', native: false },
-    { id: 'usdt', name: 'Tether USD', symbol: 'USDT', native: false },
-    { id: 'litecoin', name: 'Litecoin', symbol: 'LTC', native: false },
+    { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC' },
+    { id: 'ethereum', name: 'Ethereum', symbol: 'ETH' },
+    { id: 'usdt', name: 'Tether', symbol: 'USDT' },
+    { id: 'pablex', name: 'Pablex Token', symbol: 'PABLEX' },
   ];
 
-  const handleManualUpdate = () => {
-    console.log('🔄 Usuario solicitó actualización manual de precios...');
-    updatePricesMutation.mutate();
+  useEffect(() => {
+    loadData();
+    const interval = setInterval(loadData, 1000); // ACTUALIZAR CADA 1 SEGUNDO
+    return () => clearInterval(interval);
+  }, []);
+
+  const loadData = async () => {
+    try {
+      const [pricesRes, tradesRes, commissionRes, portfolioRes] = await Promise.all([
+        fetch('/api/prices'),
+        fetch('/api/trade/history'),
+        fetch('/api/commission-settings'),
+        fetch('/api/portfolio')
+      ]);
+      
+      setPrices(await pricesRes.json());
+      setTrades(await tradesRes.json());
+      setCommission(await commissionRes.json());
+      setPortfolios(await portfolioRes.json());
+    } catch (error) {
+      console.error('Error loading data:', error);
+    }
   };
 
-  if (pricesLoading || portfolioLoading) {
-    return (
-      <div className="min-h-screen bg-[#0b0e11] text-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#f0b90b] mx-auto mb-4"></div>
-          <p>Cargando plataforma de trading...</p>
-        </div>
+  const showToast = (title: string, description: string, variant = 'success') => {
+    const style = variant === 'error' ? 
+      'background: #dc2626; color: white;' : 
+      'background: #059669; color: white;';
+    
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div style="${style} position: fixed; top: 20px; right: 20px; padding: 12px; border-radius: 8px; z-index: 1000; max-width: 300px;">
+        <div style="font-weight: bold; margin-bottom: 4px;">${title}</div>
+        <div style="font-size: 14px; opacity: 0.9;">${description}</div>
       </div>
-    );
-  }
+    `;
+    document.body.appendChild(div);
+    setTimeout(() => document.body.removeChild(div), 3000);
+  };
+
+  const executeTrade = async (type: 'buy' | 'sell') => {
+    if (!amount || parseFloat(amount) <= 0) {
+      showToast("Error", "Por favor ingresa una cantidad válida", "error");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/trade/${type}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fromCryptoId: fromCrypto,
+          toCryptoId: toCrypto,
+          fromAmount: amount,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        showToast("¡Éxito!", `${type === 'buy' ? 'Compra' : 'Venta'} completada exitosamente`);
+        setAmount('');
+        loadData();
+      } else {
+        throw new Error(result.error || 'Trade failed');
+      }
+    } catch (error) {
+      showToast("Error", error instanceof Error ? error.message : "Error en la transacción", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const swapCryptos = () => {
+    setFromCrypto(toCrypto);
+    setToCrypto(fromCrypto);
+  };
+
+  const calculatePreview = () => {
+    if (!amount || !prices[fromCrypto] || !prices[toCrypto]) return null;
+    
+    const fromPrice = prices[fromCrypto].price;
+    const toPrice = prices[toCrypto].price;
+    const fromAmount = parseFloat(amount);
+    const toAmountBeforeFee = (fromAmount * fromPrice) / toPrice;
+    const commissionRate = parseFloat(commission?.tradingCommission || '0.0025');
+    const commissionAmount = toAmountBeforeFee * commissionRate;
+    const finalAmount = toAmountBeforeFee - commissionAmount;
+
+    return {
+      toAmountBeforeFee,
+      commissionAmount,
+      finalAmount,
+      commissionRate
+    };
+  };
+
+  const preview = calculatePreview();
+  const fromBalance = portfolios.find(p => p.cryptoId === fromCrypto)?.balance || '0';
 
   return (
-    <div className="min-h-screen bg-[#0b0e11] text-white">
-      {/* Header */}
-      <header className="border-b border-[#2b3139] bg-[#181a20] py-4 px-6">
-        <div className="flex items-center justify-between max-w-7xl mx-auto">
-          <div className="flex items-center gap-8">
-            <h1 className="text-2xl font-bold text-[#f0b90b]">Pablex Exchange</h1>
-            <nav className="flex gap-6">
-              <span className="text-white font-medium border-b-2 border-[#f0b90b] pb-1">Trading</span>
-              <span className="text-[#848e9c] hover:text-white cursor-pointer">Portfolio</span>
-              <span className="text-[#848e9c] hover:text-white cursor-pointer">Historial</span>
-            </nav>
-          </div>
+    <div style={{
+      minHeight: '100vh',
+      backgroundColor: '#000',
+      color: 'white',
+      fontFamily: 'Arial, sans-serif',
+      padding: '20px'
+    }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+        
+        {/* Header */}
+        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+          <h1 style={{
+            fontSize: '48px',
+            fontWeight: 'bold',
+            background: 'linear-gradient(to right, #fbbf24, #f59e0b)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            margin: '0 0 20px 0'
+          }}>
+            🔥 Trading Pablex
+          </h1>
+          <p style={{ color: '#9ca3af', fontSize: '18px' }}>
+            Intercambia criptomonedas con comisiones del {commission ? (parseFloat(commission.tradingCommission) * 100).toFixed(2) : '0.25'}%
+          </p>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '40px' }}>
           
-          <div className="flex items-center gap-4">
-            <button
-              onClick={handleManualUpdate}
-              disabled={updatePricesMutation.isPending}
-              className="bg-[#f0b90b] text-black hover:bg-[#d4a007] font-semibold px-4 py-2 rounded disabled:opacity-50"
-            >
-              {updatePricesMutation.isPending ? '🔄 Actualizando...' : '🔄 Actualizar Precios'}
-            </button>
-            
-            <div className="text-sm text-[#848e9c]">
-              Última actualización: {lastManualUpdate.toLocaleTimeString()}
-            </div>
-            
-            <div className="bg-[#0ecb81] text-white px-2 py-1 rounded text-xs font-semibold">
-              LIVE
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Market Overview */}
-          <div className="lg:col-span-2">
-            <div className="bg-[#181a20] border border-[#2b3139] rounded-xl p-6">
-              <div className="mb-6">
-                <h3 className="text-[#f0b90b] flex items-center gap-2 font-semibold text-lg">
-                  📈 Mercado de Criptomonedas
-                  <span className="text-xs bg-[#f0b90b] text-black px-2 py-1 rounded">
-                    ACTUALIZACIÓN MANUAL
-                  </span>
-                </h3>
-              </div>
-              <div>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {cryptos.map(crypto => {
-                    const price = prices?.[crypto.id];
-                    if (!price) return null;
-
-                    return (
-                      <div
-                        key={crypto.id}
-                        className={`p-4 rounded-lg transition-all duration-200 hover:transform hover:-translate-y-1 cursor-pointer ${
-                          crypto.native
-                            ? 'bg-gradient-to-br from-[#2b1810] to-[#1e2329] border-2 border-[#f0b90b]'
-                            : 'bg-[#1e2329] border border-[#2b3139] hover:border-[#f0b90b]'
-                        }`}
-                        onClick={() => setSelectedPair(`${crypto.symbol}/USDT`)}
-                      >
-                        {crypto.native && (
-                          <div className="text-xs bg-[#f0b90b] text-black px-2 py-1 rounded mb-2 font-bold">
-                            TOKEN NATIVO
-                          </div>
-                        )}
-                        
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                            crypto.native ? 'bg-[#f0b90b] text-black' : 'bg-[#3d4651] text-white'
-                          }`}>
-                            {crypto.symbol.charAt(0)}
-                          </div>
-                          <div>
-                            <div className="font-semibold text-white">{crypto.name}</div>
-                            <div className="text-[#848e9c] text-xs">{crypto.symbol}</div>
-                          </div>
-                        </div>
-
-                        <div className="text-xl font-bold text-white mb-2">
-                          ${typeof price.price === 'number' 
-                            ? price.price.toLocaleString('en-US', {
-                                minimumFractionDigits: price.price < 1 ? 4 : 2,
-                                maximumFractionDigits: price.price < 1 ? 4 : 2
-                              })
-                            : price.price}
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${
-                            price.change24h >= 0 
-                              ? 'bg-[#0ecb81]/20 text-[#0ecb81]' 
-                              : 'bg-[#f6465d]/20 text-[#f6465d]'
-                          }`}>
-                            {price.change24h >= 0 ? '↗' : '↘'}
-                          </div>
-                          <span className={`font-semibold ${
-                            price.change24h >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'
-                          }`}>
-                            {price.change24h >= 0 ? '+' : ''}{price.change24h.toFixed(2)}%
-                          </span>
-                          <span className="text-[#848e9c] text-xs">24h</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Trading Panel */}
-          <div>
-            <div className="bg-[#181a20] border border-[#2b3139] rounded-xl p-6">
-              <div className="mb-6">
-                <h3 className="text-[#f0b90b] font-semibold text-lg">
-                  🔄 Trading: {selectedPair}
-                </h3>
+          <div style={{
+            backgroundColor: '#1f2937',
+            padding: '30px',
+            borderRadius: '12px',
+            border: '1px solid #374151'
+          }}>
+            <h2 style={{
+              fontSize: '24px',
+              fontWeight: 'bold',
+              marginBottom: '30px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px'
+            }}>
+              🔄 Panel de Trading
+            </h2>
+            
+            {/* From Section */}
+            <div style={{ marginBottom: '20px' }}>
+              <label style={{ color: '#9ca3af', fontSize: '14px', display: 'block', marginBottom: '8px' }}>
+                Desde
+              </label>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <select
+                  value={fromCrypto}
+                  onChange={(e) => setFromCrypto(e.target.value)}
+                  style={{
+                    width: '160px',
+                    padding: '12px',
+                    backgroundColor: '#374151',
+                    border: '1px solid #4b5563',
+                    borderRadius: '6px',
+                    color: 'white',
+                    fontSize: '16px'
+                  }}
+                >
+                  {cryptos.map(crypto => (
+                    <option key={crypto.id} value={crypto.id}>
+                      {crypto.symbol}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  style={{
+                    flex: '1',
+                    padding: '12px',
+                    backgroundColor: '#374151',
+                    border: '1px solid #4b5563',
+                    borderRadius: '6px',
+                    color: 'white',
+                    fontSize: '16px'
+                  }}
+                />
               </div>
-              <div>
-                <div className="space-y-4">
-                  {/* Precio actual */}
-                  <div className="text-center p-4 bg-[#1e2329] rounded-lg">
-                    <div className="text-2xl font-bold text-[#0ecb81] mb-1">
-                      ${prices?.pablex?.price ? prices.pablex.price.toFixed(4) : '0.0120'}
-                    </div>
-                    <div className="text-[#848e9c] text-sm">Precio actual PABLEX</div>
-                  </div>
+              <p style={{ fontSize: '12px', color: '#6b7280', marginTop: '4px' }}>
+                Balance: {parseFloat(fromBalance).toFixed(8)} {cryptos.find(c => c.id === fromCrypto)?.symbol}
+              </p>
+            </div>
 
-                  {/* Formularios de compra/venta */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-[#0ecb81]/10 p-3 rounded border border-[#0ecb81]/30">
-                      <h4 className="text-[#0ecb81] font-semibold mb-2 text-sm">COMPRAR</h4>
-                      <input 
-                        type="number" 
-                        placeholder="Cantidad"
-                        className="w-full bg-[#2b3139] border border-[#373a41] rounded px-2 py-1 text-sm text-white"
-                      />
-                      <button className="w-full mt-2 bg-[#0ecb81] hover:bg-[#0aad6a] text-white text-xs py-1 rounded px-2">
-                        Comprar PABLEX
-                      </button>
-                    </div>
-                    
-                    <div className="bg-[#f6465d]/10 p-3 rounded border border-[#f6465d]/30">
-                      <h4 className="text-[#f6465d] font-semibold mb-2 text-sm">VENDER</h4>
-                      <input 
-                        type="number" 
-                        placeholder="Cantidad"
-                        className="w-full bg-[#2b3139] border border-[#373a41] rounded px-2 py-1 text-sm text-white"
-                      />
-                      <button className="w-full mt-2 bg-[#f6465d] hover:bg-[#d73946] text-white text-xs py-1 rounded px-2">
-                        Vender PABLEX
-                      </button>
-                    </div>
-                  </div>
+            {/* Swap Button */}
+            <div style={{ textAlign: 'center', margin: '20px 0' }}>
+              <button
+                onClick={swapCryptos}
+                style={{
+                  backgroundColor: '#374151',
+                  border: '1px solid #4b5563',
+                  borderRadius: '50%',
+                  width: '40px',
+                  height: '40px',
+                  color: 'white',
+                  cursor: 'pointer',
+                  fontSize: '18px'
+                }}
+              >
+                ↕️
+              </button>
+            </div>
 
-                  {/* Información del portfolio */}
-                  {portfolio && portfolio.length > 0 && (
-                    <div className="bg-[#1e2329] p-3 rounded">
-                      <h4 className="text-[#f0b90b] font-semibold mb-2 text-sm">Mi Portfolio</h4>
-                      {portfolio.slice(0, 3).map((item: any) => (
-                        <div key={item.cryptoId} className="flex justify-between items-center py-1">
-                          <span className="text-[#848e9c] text-xs">{item.cryptoId}</span>
-                          <span className="text-white text-xs">{parseFloat(item.balance).toFixed(4)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+            {/* To Section */}
+            <div style={{ marginBottom: '20px' }}>
+              <label style={{ color: '#9ca3af', fontSize: '14px', display: 'block', marginBottom: '8px' }}>
+                A
+              </label>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <select
+                  value={toCrypto}
+                  onChange={(e) => setToCrypto(e.target.value)}
+                  style={{
+                    width: '160px',
+                    padding: '12px',
+                    backgroundColor: '#374151',
+                    border: '1px solid #4b5563',
+                    borderRadius: '6px',
+                    color: 'white',
+                    fontSize: '16px'
+                  }}
+                >
+                  {cryptos.map(crypto => (
+                    <option key={crypto.id} value={crypto.id}>
+                      {crypto.symbol}
+                    </option>
+                  ))}
+                </select>
+                <div style={{
+                  flex: '1',
+                  padding: '12px',
+                  backgroundColor: '#374151',
+                  border: '1px solid #4b5563',
+                  borderRadius: '6px',
+                  color: '#d1d5db',
+                  fontSize: '16px'
+                }}>
+                  {preview ? preview.finalAmount.toFixed(8) : '0.00'}
                 </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        {/* Información adicional */}
-        <div className="mt-6 bg-[#181a20] border border-[#2b3139] rounded-xl p-6">
-          <div className="p-6">
-            <div className="text-center">
-              <h3 className="text-[#f0b90b] text-xl font-bold mb-3">
-                🚀 Pablex Exchange - Optimizado para Rendimiento
+            {/* Preview */}
+            {preview && (
+              <div style={{
+                backgroundColor: '#374151',
+                padding: '20px',
+                borderRadius: '8px',
+                marginBottom: '20px'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '14px' }}>
+                  <span style={{ color: '#9ca3af' }}>Precio</span>
+                  <span>1 {cryptos.find(c => c.id === fromCrypto)?.symbol} = {(prices[fromCrypto]?.price / prices[toCrypto]?.price).toFixed(8)} {cryptos.find(c => c.id === toCrypto)?.symbol}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '14px' }}>
+                  <span style={{ color: '#9ca3af' }}>Comisión ({(preview.commissionRate * 100).toFixed(2)}%)</span>
+                  <span style={{ color: '#ef4444' }}>-{preview.commissionAmount.toFixed(8)} {cryptos.find(c => c.id === toCrypto)?.symbol}</span>
+                </div>
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontWeight: 'bold',
+                  borderTop: '1px solid #4b5563',
+                  paddingTop: '8px'
+                }}>
+                  <span>Recibirás</span>
+                  <span style={{ color: '#10b981' }}>{preview.finalAmount.toFixed(8)} {cryptos.find(c => c.id === toCrypto)?.symbol}</span>
+                </div>
+              </div>
+            )}
+
+            {/* Action Buttons */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+              <button
+                onClick={() => executeTrade('buy')}
+                disabled={loading || !amount}
+                style={{
+                  backgroundColor: loading || !amount ? '#6b7280' : '#059669',
+                  color: 'white',
+                  padding: '15px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  fontSize: '16px',
+                  fontWeight: 'bold',
+                  cursor: loading || !amount ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+              >
+                📈 {loading ? 'Comprando...' : 'Comprar'}
+              </button>
+              <button
+                onClick={() => executeTrade('sell')}
+                disabled={loading || !amount}
+                style={{
+                  backgroundColor: loading || !amount ? '#6b7280' : '#dc2626',
+                  color: 'white',
+                  padding: '15px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  fontSize: '16px',
+                  fontWeight: 'bold',
+                  cursor: loading || !amount ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px'
+                }}
+              >
+                📉 {loading ? 'Vendiendo...' : 'Vender'}
+              </button>
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div>
+            
+            {/* Prices */}
+            <div style={{
+              backgroundColor: '#1f2937',
+              padding: '30px',
+              borderRadius: '12px',
+              border: '1px solid #374151',
+              marginBottom: '20px'
+            }}>
+              <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '20px' }}>
+                💰 Precios
               </h3>
-              <p className="text-[#848e9c] mb-4">
-                Sistema de trading profesional sin actualizaciones automáticas para máximo rendimiento.
-                Los precios se actualizan solo cuando presionas el botón de actualización.
-              </p>
-              <div className="flex justify-center items-center gap-4 text-sm text-[#848e9c]">
-                <span>✅ Sin peticiones automáticas</span>
-                <span>✅ Actualización manual controlada</span>
-                <span>✅ Rendimiento optimizado</span>
-                <span>✅ Listo para producción</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {cryptos.map(crypto => {
+                  const price = prices[crypto.id];
+                  if (!price) return null;
+                  
+                  return (
+                    <div key={crypto.id} style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center'
+                    }}>
+                      <div>
+                        <p style={{ fontWeight: '500', margin: '0' }}>{crypto.symbol}</p>
+                        <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0' }}>{crypto.name}</p>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <p style={{ fontWeight: '500', margin: '0' }}>
+                          ${price.price.toFixed(crypto.id === 'pablex' ? 6 : 2)}
+                        </p>
+                        <p style={{
+                          fontSize: '12px',
+                          color: price.change24h >= 0 ? '#10b981' : '#ef4444',
+                          margin: '0'
+                        }}>
+                          {price.change24h >= 0 ? '+' : ''}{price.change24h.toFixed(2)}%
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Trade History */}
+            <div style={{
+              backgroundColor: '#1f2937',
+              padding: '30px',
+              borderRadius: '12px',
+              border: '1px solid #374151'
+            }}>
+              <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '20px' }}>
+                📊 Últimos Trades
+              </h3>
+              <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                {trades.length === 0 ? (
+                  <p style={{ color: '#9ca3af', textAlign: 'center', padding: '20px 0' }}>
+                    No hay transacciones aún
+                  </p>
+                ) : (
+                  trades.slice(0, 5).map(trade => (
+                    <div key={trade.id} style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '8px 0',
+                      borderBottom: '1px solid #374151'
+                    }}>
+                      <div>
+                        <span style={{
+                          display: 'inline-block',
+                          padding: '2px 8px',
+                          borderRadius: '4px',
+                          fontSize: '12px',
+                          fontWeight: 'bold',
+                          backgroundColor: trade.type === 'buy' ? '#059669' : '#dc2626',
+                          color: 'white',
+                          marginRight: '8px'
+                        }}>
+                          {trade.type === 'buy' ? 'COMPRA' : 'VENTA'}
+                        </span>
+                        <span style={{ fontSize: '12px' }}>
+                          {parseFloat(trade.fromAmount).toFixed(4)} {cryptos.find(c => c.id === trade.fromCryptoId)?.symbol}
+                        </span>
+                      </div>
+                      <div style={{ textAlign: 'right', fontSize: '12px' }}>
+                        <p style={{ margin: '0' }}>+{parseFloat(trade.toAmount).toFixed(4)}</p>
+                        <p style={{ margin: '0', color: '#9ca3af' }}>
+                          -{parseFloat(trade.commission).toFixed(6)} fee
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

@@ -1,0 +1,135 @@
+import { useQuery } from "@tanstack/react-query";
+import { Portfolio as PortfolioType } from "@shared/schema";
+
+// Componentes UI simples
+const Card = ({ children, className }: any) => (
+  <div className={`bg-gray-800 border border-gray-700 rounded-lg ${className || ""}`}>
+    {children}
+  </div>
+);
+
+const CardHeader = ({ children }: any) => (
+  <div className="p-6 pb-0">{children}</div>
+);
+
+const CardTitle = ({ children, className }: any) => (
+  <h3 className={`text-lg font-semibold ${className || ""}`}>{children}</h3>
+);
+
+const CardContent = ({ children, className }: any) => (
+  <div className={`p-6 ${className || ""}`}>{children}</div>
+);
+
+export default function Portfolio() {
+  const { data: portfolio, isLoading } = useQuery<(PortfolioType & { currentPrice?: number, priceChange24h?: number })[]>({
+    queryKey: ["/api/portfolio"],
+    retry: false,
+  });
+
+  const getCryptoIcon = (cryptoId: string) => {
+    const icons: Record<string, { bg: string, icon: string }> = {
+      'bitcoin': { bg: 'bg-orange-500', icon: '₿' },
+      'ethereum': { bg: 'bg-blue-500', icon: 'Ξ' },
+      'litecoin': { bg: 'bg-gray-400', icon: 'Ł' },
+      'bnb': { bg: 'bg-yellow-500', icon: 'B' },
+      'usdt': { bg: 'bg-green-500', icon: 'U' },
+      'pablex': { bg: 'bg-purple-500', icon: 'P' },
+      'usd': { bg: 'bg-green-500', icon: '$' },
+    };
+    return icons[cryptoId] || { bg: 'bg-gray-500', icon: cryptoId[0]?.toUpperCase() };
+  };
+
+  const getCryptoName = (cryptoId: string) => {
+    const names: Record<string, string> = {
+      'bitcoin': 'Bitcoin',
+      'ethereum': 'Ethereum', 
+      'litecoin': 'Litecoin',
+      'bnb': 'BNB',
+      'usdt': 'Tether USD',
+      'pablex': 'Pablex Token',
+      'usd': 'US Dollar',
+    };
+    return names[cryptoId] || cryptoId;
+  };
+
+  if (isLoading) {
+    return (
+      <Card className="bg-dark-secondary border-border-dark" data-testid="card-portfolio-loading">
+        <CardHeader>
+          <CardTitle className="text-text-primary">Mi Portafolio</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8 text-text-secondary">
+            Cargando portafolio...
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const portfolioItems = portfolio?.filter((item: PortfolioType) => parseFloat(item.balance) > 0) || [];
+
+  if (portfolioItems.length === 0) {
+    return (
+      <Card className="bg-dark-secondary border-border-dark" data-testid="card-portfolio-empty">
+        <CardHeader>
+          <CardTitle className="text-text-primary">Mi Portafolio</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8 text-text-secondary">
+            Tu portafolio está vacío
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="bg-dark-secondary border-border-dark" data-testid="card-portfolio">
+      <CardHeader>
+        <CardTitle className="text-text-primary">Mi Portafolio</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {portfolioItems.map((item: PortfolioType & { currentPrice?: number, priceChange24h?: number }) => {
+          const iconData = getCryptoIcon(item.cryptoId);
+          const balance = parseFloat(item.balance);
+          const currentPrice = item.currentPrice || 0;
+          const totalValue = balance * currentPrice;
+          const priceChange = item.priceChange24h || 0;
+          
+          return (
+            <div 
+              key={item.cryptoId} 
+              className="flex items-center justify-between"
+              data-testid={`portfolio-item-${item.cryptoId}`}
+            >
+              <div className="flex items-center space-x-3">
+                <div className={`w-8 h-8 ${iconData.bg} rounded-full flex items-center justify-center`}>
+                  <span className="text-white text-sm font-bold">{iconData.icon}</span>
+                </div>
+                <div>
+                  <p className="font-medium text-text-primary">
+                    {getCryptoName(item.cryptoId)}
+                  </p>
+                  <p className="text-text-muted text-sm" data-testid={`balance-${item.cryptoId}`}>
+                    {balance.toFixed(item.cryptoId === 'usd' ? 2 : 8)} {item.cryptoId === 'usd' ? 'USD' : item.cryptoId.toUpperCase()}
+                  </p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="font-semibold text-text-primary" data-testid={`value-${item.cryptoId}`}>
+                  ${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </p>
+                {item.cryptoId !== 'usd' && (
+                  <p className={`text-sm ${priceChange >= 0 ? 'text-green-accent' : 'text-red-accent'}`} data-testid={`change-${item.cryptoId}`}>
+                    {priceChange >= 0 ? '+' : ''}{priceChange.toFixed(2)}%
+                  </p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}

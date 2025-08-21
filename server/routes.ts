@@ -86,13 +86,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'ETag': Date.now().toString() // Cambiar ETag cada vez para forzar actualización
       });
 
-      // Usar cache para mejorar rendimiento - solo actualizar cada 30 segundos
-      const now = Date.now();
-      if (priceCache && (now - lastUpdate) < 30000) {
-        return res.json(priceCache);
-      }
-      
-      console.log(`🔄 Actualizando precios desde API externa...`);
+      // SIEMPRE obtener precios frescos cada segundo
+      console.log(`🚀 Obteniendo precios TIEMPO REAL (cada 1 segundo)...`);
       // Actualizar precios desde CoinGecko
       const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
       console.log('📊 Nuevos precios obtenidos:', Object.keys(coinGeckoData).map(k => `${k}: $${(coinGeckoData as any)[k]?.usd}`));
