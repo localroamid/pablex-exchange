@@ -34,9 +34,14 @@ export class RealTradingServiceV2 {
 
       // Verificar balance del usuario
       const portfolio = await storage.getUserPortfolio(userId);
-      const userToken = portfolio.find(p => p.crypto_id === fromToken.toLowerCase());
+      console.log('🔍 DEBUG portfolio completo:', JSON.stringify(portfolio, null, 2));
+      
+      const userToken = portfolio.find(p => p.cryptoId === fromToken.toLowerCase());
       const userBalance = userToken?.balance || '0';
+      console.log(`🔍 DEBUG buscando token: ${fromToken.toLowerCase()}, encontrado:`, userToken);
+      
       if (parseFloat(userBalance) < parseFloat(amount)) {
+        console.log(`❌ Balance insuficiente: ${userBalance} < ${amount}`);
         return {
           success: false,
           error: `Balance insuficiente. Tienes ${userBalance} ${fromToken.toUpperCase()}`
