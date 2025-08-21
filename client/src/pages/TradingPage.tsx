@@ -43,47 +43,42 @@ export default function TradingPage() {
   ];
 
   useEffect(() => {
-    let isMounted = true;
-    let timeoutId: NodeJS.Timeout;
-    
-    // Función recursiva para evitar intervalos superpuestos
-    const updatePrices = async () => {
-      if (!isMounted) return;
-      
+    // Cargar datos iniciales una sola vez
+    const loadInitialData = async () => {
       try {
-        const response = await fetch(`/api/prices?t=${Date.now()}`, { 
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache' } 
-        });
-        const newPrices = await response.json();
+        const [pricesRes, tradesRes, commissionRes, portfolioRes] = await Promise.all([
+          fetch('/api/prices'),
+          fetch('/api/trade/history'),
+          fetch('/api/commission-settings'),
+          fetch('/api/portfolio')
+        ]);
         
-        if (isMounted) {
-          setPrices(newPrices);
-          setLastUpdate(new Date());
-          console.log('📈', new Date().toLocaleTimeString(), 'BTC:', newPrices.bitcoin?.price);
-        }
+        setPrices(await pricesRes.json());
+        setTrades(await tradesRes.json());
+        setCommission(await commissionRes.json());
+        setPortfolios(await portfolioRes.json());
+        setLastUpdate(new Date());
       } catch (error) {
-        console.error('Error:', error);
-      }
-      
-      // Programar la siguiente actualización
-      if (isMounted) {
-        timeoutId = setTimeout(updatePrices, 1000);
+        console.error('Error loading initial data:', error);
       }
     };
-    
-    // Cargar datos iniciales y empezar actualizaciones
-    const init = async () => {
-      await loadOtherData();
-      updatePrices();
-    };
-    
-    init();
-    
-    return () => {
-      isMounted = false;
-      if (timeoutId) clearTimeout(timeoutId);
-    };
+
+    loadInitialData();
+
+    // Actualizar solo precios cada 3 segundos para reducir carga
+    const interval = setInterval(async () => {
+      try {
+        const response = await fetch(`/api/prices?t=${Date.now()}`);
+        const newPrices = await response.json();
+        setPrices(newPrices);
+        setLastUpdate(new Date());
+        console.log('💹', new Date().toLocaleTimeString(), 'BTC:', newPrices.bitcoin?.price);
+      } catch (error) {
+        console.error('Error updating prices:', error);
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
   }, []);
 
   // Función para cargar precios manualmente (para botones)
