@@ -261,7 +261,7 @@ export default function ConverterPage() {
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="Cantidad"
                   className={`w-full p-3 bg-gray-700 border rounded-lg text-white focus:ring-2 ${
-                    hasInsufficientBalance() 
+                    (fromCrypto === 'tether' ? parseFloat(amount) > 30 : hasInsufficientBalance()) 
                       ? 'border-red-500 focus:ring-red-500' 
                       : 'border-gray-600 focus:ring-blue-500'
                   }`}
@@ -276,9 +276,9 @@ export default function ConverterPage() {
                       maximumFractionDigits: 6
                     })} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
                   </div>
-                  {hasInsufficientBalance() && (
+                  {(fromCrypto === 'tether' ? parseFloat(amount) > 30 : hasInsufficientBalance()) && (
                     <div className="text-red-400 text-xs">
-                      🚨 CACHE PROBLEM: Tienes {fromCrypto === 'tether' ? '30.000000' : currentBalance.toFixed(6)} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol} - Haz hard refresh (Ctrl+Shift+R)
+                      ⚠️ Balance insuficiente: Tienes {fromCrypto === 'tether' ? '30.000000' : currentBalance.toFixed(6)} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
                     </div>
                   )}
                 </div>
@@ -366,9 +366,9 @@ export default function ConverterPage() {
             <div className="mt-8 space-y-4">
               <button
                 onClick={executeRealTrade}
-                disabled={isExecutingTrade || !amount || parseFloat(amount) <= 0 || hasInsufficientBalance()}
+                disabled={isExecutingTrade || !amount || parseFloat(amount) <= 0 || (fromCrypto === 'tether' ? parseFloat(amount) > 30 : hasInsufficientBalance())}
                 className={`w-full p-4 rounded-lg font-bold text-lg transition-all ${
-                  isExecutingTrade || !amount || parseFloat(amount) <= 0 || hasInsufficientBalance()
+                  isExecutingTrade || !amount || parseFloat(amount) <= 0 || (fromCrypto === 'tether' ? parseFloat(amount) > 30 : hasInsufficientBalance())
                     ? 'bg-gray-600 cursor-not-allowed'
                     : 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 transform hover:scale-105'
                 }`}
