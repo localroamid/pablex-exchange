@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { Portfolio as PortfolioType } from "@shared/schema";
-import { usePrices } from "../hooks/usePrices";
 
 // Componentes UI simples
 const Card = ({ children, className }: any) => (
@@ -25,9 +24,8 @@ export default function Portfolio() {
   const { data: portfolio, isLoading } = useQuery<(PortfolioType & { currentPrice?: number, priceChange24h?: number })[]>({
     queryKey: ["/api/portfolio"],
     retry: false,
+    refetchInterval: 100, // Actualizar cada 100ms para sincronizar con precios en tiempo real
   });
-  
-  const { prices } = usePrices(); // Hook para precios en tiempo real
 
   const getCryptoIcon = (cryptoId: string) => {
     const icons: Record<string, { bg: string, icon: string }> = {
@@ -105,25 +103,10 @@ export default function Portfolio() {
           const iconData = getCryptoIcon(item.cryptoId);
           const balance = parseFloat(item.balance);
           
-          // Usar precio en tiempo real si está disponible, sino usar el del portfolio
-          const priceKey = item.cryptoId === 'bnb' ? 'binancecoin' : 
-                          item.cryptoId === 'usdt' ? 'tether' : 
-                          item.cryptoId;
-          const realtimePrice = prices[priceKey]?.price;
-          const currentPrice = realtimePrice || item.currentPrice || 0;
-          
-          // Debug específico para BNB
-          if (item.cryptoId === 'bnb') {
-            console.log(`🔥 Portfolio BNB Debug:
-              - priceKey: ${priceKey}
-              - realtimePrice: ${realtimePrice}
-              - item.currentPrice: ${item.currentPrice}
-              - currentPrice final: ${currentPrice}
-              - prices disponibles:`, prices);
-          }
-          
+          // Usar directamente los precios del backend que ya están actualizados
+          const currentPrice = item.currentPrice || 0;
           const totalValue = balance * currentPrice;
-          const priceChange = prices[priceKey]?.change24h || item.priceChange24h || 0;
+          const priceChange = item.priceChange24h || 0;
           
           return (
             <div 
