@@ -3471,34 +3471,11 @@
             return parseFloat(asset?.balance || 0);
         }
 
-        // Execute real conversion with balance validation
+        // Execute real conversion with balance validation - DISABLED FOR REACT
         async function executeConversion() {
-            if (!appState.isLoggedIn || !appState.currentUser) {
-                alert('⚠️ Debes iniciar sesión para convertir criptomonedas');
-                return;
-            }
-
-            const fromCrypto = document.getElementById('converterFrom')?.value;
-            const toCrypto = document.getElementById('converterTo')?.value;
-            const amount = parseFloat(document.getElementById('converterAmount')?.value) || 0;
-
-            if (!fromCrypto || !toCrypto || amount <= 0) {
-                alert('⚠️ Por favor completa todos los campos con valores válidos');
-                return;
-            }
-
-            if (fromCrypto === toCrypto) {
-                alert('⚠️ No puedes convertir una criptomoneda a sí misma');
-                return;
-            }
-
-            // Validate user balance before conversion
-            const currentBalance = getUserBalance(fromCrypto);
-            if (amount > currentBalance) {
-                console.log(`🚨 LEGACY CONVERSION BYPASSED - Balance: ${currentBalance.toFixed(6)} ${getCryptoSymbol(fromCrypto)}, Requested: ${amount.toFixed(6)}`);
-                // alert() DISABLED - Using React ConverterPage instead
-                return;
-            }
+            console.log('🚨 LEGACY executeConversion() BYPASSED - Using React ConverterPage instead');
+            // Function completely disabled to prevent interference with React converter
+            return;
 
             // Get current prices
             const fromPrice = getPrice(fromCrypto) || 0;
