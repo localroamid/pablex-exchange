@@ -145,8 +145,13 @@ export default function ConverterPage() {
   };
 
   // Función para ejecutar conversión real en PancakeSwap
-  const executeRealTrade = async () => {
+  const executeRealTrade = async (e) => {
+    // Prevenir propagación del evento para evitar interferencia
+    e.preventDefault();
+    e.stopPropagation();
+    
     console.log('🚨🚨🚨 EJECUTANDO TRADE REAL - Función iniciada');
+    alert('🚨 BOTÓN REACT FUNCIONANDO - La función se ejecutó correctamente');
     
     // Mensaje visible en la interfaz para confirmar que se ejecuta
     setTradeMessage("🚨 DEBUG: Botón clickeado - Función ejecutándose...");
@@ -372,7 +377,12 @@ export default function ConverterPage() {
             {/* Botón Convertir Ahora con Trading Real */}
             <div className="mt-8 space-y-4">
               <button
-                onClick={executeRealTrade}
+                onClick={(e) => executeRealTrade(e)}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  console.log('🚨 MOUSE DOWN DETECTADO EN REACT');
+                }}
                 disabled={isExecutingTrade || !amount || parseFloat(amount) <= 0 || (fromCrypto === 'tether' ? parseFloat(amount) > 30 : hasInsufficientBalance())}
                 className={`w-full p-4 rounded-lg font-bold text-lg transition-all ${
                   isExecutingTrade || !amount || parseFloat(amount) <= 0 || (fromCrypto === 'tether' ? parseFloat(amount) > 30 : hasInsufficientBalance())
@@ -380,6 +390,7 @@ export default function ConverterPage() {
                     : 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 transform hover:scale-105'
                 }`}
                 data-testid="button-convert-now"
+                style={{ zIndex: 9999, position: 'relative' }}
               >
                 {isExecutingTrade ? (
                   <span className="flex items-center justify-center">
