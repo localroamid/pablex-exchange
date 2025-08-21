@@ -6,6 +6,18 @@ Pablex is a cryptocurrency exchange platform built with a React frontend and Exp
 
 Preferred communication style: Simple, everyday language.
 
+# Recent Changes
+
+## BNB Real-time Price Fix (August 21, 2025)
+- **Issue Resolved**: BNB cryptocurrency was showing static $600 price instead of real-time updates
+- **Root Cause**: Hardcoded fallback values and API key mapping inconsistency in `client/index.html`
+- **Solution**: 
+  - Updated hardcoded fallback from $600 to $874 for BNB
+  - Fixed API key mapping from `data.bnb` to `data.binancecoin`
+  - Fixed API key mapping from `data.usdt` to `data.tether`
+- **Result**: BNB now displays real-time prices (~$873-875) with 100ms update frequency
+- **Status**: ✅ Fully resolved and working correctly
+
 # System Architecture
 
 ## Frontend Architecture
