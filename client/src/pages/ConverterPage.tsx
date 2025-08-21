@@ -34,7 +34,20 @@ export default function ConverterPage() {
     if (cryptoId === 'binancecoin') portfolioId = 'bnb';
     
     const portfolioItem = portfolio.find((item: any) => item.cryptoId === portfolioId);
-    return portfolioItem ? portfolioItem.balance : 0;
+    const balance = portfolioItem ? parseFloat(portfolioItem.balance) : 0;
+    
+    // Log temporal para debug de USDT
+    if (cryptoId === 'tether') {
+      console.log('🔍 USDT Debug final:', {
+        originalId: cryptoId,
+        mappedId: portfolioId,
+        portfolioItem,
+        balance,
+        portfolioLength: portfolio.length
+      });
+    }
+    
+    return balance;
   };
 
   // Función para validar si hay balance suficiente
