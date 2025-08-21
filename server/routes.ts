@@ -20,6 +20,7 @@ import {
 import { eq, and, desc } from "drizzle-orm";
 import * as crypto from "crypto";
 import { coinMarketCapService } from "./services/coinMarketCapService";
+import { pancakeSwapService } from "./services/pancakeSwapService";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -107,13 +108,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // SIEMPRE obtener precios frescos cada segundo
       console.log(`🚀 Obteniendo precios TIEMPO REAL (cada 100ms)...`);
       
-      // Obtener precios base de CoinGecko cada 10 segundos
+      // Obtener precios base cada 10 segundos
       const now = Date.now();
       if (!basePrice || (now - lastVariationTime) > 10000) {
+        // Obtener precio real de PABLEX desde PancakeSwap
+        const pablexData = await pancakeSwapService.getPABLEXPrice();
+        
+        // Obtener otros precios de CoinGecko
         const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
-        basePrice = coinGeckoData;
+        
+        // Combinar ambos sources
+        basePrice = {
+          ...coinGeckoData,
+          pablex: pablexData
+        };
+        
         lastVariationTime = now;
-        console.log('📊 Precios base actualizados desde CoinGecko');
+        console.log('📊 Precios base actualizados: PABLEX desde PancakeSwap, otros desde CoinGecko');
       }
       
       // Crear micro-variaciones para simular fluctuaciones reales cada 100ms
@@ -124,18 +135,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('⚡ Aplicando micro-variaciones en tiempo real...');
       
-      // Precio base de PABLEX REAL desde CoinMarketCap
-      const pablexBasePrice = 0.0001668; // Precio real actual de PABLEX
-      const pablexPrice = createVariation(pablexBasePrice);
+      // Precio de PABLEX desde PancakeSwap con micro-variaciones
+      const pablexBaseData = (basePrice as any).pablex || { price: 0.0001668, change24h: 0, volume: 50000, liquidity: 200000 };
+      const pablexPrice = createVariation(pablexBaseData.price);
       
       const prices = {
         pablex: { 
           price: pablexPrice, 
-          change24h: ((pablexPrice - pablexBasePrice) / pablexBasePrice) * 100,
+          change24h: pablexBaseData.change24h,
           symbol: 'PABLEX',
           name: 'Pablex Token',
-          volume_24h: Math.floor(120000 + Math.random() * 20000), // Volume dinámico 120k-140k
-          market_cap: pablexPrice * 5000000 // Estimado con 5M supply
+          volume_24h: Math.floor(pablexBaseData.volume || (50000 + Math.random() * 20000)), // Volume real desde PancakeSwap
+          market_cap: pablexPrice * 5000000, // Estimado con 5M supply
+          liquidity: pablexBaseData.liquidity || 200000 // Liquidez desde PancakeSwap
         },
         bitcoin: { 
           price: createVariation((basePrice as any).bitcoin?.usd || 43000), 
