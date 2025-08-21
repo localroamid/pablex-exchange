@@ -25,6 +25,8 @@ export default function Portfolio() {
     queryKey: ["/api/portfolio"],
     retry: false,
     refetchInterval: 100, // Actualizar cada 100ms para sincronizar con precios en tiempo real
+    refetchIntervalInBackground: true,
+    staleTime: 0, // Nunca considerar data como "fresh"
   });
 
   const getCryptoIcon = (cryptoId: string) => {
@@ -72,11 +74,11 @@ export default function Portfolio() {
     );
   }
 
-  const portfolioItems = portfolio?.filter((item: PortfolioType) => {
+  const portfolioItems = (portfolio || []).filter((item: PortfolioType & { currentPrice?: number, priceChange24h?: number }) => {
     const balance = parseFloat(item.balance);
     // Mostrar BNB incluso con balances muy pequeños, otros con balance > 0
     return item.cryptoId === 'bnb' ? balance > 0.00001 : balance > 0;
-  }) || [];
+  });
 
   if (portfolioItems.length === 0) {
     return (
@@ -107,6 +109,11 @@ export default function Portfolio() {
           const currentPrice = item.currentPrice || 0;
           const totalValue = balance * currentPrice;
           const priceChange = item.priceChange24h || 0;
+          
+          // Debug log específico para BNB para ver si los precios cambian
+          if (item.cryptoId === 'bnb') {
+            console.log(`🚀 BNB Frontend - Balance: ${balance}, Precio: $${currentPrice}, Total: $${totalValue.toFixed(2)}, Cambio: ${priceChange}%`);
+          }
           
           return (
             <div 
