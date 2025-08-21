@@ -1,6 +1,6 @@
 import React from 'react';
-import BasicTradingPage from './pages/BasicTradingPage';
+import StaticTradingPage from './pages/StaticTradingPage';
 
 export default function App() {
-  return <BasicTradingPage />;
+  return <StaticTradingPage />;
 }
