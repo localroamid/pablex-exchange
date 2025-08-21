@@ -1945,61 +1945,13 @@
             </div>
         </div>
 
-        <!-- Converter Section -->
-        <div id="converter" class="section">
+        <!-- Converter Section - DISABLED: Using React ConverterPage instead -->
+        <div id="converter" class="section" style="display: none;">
             <div class="section-header">
-                <h2>💱 Convertidor de Criptomonedas</h2>
-                <div class="live-indicator">
-                    <div class="live-dot"></div>
-                    TIEMPO REAL
-                </div>
+                <h2>💱 Convertidor LEGACY - DESHABILITADO</h2>
+                <p>Este convertidor está deshabilitado. Usar /convertidor React en su lugar.</p>
             </div>
-
-            <div class="converter-container">
-                <div class="converter-card">
-                    <h3>🔄 Convertir Criptomonedas</h3>
-                    <div class="converter-form">
-                        <div class="converter-row">
-                            <div class="converter-input">
-                                <label>Desde</label>
-                                <select id="converterFrom" onchange="updateConversion()">
-                                    <option value="bitcoin">₿ Bitcoin (BTC)</option>
-                                    <option value="ethereum">Ξ Ethereum (ETH)</option>
-                                    <option value="binancecoin">B BNB (BNB)</option>
-                                    <option value="tether">₮ Tether (USDT)</option>
-                                    <option value="pablex">🪙 PABLEX (PABLEX)</option>
-                                </select>
-                                <input type="number" id="converterAmount" placeholder="1.0" step="0.000001" onchange="updateConversion()">
-                                <div class="converter-price" id="converterFromPrice">$0.00</div>
-                            </div>
-                            
-                            <div class="converter-swap">
-                                <button class="swap-button" onclick="swapConverter()">⇄</button>
-                            </div>
-                            
-                            <div class="converter-input">
-                                <label>A</label>
-                                <select id="converterTo" onchange="updateConversion()">
-                                    <option value="ethereum">Ξ Ethereum (ETH)</option>
-                                    <option value="bitcoin">₿ Bitcoin (BTC)</option>
-                                    <option value="binancecoin">B BNB (BNB)</option>
-                                    <option value="tether">₮ Tether (USDT)</option>
-                                    <option value="pablex">🪙 PABLEX (PABLEX)</option>
-                                </select>
-                                <div class="converter-result" id="converterResult">0.000000</div>
-                                <div class="converter-price" id="converterToPrice">$0.00</div>
-                            </div>
-                        </div>
-                        
-                        <div class="conversion-summary" id="conversionSummary">
-                            1 BTC = 0.000000 ETH
-                        </div>
-                        
-                        <button class="convert-execute-button" onclick="executeConversion()">
-                            🔄 Convertir Ahora
-                        </button>
-                    </div>
-                </div>
+        </div>
 
                 <!-- Prices Grid -->
                 <div class="converter-prices">
