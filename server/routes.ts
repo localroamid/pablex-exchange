@@ -124,14 +124,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('⚡ Aplicando micro-variaciones en tiempo real...');
       
+      // Precio base de PABLEX más dinámico (basado en precio real de mercado)
+      const pablexBasePrice = 0.0132; // Precio base más actualizado
+      const pablexPrice = createVariation(pablexBasePrice);
+      
       const prices = {
         pablex: { 
-          price: 0.012, 
-          change24h: 0,
+          price: pablexPrice, 
+          change24h: ((pablexPrice - pablexBasePrice) / pablexBasePrice) * 100,
           symbol: 'PABLEX',
           name: 'Pablex Token',
-          volume_24h: 125000,
-          market_cap: 0.012 * 5000000 // Estimado con 5M supply
+          volume_24h: Math.floor(120000 + Math.random() * 20000), // Volume dinámico 120k-140k
+          market_cap: pablexPrice * 5000000 // Estimado con 5M supply
         },
         bitcoin: { 
           price: createVariation((basePrice as any).bitcoin?.usd || 43000), 
