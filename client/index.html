@@ -2871,13 +2871,17 @@
             
             // Hide all sections
             document.querySelectorAll('.section').forEach(section => {
-                if (section) section.classList.remove('active');
+                if (section) {
+                    section.classList.remove('active');
+                    section.style.display = 'none';
+                }
             });
             
             // Show target section
             const targetElement = document.getElementById(view);
             if (targetElement) {
                 targetElement.classList.add('active');
+                targetElement.style.display = 'block';
             }
             
             // Update nav
