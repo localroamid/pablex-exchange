@@ -145,7 +145,7 @@ export default function ConverterPage() {
   };
 
   // Función para ejecutar conversión real en PancakeSwap
-  const executeRealTrade = async (e) => {
+  const executeRealTrade = async (e: React.MouseEvent<HTMLButtonElement>) => {
     // Prevenir propagación del evento para evitar interferencia
     e.preventDefault();
     e.stopPropagation();
