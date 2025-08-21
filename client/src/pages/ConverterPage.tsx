@@ -73,6 +73,13 @@ export default function ConverterPage() {
     }
   }, [prices]);
 
+  // Función para intercambiar cryptos
+  const swapCryptos = () => {
+    const temp = fromCrypto;
+    setFromCrypto(toCrypto);
+    setToCrypto(temp);
+  };
+
   // Función para ejecutar conversión real
   const executeRealTrade = async () => {
     if (!amount || parseFloat(amount) <= 0) {
@@ -127,7 +134,7 @@ export default function ConverterPage() {
     <div className="min-h-screen bg-black text-white">
       <div className="max-w-4xl mx-auto p-8">
         {/* Header */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-8">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent mb-4">
             💱 Convertidor de Criptomonedas
           </h1>
@@ -136,11 +143,11 @@ export default function ConverterPage() {
           </p>
         </div>
 
-        {/* Main Converter Container */}
-        <div className="bg-gray-800 rounded-2xl p-8 shadow-2xl">
-          <div className="grid md:grid-cols-2 gap-8 mb-8">
-            {/* From Section */}
-            <div className="space-y-6">
+        {/* Main Converter */}
+        <div className="space-y-6">
+          <div className="grid md:grid-cols-3 gap-6 items-stretch">
+            {/* FROM Section */}
+            <div className="bg-gray-800 p-6 rounded-xl space-y-4">
               <div>
                 <label className="block text-lg font-medium text-gray-300 mb-3">
                   Desde
@@ -148,7 +155,7 @@ export default function ConverterPage() {
                 <select
                   value={fromCrypto}
                   onChange={(e) => setFromCrypto(e.target.value)}
-                  className="w-full p-4 bg-gray-700 border border-gray-600 rounded-lg text-white text-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500"
                   data-testid="select-from-crypto"
                 >
                   {cryptoOptions.map((crypto) => (
@@ -164,21 +171,21 @@ export default function ConverterPage() {
                   type="number"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  placeholder="Cantidad"
-                  className="w-full p-4 bg-gray-700 border border-gray-600 rounded-lg text-white text-2xl font-bold focus:ring-2 focus:ring-blue-500"
+                  placeholder="1"
+                  className="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white text-2xl font-bold focus:ring-2 focus:ring-blue-500"
                   data-testid="input-amount"
                 />
               </div>
 
-              <div className="space-y-2 text-sm">
-                <div className="text-gray-400">
+              <div className="space-y-1 text-sm text-gray-400">
+                <div>
                   Balance disponible: {currentBalance.toLocaleString('en-US', { 
-                    minimumFractionDigits: 8,
-                    maximumFractionDigits: 8
+                    minimumFractionDigits: 7,
+                    maximumFractionDigits: 7
                   })} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
                 </div>
                 {prices[fromCrypto] && (
-                  <div className="text-gray-400">
+                  <div>
                     Precio: ${prices[fromCrypto].price.toLocaleString('en-US', { 
                       minimumFractionDigits: fromCrypto === 'pablex' ? 6 : 2,
                       maximumFractionDigits: fromCrypto === 'pablex' ? 6 : 2
@@ -188,17 +195,21 @@ export default function ConverterPage() {
               </div>
             </div>
 
-            {/* Swap Arrow */}
-            <div className="hidden md:flex justify-center items-center">
-              <div className="text-4xl text-blue-400">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            {/* SWAP Button */}
+            <div className="flex justify-center items-center">
+              <button
+                onClick={swapCryptos}
+                className="p-3 bg-blue-600 hover:bg-blue-700 rounded-full transition-colors"
+                data-testid="button-swap"
+              >
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                 </svg>
-              </div>
+              </button>
             </div>
 
-            {/* To Section */}
-            <div className="space-y-6">
+            {/* TO Section */}
+            <div className="bg-gray-800 p-6 rounded-xl space-y-4">
               <div>
                 <label className="block text-lg font-medium text-gray-300 mb-3">
                   A
@@ -206,7 +217,7 @@ export default function ConverterPage() {
                 <select
                   value={toCrypto}
                   onChange={(e) => setToCrypto(e.target.value)}
-                  className="w-full p-4 bg-gray-700 border border-gray-600 rounded-lg text-white text-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500"
                   data-testid="select-to-crypto"
                 >
                   {cryptoOptions.map((crypto) => (
@@ -217,7 +228,7 @@ export default function ConverterPage() {
                 </select>
               </div>
 
-              <div className="p-4 bg-gray-700 border border-gray-600 rounded-lg min-h-[88px] flex items-center justify-center">
+              <div className="bg-gray-700 border border-gray-600 rounded-lg p-4 min-h-[60px] flex items-center justify-center">
                 <div className="text-3xl font-bold text-green-400" data-testid="text-converted-amount">
                   {convertedAmount.toLocaleString('en-US', { 
                     minimumFractionDigits: 6,
@@ -237,9 +248,9 @@ export default function ConverterPage() {
             </div>
           </div>
 
-          {/* Conversion Rate */}
+          {/* Exchange Rate */}
           {amount && parseFloat(amount) > 0 && (
-            <div className="text-center mb-8 p-4 bg-gray-700 rounded-lg">
+            <div className="bg-gray-700 p-4 rounded-lg text-center">
               <div className="text-lg text-green-400 font-medium">
                 {amount} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol} = {convertedAmount.toLocaleString('en-US', { 
                   minimumFractionDigits: 6,
@@ -255,7 +266,7 @@ export default function ConverterPage() {
             disabled={isExecutingTrade || !amount || parseFloat(amount) <= 0 || parseFloat(amount) > currentBalance}
             className={`w-full p-4 rounded-lg font-bold text-lg transition-all ${
               isExecutingTrade || !amount || parseFloat(amount) <= 0 || parseFloat(amount) > currentBalance
-                ? 'bg-gray-600 cursor-not-allowed'
+                ? 'bg-gray-600 cursor-not-allowed text-gray-400'
                 : 'bg-green-600 hover:bg-green-700 text-white'
             }`}
             data-testid="button-convert-now"
@@ -275,7 +286,7 @@ export default function ConverterPage() {
 
           {/* Trade Message */}
           {tradeMessage && (
-            <div className={`mt-4 p-4 rounded-lg ${
+            <div className={`p-4 rounded-lg ${
               tradeMessage.includes('✅') 
                 ? 'bg-green-900/20 border border-green-600/30 text-green-400'
                 : tradeMessage.includes('❌')
