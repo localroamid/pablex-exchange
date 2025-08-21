@@ -152,6 +152,9 @@ export default function SimpleWallet() {
                     case 'bitcoin': return '₿';
                     case 'ethereum': return 'Ξ';
                     case 'litecoin': return 'Ł';
+                    case 'binancecoin': return 'B';
+                    case 'tether': return '₮';
+                    case 'pablex': return '🪙';
                     case 'usd': return '$';
                     default: return '💰';
                   }
@@ -162,6 +165,9 @@ export default function SimpleWallet() {
                     case 'bitcoin': return 'Bitcoin';
                     case 'ethereum': return 'Ethereum';
                     case 'litecoin': return 'Litecoin';
+                    case 'binancecoin': return 'BNB';
+                    case 'tether': return 'Tether';
+                    case 'pablex': return 'Pablex Token';
                     case 'usd': return 'Dólares USD';
                     default: return id.toUpperCase();
                   }

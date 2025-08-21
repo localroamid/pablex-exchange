@@ -23,7 +23,7 @@ interface Prices {
 }
 
 export default function TradingPage() {
-  const [fromCrypto, setFromCrypto] = useState('usdt');
+  const [fromCrypto, setFromCrypto] = useState('tether');
   const [toCrypto, setToCrypto] = useState('pablex');
   const [amount, setAmount] = useState('');
   const [trades, setTrades] = useState<Trade[]>([]);
@@ -35,7 +35,9 @@ export default function TradingPage() {
   const cryptos = [
     { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC' },
     { id: 'ethereum', name: 'Ethereum', symbol: 'ETH' },
-    { id: 'usdt', name: 'Tether', symbol: 'USDT' },
+    { id: 'litecoin', name: 'Litecoin', symbol: 'LTC' },
+    { id: 'binancecoin', name: 'BNB', symbol: 'BNB' },
+    { id: 'tether', name: 'Tether', symbol: 'USDT' },
     { id: 'pablex', name: 'Pablex Token', symbol: 'PABLEX' },
   ];
 
