@@ -48,7 +48,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       htmlContent = htmlContent.replace(/<script[^>]*src="[^"]*main\.tsx[^"]*"[^>]*><\/script>/g, '');
       htmlContent = htmlContent.replace(/<script type="module"[^>]*src="[^"]*main\.tsx[^"]*"[^>]*><\/script>/g, '');
       
+      // Headers ANTI-CACHÉ para forzar actualización
       res.setHeader('Content-Type', 'text/html');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.setHeader('Last-Modified', new Date().toUTCString());
+      
       res.send(htmlContent);
     } catch (error) {
       console.error('Error serving original HTML:', error);
@@ -75,8 +81,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Ruta especial para FORZAR limpieza de caché
+  app.get('/force-refresh', serveOriginalHTML);
+  
   // Override the default route to serve original project
-  app.get('/', serveOriginalHTML);
+  app.get('/', (req, res) => {
+    // Si tiene cache, redirigir para forzar limpieza
+    const userAgent = req.headers['user-agent'] || '';
+    const hasCache = req.headers['if-none-match'] || req.headers['if-modified-since'];
+    
+    if (hasCache) {
+      // Redirigir con parámetros únicos para romper cache
+      const timestamp = Date.now();
+      res.redirect(`/?v=${timestamp}&nocache=1`);
+      return;
+    }
+    
+    serveOriginalHTML(req, res);
+  });
   
   // Cache inteligente para evitar saturar CoinGecko
   let priceCache: any = null;
