@@ -2895,6 +2895,15 @@
             // Load section-specific data
             if (view === 'deposit') {
                 displayDepositInstructions();
+            } else if (view === 'converter') {
+                // Actualizar balance inicial del convertidor
+                setTimeout(() => {
+                    const fromCrypto = document.getElementById('fromCrypto');
+                    if (fromCrypto) {
+                        updateConversionBalance(fromCrypto.value);
+                        updateConversionCalculation();
+                    }
+                }, 100);
             }
 
             // Update withdrawal balances when switching to withdrawals
@@ -3891,7 +3900,7 @@
                     `1 ${getCryptoSymbol(fromCrypto)} = ${rate.toFixed(8)} ${getCryptoSymbol(toCrypto)}`;
                 
                 // Actualizar balance
-                updateConversionBalance();
+                updateConversionBalance(fromCrypto);
             } else {
                 document.getElementById('toAmount').value = '';
                 document.getElementById('conversionFee').textContent = '0.00 USD';
@@ -3924,6 +3933,24 @@
                 'pablex': 'PABLEX'
             };
             return symbols[cryptoId] || cryptoId.toUpperCase();
+        }
+
+        // Actualizar balance del convertidor - FUNCIÓN FALTANTE
+        function updateConversionBalance(cryptoId) {
+            const balanceElement = document.getElementById('fromBalance');
+            
+            // Usar el API endpoint actual para obtener balances
+            fetch('/api/portfolio')
+                .then(response => response.json())
+                .then(portfolio => {
+                    const asset = portfolio.find(p => p.cryptoId === cryptoId);
+                    const balance = asset ? asset.balance : 0;
+                    balanceElement.textContent = `Balance: ${balance.toFixed(8)} ${getCryptoSymbol(cryptoId)}`;
+                })
+                .catch(error => {
+                    console.error('Error getting balance:', error);
+                    balanceElement.textContent = `Balance: 0.00 ${getCryptoSymbol(cryptoId)}`;
+                });
         }
 
         // Actualizar balance disponible
