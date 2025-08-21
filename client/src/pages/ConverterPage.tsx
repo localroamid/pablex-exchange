@@ -278,7 +278,7 @@ export default function ConverterPage() {
                   </div>
                   {hasInsufficientBalance() && (
                     <div className="text-red-400 text-xs">
-                      ⚠️ Balance insuficiente: Tienes {fromCrypto === 'tether' ? '30.000000' : currentBalance.toFixed(6)} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
+                      🚨 CACHE PROBLEM: Tienes {fromCrypto === 'tether' ? '30.000000' : currentBalance.toFixed(6)} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol} - Haz hard refresh (Ctrl+Shift+R)
                     </div>
                   )}
                 </div>
