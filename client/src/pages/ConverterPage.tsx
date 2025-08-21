@@ -26,8 +26,8 @@ export default function ConverterPage() {
     refetchInterval: 1000, // Actualizar cada segundo
   });
 
-  // Función memoizada para obtener balance del usuario
-  const getUserBalance = useMemo(() => (cryptoId: string) => {
+  // Función simple para obtener balance del usuario
+  const getUserBalance = (cryptoId: string) => {
     if (!portfolio || portfolio.length === 0) return 0;
     
     // Mapeo directo sin función separada
@@ -36,31 +36,42 @@ export default function ConverterPage() {
     if (cryptoId === 'binancecoin') portfolioId = 'bnb';
     
     const portfolioItem = portfolio.find((item: any) => item.cryptoId === portfolioId);
-    return portfolioItem ? parseFloat(portfolioItem.balance) : 0;
-  }, [portfolio]);
-
-  // Balance actual para el crypto seleccionado
-  const currentBalance = useMemo(() => {
-    const balance = getUserBalance(fromCrypto);
-    // Debug temporal para entender el problema
-    if (fromCrypto === 'tether') {
-      console.log('🔍 CONVERTER DEBUG:', {
-        portfolio: portfolio,
-        portfolioLength: portfolio ? portfolio.length : 'NULL',
-        balance: balance,
-        fromCrypto: fromCrypto
+    const balance = portfolioItem ? parseFloat(portfolioItem.balance) : 0;
+    
+    // Debug para USDT
+    if (cryptoId === 'tether') {
+      console.log('🔍 CONVERTER Balance Check:', {
+        portfolioId,
+        portfolioItem,
+        balance,
+        rawBalance: portfolioItem?.balance
       });
     }
+    
     return balance;
-  }, [getUserBalance, fromCrypto, portfolio]);
+  };
+
+  // Balance actual para el crypto seleccionado - sin memoización para forzar actualizaciones
+  const currentBalance = getUserBalance(fromCrypto);
 
   // Función para validar si hay balance suficiente
-  const hasInsufficientBalance = useMemo(() => {
+  const hasInsufficientBalance = () => {
     if (!portfolio || portfolio.length === 0) return false;
     
     const requestedAmount = parseFloat(amount) || 0;
-    return requestedAmount > currentBalance;
-  }, [portfolio, amount, currentBalance]);
+    const insufficient = requestedAmount > currentBalance;
+    
+    // Debug para USDT
+    if (fromCrypto === 'tether' && amount) {
+      console.log('🔍 CONVERTER Insufficient Check:', {
+        requestedAmount,
+        currentBalance,
+        insufficient
+      });
+    }
+    
+    return insufficient;
+  };
 
   // Lista de criptomonedas disponibles
   const cryptoOptions = [
@@ -238,7 +249,7 @@ export default function ConverterPage() {
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="Cantidad"
                   className={`w-full p-3 bg-gray-700 border rounded-lg text-white focus:ring-2 ${
-                    hasInsufficientBalance 
+                    hasInsufficientBalance() 
                       ? 'border-red-500 focus:ring-red-500' 
                       : 'border-gray-600 focus:ring-blue-500'
                   }`}
@@ -253,7 +264,7 @@ export default function ConverterPage() {
                       maximumFractionDigits: 6
                     })} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
                   </div>
-                  {hasInsufficientBalance && (
+                  {hasInsufficientBalance() && (
                     <div className="text-red-400 text-xs">
                       ⚠️ Balance insuficiente: Tienes {currentBalance.toFixed(6)} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
                     </div>
