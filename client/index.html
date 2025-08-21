@@ -3458,7 +3458,14 @@
             return 0;
         }
 
-        // Execute real conversion
+        // Get user balance for a specific cryptocurrency
+        function getUserBalance(cryptoId) {
+            if (!appState.portfolio) return 0;
+            const asset = appState.portfolio.find(p => p.cryptoId === cryptoId);
+            return parseFloat(asset?.balance || 0);
+        }
+
+        // Execute real conversion with balance validation
         async function executeConversion() {
             if (!appState.isLoggedIn || !appState.currentUser) {
                 alert('⚠️ Debes iniciar sesión para convertir criptomonedas');
@@ -3479,6 +3486,13 @@
                 return;
             }
 
+            // Validate user balance before conversion
+            const currentBalance = getUserBalance(fromCrypto);
+            if (amount > currentBalance) {
+                alert(`⚠️ Balance insuficiente. Tienes ${currentBalance.toFixed(6)} ${getCryptoSymbol(fromCrypto)}`);
+                return;
+            }
+
             // Get current prices
             const fromPrice = getPrice(fromCrypto) || 0;
             const toPrice = getPrice(toCrypto) || 0;
@@ -3488,30 +3502,26 @@
                 return;
             }
 
-            // Calculate conversion
+            // Calculate conversion with improved precision
             const usdValue = amount * fromPrice;
             const receiveAmount = usdValue / toPrice;
-            const commission = usdValue * 0.001; // 0.1% commission
+            const commissionRate = 0.0025; // 0.25% commission rate
+            const commission = usdValue * commissionRate;
             const finalReceiveAmount = receiveAmount - (commission / toPrice);
 
-            // Check balance
-            const fromSymbol = getCryptoSymbol(fromCrypto).replace('Ξ', 'ETH').replace('₿', 'BTC').replace('B', 'BNB').replace('₮', 'USDT').replace('🪙', 'PABLEX');
-            const currentBalance = appState.balances[fromSymbol] || 0;
-
-            if (currentBalance < amount) {
-                alert(`⚠️ Saldo insuficiente. Tienes ${currentBalance.toFixed(6)} ${fromSymbol} pero intentas convertir ${amount.toFixed(6)} ${fromSymbol}`);
-                return;
-            }
-
-            // Confirmation dialog
-            const fromName = getCryptoSymbol(fromCrypto);
-            const toName = getCryptoSymbol(toCrypto);
+            // Show confirmation dialog with detailed breakdown
+            const fromSymbolConv = getCryptoSymbol(fromCrypto);
+            const toSymbolConv = getCryptoSymbol(toCrypto);
             
-            const confirmMessage = `🔄 Confirmar Conversión:\n\n` +
-                `Convertir: ${amount.toFixed(6)} ${fromName}\n` +
-                `Recibirás: ${finalReceiveAmount.toFixed(6)} ${toName}\n` +
-                `Comisión: $${commission.toFixed(4)} USD\n\n` +
-                `¿Continuar con la conversión?`;
+            const confirmMessage = `
+🔄 CONFIRMAR CONVERSIÓN
+
+📥 Envías: ${amount.toFixed(6)} ${fromSymbolConv}
+📤 Recibes: ${finalReceiveAmount.toFixed(6)} ${toSymbolConv}
+💰 Comisión: $${commission.toFixed(4)} USD (0.25%)
+💱 Tasa: 1 ${fromSymbolConv} = ${(receiveAmount/amount).toFixed(6)} ${toSymbolConv}
+
+¿Confirmas esta conversión?`;
 
             if (!confirm(confirmMessage)) {
                 return;
