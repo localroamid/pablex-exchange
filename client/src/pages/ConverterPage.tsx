@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { usePrices } from "../hooks/usePrices";
 import { useQuery } from "@tanstack/react-query";
 
