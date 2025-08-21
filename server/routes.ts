@@ -35,6 +35,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
   let basePrice: any = {}; // Precios base de CoinGecko
   let lastVariationTime = 0;
 
+  // API para mostrar comisiones acumuladas del exchange
+  app.get('/api/admin/commissions', async (req, res) => {
+    try {
+      // Comisiones de transacciones generales
+      const transactionCommissions = await db
+        .selectDistinct({
+          totalAmount: transactionsTable.commission,
+          count: transactionsTable.id
+        })
+        .from(transactionsTable);
+
+      // Comisiones de órdenes de trading
+      const tradingCommissions = await db
+        .selectDistinct({
+          totalAmount: tradingOrders.commission,
+          count: tradingOrders.id
+        })
+        .from(tradingOrders);
+
+      // Comisiones de retiros
+      const withdrawalCommissions = await db
+        .selectDistinct({
+          totalAmount: withdrawals.commission,
+          count: withdrawals.id
+        })
+        .from(withdrawals);
+
+      // Calcular totales
+      let totalTransactionCommissions = 0;
+      let transactionCount = 0;
+      
+      for (const tx of transactionCommissions) {
+        if (tx.totalAmount && parseFloat(tx.totalAmount) > 0) {
+          totalTransactionCommissions += parseFloat(tx.totalAmount);
+          transactionCount++;
+        }
+      }
+
+      let totalTradingCommissions = 0;
+      let tradingCount = 0;
+      
+      for (const trade of tradingCommissions) {
+        if (trade.totalAmount && parseFloat(trade.totalAmount) > 0) {
+          totalTradingCommissions += parseFloat(trade.totalAmount);
+          tradingCount++;
+        }
+      }
+
+      let totalWithdrawalCommissions = 0;
+      let withdrawalCount = 0;
+      
+      for (const withdrawal of withdrawalCommissions) {
+        if (withdrawal.totalAmount && parseFloat(withdrawal.totalAmount) > 0) {
+          totalWithdrawalCommissions += parseFloat(withdrawal.totalAmount);
+          withdrawalCount++;
+        }
+      }
+
+      const grandTotal = totalTransactionCommissions + totalTradingCommissions + totalWithdrawalCommissions;
+      const totalTransactions = transactionCount + tradingCount + withdrawalCount;
+
+      res.json({
+        success: true,
+        data: {
+          grandTotal: grandTotal.toFixed(8),
+          totalTransactions,
+          breakdown: {
+            transactions: {
+              total: totalTransactionCommissions.toFixed(8),
+              count: transactionCount
+            },
+            trading: {
+              total: totalTradingCommissions.toFixed(8),
+              count: tradingCount
+            },
+            withdrawals: {
+              total: totalWithdrawalCommissions.toFixed(8),
+              count: withdrawalCount
+            }
+          }
+        }
+      });
+    } catch (error) {
+      console.error('❌ Error fetching commissions:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Error fetching commission data' 
+      });
+    }
+  });
+
   // API para portfolio completo con saldos reales
   app.get('/api/portfolio', async (req, res) => {
     try {
