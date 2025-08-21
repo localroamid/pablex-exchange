@@ -77,7 +77,7 @@ export default function Portfolio() {
   const portfolioItems = (portfolio || []).filter((item: PortfolioType & { currentPrice?: number, priceChange24h?: number }) => {
     const balance = parseFloat(item.balance);
     // Mostrar BNB incluso con balances muy pequeños, otros con balance > 0
-    return item.cryptoId === 'bnb' ? balance > 0.00001 : balance > 0;
+    return item.cryptoId === 'bnb' ? balance > 0.00000001 : balance > 0;
   });
 
   if (portfolioItems.length === 0) {
