@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { usePrices } from "../hooks/usePrices";
 import { useQuery } from "@tanstack/react-query";
 
@@ -26,48 +26,29 @@ export default function ConverterPage() {
     refetchInterval: 1000, // Actualizar cada segundo
   });
 
-  // Función para obtener balance del usuario
-  const getUserBalance = (cryptoId: string) => {
+  // Función memoizada para obtener balance del usuario
+  const getUserBalance = useMemo(() => (cryptoId: string) => {
+    if (!portfolio || portfolio.length === 0) return 0;
+    
     // Mapeo directo sin función separada
     let portfolioId = cryptoId;
     if (cryptoId === 'tether') portfolioId = 'usdt';
     if (cryptoId === 'binancecoin') portfolioId = 'bnb';
     
     const portfolioItem = portfolio.find((item: any) => item.cryptoId === portfolioId);
-    const balance = portfolioItem ? parseFloat(portfolioItem.balance) : 0;
-    
-    // Log temporal para debug de USDT
-    if (cryptoId === 'tether') {
-      console.log('🔍 USDT Debug final:', {
-        originalId: cryptoId,
-        mappedId: portfolioId,
-        portfolioItem,
-        balance,
-        portfolioLength: portfolio.length
-      });
-    }
-    
-    return balance;
-  };
+    return portfolioItem ? parseFloat(portfolioItem.balance) : 0;
+  }, [portfolio]);
+
+  // Balance actual para el crypto seleccionado
+  const currentBalance = useMemo(() => getUserBalance(fromCrypto), [getUserBalance, fromCrypto]);
 
   // Función para validar si hay balance suficiente
-  const hasInsufficientBalance = () => {
-    const userBalance = getUserBalance(fromCrypto);
+  const hasInsufficientBalance = useMemo(() => {
+    if (!portfolio || portfolio.length === 0) return false;
+    
     const requestedAmount = parseFloat(amount) || 0;
-    const insufficient = requestedAmount > userBalance;
-    
-    // Log temporal para debug del balance
-    if (fromCrypto === 'tether' && amount) {
-      console.log('💰 Balance Check:', {
-        userBalance,
-        requestedAmount,
-        insufficient,
-        amount
-      });
-    }
-    
-    return insufficient;
-  };
+    return requestedAmount > currentBalance;
+  }, [portfolio, amount, currentBalance]);
 
   // Lista de criptomonedas disponibles
   const cryptoOptions = [
@@ -245,7 +226,7 @@ export default function ConverterPage() {
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="Cantidad"
                   className={`w-full p-3 bg-gray-700 border rounded-lg text-white focus:ring-2 ${
-                    hasInsufficientBalance() 
+                    hasInsufficientBalance 
                       ? 'border-red-500 focus:ring-red-500' 
                       : 'border-gray-600 focus:ring-blue-500'
                   }`}
@@ -255,14 +236,14 @@ export default function ConverterPage() {
                 {/* Balance del usuario */}
                 <div className="text-sm space-y-1">
                   <div className="text-gray-400">
-                    Balance disponible: {getUserBalance(fromCrypto).toLocaleString('en-US', { 
+                    Balance disponible: {currentBalance.toLocaleString('en-US', { 
                       minimumFractionDigits: 6,
                       maximumFractionDigits: 6
                     })} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
                   </div>
-                  {hasInsufficientBalance() && (
+                  {hasInsufficientBalance && (
                     <div className="text-red-400 text-xs">
-                      ⚠️ Balance insuficiente: Tienes {getUserBalance(fromCrypto).toFixed(6)} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
+                      ⚠️ Balance insuficiente: Tienes {currentBalance.toFixed(6)} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
                     </div>
                   )}
                 </div>
