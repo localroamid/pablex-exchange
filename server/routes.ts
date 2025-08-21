@@ -48,15 +48,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .where(eq(portfolios.userId, userId))
         .orderBy(portfolios.cryptoId);
 
-      // Usar precios del cache si está disponible
-      const currentPrices = priceCache || {
-        'pablex': { price: 0.012, change24h: 0 },
-        'bitcoin': { price: 43000, change24h: 0 },
-        'ethereum': { price: 2600, change24h: 0 },
-        'binancecoin': { price: 600, change24h: 0 },
-        'tether': { price: 1.0, change24h: 0 },
-        'litecoin': { price: 70, change24h: 0 }
-      };
+      // SIEMPRE usar precios del cache actualizado
+      const currentPrices = priceCache || {};
 
       // Mapeo para coincidir nombres de DB con nombres de precios
       const priceKeyMap: { [key: string]: string } = {
@@ -68,11 +61,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const portfolio = balances.map(item => {
         const priceKey = priceKeyMap[item.cryptoId.toLowerCase()] || item.cryptoId.toLowerCase();
         const priceData = currentPrices[priceKey];
+        
+        // Valores por defecto seguros solo si no hay cache
+        const defaultPrices: any = {
+          'pablex': { price: 0.012, change24h: 0 },
+          'bitcoin': { price: 43000, change24h: 0 },
+          'ethereum': { price: 2600, change24h: 0 },
+          'binancecoin': { price: 600, change24h: 0 },
+          'tether': { price: 1.0, change24h: 0 },
+          'litecoin': { price: 70, change24h: 0 }
+        };
+        
+        const fallbackData = defaultPrices[priceKey] || { price: 0, change24h: 0 };
+        
         return {
           cryptoId: item.cryptoId,
           balance: item.balance,
-          currentPrice: priceData?.price || 0,
-          priceChange24h: priceData?.change24h || 0,
+          currentPrice: priceData?.price || fallbackData.price,
+          priceChange24h: priceData?.change24h || fallbackData.change24h,
           updatedAt: item.updatedAt
         };
       });
