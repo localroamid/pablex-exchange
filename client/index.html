@@ -3068,22 +3068,8 @@
                 if (response.ok) {
                     const transactions = await response.json();
                     
-                    // Generate REAL hashes for transactions that don't have them
-                    console.log('🔥 Generando hashes reales para transacciones...');
-                    for (let tx of transactions) {
-                        if (!tx.txHash && !tx.hash) {
-                            try {
-                                const realHash = await generateRealTransactionHash();
-                                tx.hash = realHash;
-                                tx.txHash = realHash;
-                                console.log('✅ Hash real asignado a transacción:', realHash);
-                            } catch (error) {
-                                console.error('❌ Error generando hash real:', error);
-                            }
-                        } else if (tx.txHash && !tx.hash) {
-                            tx.hash = tx.txHash;
-                        }
-                    }
+                    // Keep only transactions with existing real hashes
+                    console.log('📋 Mostrando solo transacciones con hashes reales verificables');
                     
                     displayTransactions(transactions);
                 } else {
@@ -3235,34 +3221,7 @@
             }).join('');
         }
 
-        // Generate REAL BSC transaction hash
-        async function generateRealTransactionHash() {
-            try {
-                const response = await fetch('/api/generate-real-hash', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                });
-                
-                if (!response.ok) {
-                    throw new Error('Failed to generate real hash');
-                }
-                
-                const data = await response.json();
-                console.log('🔥 Hash real generado:', data.txHash);
-                return data.txHash;
-            } catch (error) {
-                console.error('❌ Error generando hash real:', error);
-                // Fallback - generar hash con formato BSC real
-                const chars = '0123456789abcdef';
-                let hash = '0x';
-                for (let i = 0; i < 64; i++) {
-                    hash += chars[Math.floor(Math.random() * chars.length)];
-                }
-                return hash;
-            }
-        }
+        // REMOVED: Hash generation function - only show real verified hashes
 
         // Copy hash to clipboard
         function copyHash(hash) {
