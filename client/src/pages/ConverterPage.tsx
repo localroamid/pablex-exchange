@@ -148,6 +148,9 @@ export default function ConverterPage() {
   const executeRealTrade = async () => {
     console.log('🚨🚨🚨 EJECUTANDO TRADE REAL - Función iniciada');
     
+    // Mensaje visible en la interfaz para confirmar que se ejecuta
+    setTradeMessage("🚨 DEBUG: Botón clickeado - Función ejecutándose...");
+    
     if (!amount || parseFloat(amount) <= 0) {
       setTradeMessage("Error: Ingresa una cantidad válida");
       return;
