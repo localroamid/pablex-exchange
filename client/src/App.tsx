@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import TradingPage from './pages/TradingPage';
 import ConverterPage from './pages/ConverterPage';
+import PancakeSwapTrading from '../pages/PancakeSwapTrading';
 import Portfolio from './components/Portfolio';
 
 export default function App() {
@@ -12,6 +13,8 @@ export default function App() {
         return <TradingPage />;
       case 'converter':
         return <ConverterPage />;
+      case 'pancakeswap':
+        return <PancakeSwapTrading />;
       case 'portfolio':
         return (
           <div className="min-h-screen bg-black text-white p-6">
@@ -60,6 +63,17 @@ export default function App() {
                   data-testid="nav-converter"
                 >
                   💱 Convertidor
+                </button>
+                <button
+                  onClick={() => setCurrentPage('pancakeswap')}
+                  className={`px-4 py-2 rounded-lg transition-colors ${
+                    currentPage === 'pancakeswap'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-gray-300 hover:text-white hover:bg-gray-700'
+                  }`}
+                  data-testid="nav-pancakeswap"
+                >
+                  🥞 PancakeSwap
                 </button>
                 <button
                   onClick={() => setCurrentPage('portfolio')}

@@ -24,6 +24,7 @@ import { coinMarketCapService } from "./services/coinMarketCapService";
 import { pancakeSwapService } from "./services/pancakeSwapService";
 import { realBlockchainService } from "./services/realBlockchainService";
 import { realTradingService } from "./services/realTradingService";
+import { realTradingServiceV2 } from "./services/realTradingServiceV2";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -1764,6 +1765,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({
         success: false,
         error: 'Error interno del servidor'
+      });
+    }
+  });
+
+  // ========== NUEVOS ENDPOINTS PANCAKESWAP V2 ==========
+  
+  // Cotización REAL de PancakeSwap que genera volumen
+  app.post('/api/trading/pancakeswap/quote', async (req, res) => {
+    try {
+      const { userId, fromToken, toToken, amount } = req.body;
+      
+      if (!userId || !fromToken || !toToken || !amount) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Parámetros requeridos: userId, fromToken, toToken, amount' 
+        });
+      }
+
+      console.log(`🥞 Cotización PancakeSwap: ${amount} ${fromToken} → ${toToken}`);
+      const result = await realTradingServiceV2.getRealQuote(userId, fromToken, toToken, amount);
+      res.json(result);
+    } catch (error) {
+      console.error('Error en /api/trading/pancakeswap/quote:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Error conectando con PancakeSwap' 
+      });
+    }
+  });
+
+  // Ejecutar TRADE REAL en PancakeSwap que genera volumen en CMC
+  app.post('/api/trading/pancakeswap/execute', async (req, res) => {
+    try {
+      const { userId, fromToken, toToken, amount } = req.body;
+      
+      if (!userId || !fromToken || !toToken || !amount) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Parámetros requeridos: userId, fromToken, toToken, amount' 
+        });
+      }
+
+      console.log(`🚀 Ejecutando TRADE REAL en PancakeSwap: ${amount} ${fromToken} → ${toToken}`);
+      const result = await realTradingServiceV2.executeRealTrade(userId, fromToken, toToken, amount);
+      
+      if (result.success) {
+        console.log(`✅ TRADE REAL completado - TX: ${result.trade?.txHash}`);
+        console.log(`📊 Volumen generado: $${result.trade?.realVolume} USD`);
+      }
+      
+      res.json(result);
+    } catch (error) {
+      console.error('Error ejecutando trade real:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Error ejecutando transacción en PancakeSwap' 
+      });
+    }
+  });
+
+  // Estadísticas de volumen real generado
+  app.get('/api/trading/volume-stats', async (req, res) => {
+    try {
+      const userId = req.query.userId as string || '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
+      const stats = await realTradingServiceV2.getRealVolumeStats();
+      
+      res.json({
+        success: true,
+        stats
+      });
+    } catch (error) {
+      console.error('Error obteniendo estadísticas de volumen:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Error obteniendo estadísticas' 
       });
     }
   });
