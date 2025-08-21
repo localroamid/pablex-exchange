@@ -32,6 +32,7 @@ export default function TradingPage() {
   const [commission, setCommission] = useState<any>(null);
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
   const [isUpdating, setIsUpdating] = useState(false);
+  const [intervalId, setIntervalId] = useState<NodeJS.Timeout | null>(null);
 
   const cryptos = [
     { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC' },
@@ -43,42 +44,68 @@ export default function TradingPage() {
   ];
 
   useEffect(() => {
-    // Cargar datos iniciales una sola vez
-    const loadInitialData = async () => {
+    let mounted = true;
+    
+    // Limpiar cualquier intervalo previo
+    if (intervalId) {
+      clearInterval(intervalId);
+      setIntervalId(null);
+    }
+
+    // Cargar datos iniciales
+    const loadAll = async () => {
+      if (!mounted) return;
+      
       try {
         const [pricesRes, tradesRes, commissionRes, portfolioRes] = await Promise.all([
           fetch('/api/prices'),
-          fetch('/api/trade/history'),
+          fetch('/api/trade/history'), 
           fetch('/api/commission-settings'),
           fetch('/api/portfolio')
         ]);
         
-        setPrices(await pricesRes.json());
-        setTrades(await tradesRes.json());
-        setCommission(await commissionRes.json());
-        setPortfolios(await portfolioRes.json());
-        setLastUpdate(new Date());
+        if (mounted) {
+          setPrices(await pricesRes.json());
+          setTrades(await tradesRes.json());
+          setCommission(await commissionRes.json()); 
+          setPortfolios(await portfolioRes.json());
+          setLastUpdate(new Date());
+          console.log('🚀 Datos iniciales cargados');
+        }
       } catch (error) {
-        console.error('Error loading initial data:', error);
+        console.error('Error:', error);
       }
     };
 
-    loadInitialData();
-
-    // Actualizar solo precios cada 3 segundos para reducir carga
-    const interval = setInterval(async () => {
+    // Función para actualizar solo precios
+    const updatePrices = async () => {
+      if (!mounted) return;
+      
       try {
-        const response = await fetch(`/api/prices?t=${Date.now()}`);
+        const response = await fetch(`/api/prices?v=${Date.now()}`);
         const newPrices = await response.json();
-        setPrices(newPrices);
-        setLastUpdate(new Date());
-        console.log('💹', new Date().toLocaleTimeString(), 'BTC:', newPrices.bitcoin?.price);
+        
+        if (mounted) {
+          setPrices(newPrices);
+          setLastUpdate(new Date());
+          console.log('💰 Precios actualizados', newPrices.bitcoin?.price);
+        }
       } catch (error) {
-        console.error('Error updating prices:', error);
+        console.error('Error:', error);
       }
-    }, 3000);
+    };
 
-    return () => clearInterval(interval);
+    // Inicializar
+    loadAll();
+
+    // Configurar intervalo cada 5 segundos
+    const newInterval = setInterval(updatePrices, 5000);
+    setIntervalId(newInterval);
+
+    return () => {
+      mounted = false;
+      if (newInterval) clearInterval(newInterval);
+    };
   }, []);
 
   // Función para cargar precios manualmente (para botones)
