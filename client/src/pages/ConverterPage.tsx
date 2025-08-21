@@ -146,6 +146,8 @@ export default function ConverterPage() {
 
   // Función para ejecutar conversión real en PancakeSwap
   const executeRealTrade = async () => {
+    console.log('🚨🚨🚨 EJECUTANDO TRADE REAL - Función iniciada');
+    
     if (!amount || parseFloat(amount) <= 0) {
       setTradeMessage("Error: Ingresa una cantidad válida");
       return;
@@ -199,11 +201,13 @@ export default function ConverterPage() {
       });
 
       const data = await response.json();
+      console.log('🚨🚨🚨 RESPUESTA DEL SERVIDOR:', data);
       
       if (data.success) {
         setTradeMessage(`✅ Trade ejecutado! TX: ${data.trade.txHash.substring(0, 10)}... - Volumen generado en CoinMarketCap`);
       } else {
         setTradeMessage(`❌ Error: ${data.error}`);
+        console.log('🚨🚨🚨 ERROR DE TRADING:', data.error);
       }
     } catch (error) {
       setTradeMessage("❌ Error conectando con PancakeSwap");
