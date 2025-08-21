@@ -58,7 +58,7 @@ export const portfolios = pgTable("portfolios", {
 });
 
 // Transaction types
-export const transactionTypeEnum = pgEnum('transaction_type', ['buy', 'sell', 'deposit', 'withdrawal']);
+export const transactionTypeEnum = pgEnum('transaction_type', ['buy', 'sell', 'deposit', 'withdrawal', 'real_swap', 'conversion']);
 export const transactionStatusEnum = pgEnum('transaction_status', ['pending', 'completed', 'failed']);
 
 // Transactions

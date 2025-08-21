@@ -23,6 +23,7 @@ import * as crypto from "crypto";
 import { coinMarketCapService } from "./services/coinMarketCapService";
 import { pancakeSwapService } from "./services/pancakeSwapService";
 import { realBlockchainService } from "./services/realBlockchainService";
+import { realTradingService } from "./services/realTradingService";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -1724,6 +1725,226 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false, 
         error: 'Error interno del servidor durante la conversión' 
+      });
+    }
+  });
+
+  // ========== NUEVAS RUTAS DE TRADING REAL ==========
+  
+  // Obtener cotización para swap real usando PancakeSwap
+  app.post('/api/trading/quote', async (req, res) => {
+    try {
+      const { fromToken, toToken, amount } = req.body;
+      
+      if (!fromToken || !toToken || !amount) {
+        return res.status(400).json({
+          success: false,
+          error: 'Faltan parámetros: fromToken, toToken, amount'
+        });
+      }
+
+      console.log(`🔍 Obteniendo cotización real: ${amount} ${fromToken} → ${toToken}`);
+      
+      const quote = await realTradingService.getQuote(fromToken, toToken, amount);
+      
+      if (!quote) {
+        return res.status(400).json({
+          success: false,
+          error: 'No se pudo obtener cotización para este par'
+        });
+      }
+
+      res.json({
+        success: true,
+        quote: quote
+      });
+
+    } catch (error) {
+      console.error('❌ Error obteniendo cotización:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Error interno del servidor'
+      });
+    }
+  });
+
+  // Ejecutar swap real con PancakeSwap
+  app.post('/api/trading/swap', async (req, res) => {
+    try {
+      const { userId, fromToken, toToken, amount } = req.body;
+      
+      if (!userId || !fromToken || !toToken || !amount) {
+        return res.status(400).json({
+          success: false,
+          error: 'Faltan parámetros: userId, fromToken, toToken, amount'
+        });
+      }
+
+      console.log(`🔄 Ejecutando swap real: ${amount} ${fromToken} → ${toToken}`);
+      
+      // Obtener cotización primero
+      const quote = await realTradingService.getQuote(fromToken, toToken, amount);
+      if (!quote) {
+        return res.status(400).json({
+          success: false,
+          error: 'No se pudo obtener cotización para este par'
+        });
+      }
+
+      // Verificar balance del usuario
+      const [fromPortfolio] = await db
+        .select()
+        .from(portfolios)
+        .where(and(
+          eq(portfolios.userId, userId),
+          eq(portfolios.cryptoId, fromToken.toLowerCase())
+        ))
+        .limit(1);
+
+      if (!fromPortfolio) {
+        return res.status(404).json({
+          success: false,
+          error: `No se encontró balance para ${fromToken}`
+        });
+      }
+
+      const currentBalance = parseFloat(fromPortfolio.balance);
+      const requiredAmount = parseFloat(amount);
+
+      if (currentBalance < requiredAmount) {
+        return res.status(400).json({
+          success: false,
+          error: `Balance insuficiente. Disponible: ${currentBalance.toFixed(8)} ${fromToken}, Requerido: ${requiredAmount.toFixed(8)}`
+        });
+      }
+
+      // Ejecutar el swap
+      const swapResult = await realTradingService.executeSwap(fromToken, toToken, amount, userId);
+      
+      if (!swapResult.success) {
+        return res.status(400).json({
+          success: false,
+          error: swapResult.error || 'Error ejecutando swap'
+        });
+      }
+
+      // Actualizar balances en la base de datos
+      await db.transaction(async (tx) => {
+        // Reducir balance origen
+        await tx
+          .update(portfolios)
+          .set({
+            balance: (currentBalance - requiredAmount).toString(),
+            updatedAt: new Date()
+          })
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, fromToken.toLowerCase())
+          ));
+
+        // Verificar/crear portfolio destino
+        const [toPortfolio] = await tx
+          .select()
+          .from(portfolios)
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, toToken.toLowerCase())
+          ))
+          .limit(1);
+
+        const outputAmount = parseFloat(swapResult.outputAmount || '0');
+
+        if (toPortfolio) {
+          // Actualizar balance existente
+          const currentToBalance = parseFloat(toPortfolio.balance);
+          await tx
+            .update(portfolios)
+            .set({
+              balance: (currentToBalance + outputAmount).toString(),
+              updatedAt: new Date()
+            })
+            .where(and(
+              eq(portfolios.userId, userId),
+              eq(portfolios.cryptoId, toToken.toLowerCase())
+            ));
+        } else {
+          // Crear nuevo portfolio
+          await tx
+            .insert(portfolios)
+            .values({
+              userId: userId,
+              cryptoId: toToken.toLowerCase(),
+              balance: outputAmount.toString(),
+              createdAt: new Date(),
+              updatedAt: new Date()
+            });
+        }
+
+        // Registrar transacción
+        await tx
+          .insert(transactionsTable)
+          .values({
+            userId: userId,
+            type: 'real_swap',
+            amount: outputAmount.toString(),
+            cryptoId: toToken.toLowerCase(),
+            status: 'completed',
+            txHash: swapResult.txHash || '',
+            commission: swapResult.commission || '0',
+            createdAt: new Date()
+          });
+      });
+
+      res.json({
+        success: true,
+        message: `Swap real ejecutado: ${amount} ${fromToken} → ${swapResult.outputAmount} ${toToken}`,
+        transaction: {
+          txHash: swapResult.txHash,
+          inputAmount: amount,
+          outputAmount: swapResult.outputAmount,
+          priceImpact: swapResult.priceImpact,
+          commission: swapResult.commission,
+          fromToken,
+          toToken
+        }
+      });
+
+    } catch (error) {
+      console.error('❌ Error ejecutando swap:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Error interno del servidor'
+      });
+    }
+  });
+
+  // Verificar liquidez de un par
+  app.get('/api/trading/liquidity/:tokenA/:tokenB', async (req, res) => {
+    try {
+      const { tokenA, tokenB } = req.params;
+      
+      console.log(`🔍 Verificando liquidez ${tokenA}/${tokenB}`);
+      
+      const liquidity = await realTradingService.checkLiquidity(tokenA, tokenB);
+      
+      if (!liquidity) {
+        return res.status(404).json({
+          success: false,
+          error: 'No se encontró liquidez para este par'
+        });
+      }
+
+      res.json({
+        success: true,
+        pair: `${tokenA}/${tokenB}`,
+        liquidity: liquidity
+      });
+
+    } catch (error) {
+      console.error('❌ Error verificando liquidez:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Error interno del servidor'
       });
     }
   });
