@@ -2896,14 +2896,18 @@
             if (view === 'deposit') {
                 displayDepositInstructions();
             } else if (view === 'converter') {
+                console.log('🔄 Entrando a convertidor, actualizando balance...');
                 // Actualizar balance inicial del convertidor
                 setTimeout(() => {
                     const fromCrypto = document.getElementById('fromCrypto');
                     if (fromCrypto) {
+                        console.log('🎯 Elemento fromCrypto encontrado, valor:', fromCrypto.value);
                         updateConversionBalance(fromCrypto.value);
                         updateConversionCalculation();
+                    } else {
+                        console.error('❌ No se encontró elemento fromCrypto');
                     }
-                }, 100);
+                }, 500); // Aumentar timeout
             }
 
             // Update withdrawal balances when switching to withdrawals
@@ -3937,35 +3941,30 @@
 
         // Actualizar balance del convertidor - FUNCIÓN FALTANTE
         function updateConversionBalance(cryptoId) {
+            console.log('🔧 DEBUG updateConversionBalance llamada con:', cryptoId);
             const balanceElement = document.getElementById('fromBalance');
+            
+            if (!balanceElement) {
+                console.error('❌ ERROR: No se encontró elemento fromBalance');
+                return;
+            }
             
             // Usar el API endpoint actual para obtener balances
             fetch('/api/portfolio')
                 .then(response => response.json())
                 .then(portfolio => {
+                    console.log('💰 Portfolio recibido:', portfolio);
                     const asset = portfolio.find(p => p.cryptoId === cryptoId);
                     const balance = asset ? asset.balance : 0;
+                    console.log(`💸 Balance encontrado para ${cryptoId}:`, balance);
                     balanceElement.textContent = `Balance: ${balance.toFixed(8)} ${getCryptoSymbol(cryptoId)}`;
                 })
                 .catch(error => {
-                    console.error('Error getting balance:', error);
+                    console.error('❌ Error getting balance:', error);
                     balanceElement.textContent = `Balance: 0.00 ${getCryptoSymbol(cryptoId)}`;
                 });
         }
 
-        // Actualizar balance disponible
-        function updateConversionBalance() {
-            const fromCrypto = document.getElementById('fromCrypto').value;
-            const balanceElement = document.getElementById('fromBalance');
-            
-            if (appState.currentUser && appState.currentUser.portfolio) {
-                const portfolio = appState.currentUser.portfolio.find(p => p.cryptoId === fromCrypto);
-                const balance = portfolio ? portfolio.balance : 0;
-                balanceElement.textContent = `${balance.toFixed(8)} ${getCryptoSymbol(fromCrypto)}`;
-            } else {
-                balanceElement.textContent = `0.00 ${getCryptoSymbol(fromCrypto)}`;
-            }
-        }
 
         // Ejecutar conversión
         async function executeConversion() {
@@ -4084,7 +4083,12 @@
                 const toCrypto = document.getElementById('toCrypto'); 
                 const fromAmount = document.getElementById('fromAmount');
                 
-                if (fromCrypto) fromCrypto.addEventListener('change', updateConversionCalculation);
+                if (fromCrypto) {
+                    fromCrypto.addEventListener('change', () => {
+                        updateConversionCalculation();
+                        updateConversionBalance(fromCrypto.value);
+                    });
+                }
                 if (toCrypto) toCrypto.addEventListener('change', updateConversionCalculation);
                 if (fromAmount) fromAmount.addEventListener('input', updateConversionCalculation);
             }, 1000);
