@@ -35,8 +35,8 @@ import { storage } from "./storage";
 export async function registerRoutes(app: Express): Promise<Server> {
   console.log('🚀 Iniciando servidor Pablex sin autenticación');
   
-  // Serve original HTML project directly
-  app.get('/original', async (req, res) => {
+  // Serve original HTML project on both /original and root
+  const serveOriginalHTML = async (req, res) => {
     try {
       const fs = await import('fs');
       const path = await import('path');
@@ -54,7 +54,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error serving original HTML:', error);
       res.status(500).send('Error loading original project');
     }
-  });
+  };
+
+  app.get('/original', serveOriginalHTML);
+  
+  // Override the default route to serve original project
+  app.get('/', serveOriginalHTML);
   
   // Cache inteligente para evitar saturar CoinGecko
   let priceCache: any = null;
