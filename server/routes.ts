@@ -58,6 +58,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/original', serveOriginalHTML);
   
+  // Create a direct route that bypasses Vite completely
+  app.get('/pablex-original', async (req, res) => {
+    try {
+      const fs = await import('fs');
+      const path = await import('path');
+      
+      const htmlPath = path.resolve(process.cwd(), 'original-pablex.html');
+      let htmlContent = fs.readFileSync(htmlPath, 'utf-8');
+      
+      res.setHeader('Content-Type', 'text/html');
+      res.send(htmlContent);
+    } catch (error) {
+      console.error('Error serving original HTML:', error);
+      res.status(500).send('Error loading original project');
+    }
+  });
+  
   // Override the default route to serve original project
   app.get('/', serveOriginalHTML);
   
