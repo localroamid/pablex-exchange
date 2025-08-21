@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Portfolio as PortfolioType } from "@shared/schema";
+import { usePrices } from "../hooks/usePrices";
 
 // Componentes UI simples
 const Card = ({ children, className }: any) => (
@@ -25,6 +26,8 @@ export default function Portfolio() {
     queryKey: ["/api/portfolio"],
     retry: false,
   });
+  
+  const { prices } = usePrices(); // Hook para precios en tiempo real
 
   const getCryptoIcon = (cryptoId: string) => {
     const icons: Record<string, { bg: string, icon: string }> = {
@@ -97,9 +100,16 @@ export default function Portfolio() {
         {portfolioItems.map((item: PortfolioType & { currentPrice?: number, priceChange24h?: number }) => {
           const iconData = getCryptoIcon(item.cryptoId);
           const balance = parseFloat(item.balance);
-          const currentPrice = item.currentPrice || 0;
+          
+          // Usar precio en tiempo real si está disponible, sino usar el del portfolio
+          const priceKey = item.cryptoId === 'bnb' ? 'binancecoin' : 
+                          item.cryptoId === 'usdt' ? 'tether' : 
+                          item.cryptoId;
+          const realtimePrice = prices[priceKey]?.price;
+          const currentPrice = realtimePrice || item.currentPrice || 0;
+          
           const totalValue = balance * currentPrice;
-          const priceChange = item.priceChange24h || 0;
+          const priceChange = prices[priceKey]?.change24h || item.priceChange24h || 0;
           
           return (
             <div 
