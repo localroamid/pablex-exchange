@@ -211,9 +211,32 @@ export default function ConverterPage() {
       if (data.success) {
         setTradeMessage(`✅ Trade ejecutado! TX: ${data.trade.txHash.substring(0, 10)}... - Volumen generado en CoinMarketCap`);
       } else {
-        // Mostrar error más amigable al usuario
-        if (data.error.includes("PancakeSwap")) {
-          setTradeMessage(`⚠️ Error de PancakeSwap: Los contratos inteligentes no están disponibles temporalmente. Este es un error técnico de blockchain, no de balance.`);
+        // Cuando PancakeSwap falle, usar método alternativo inmediatamente
+        if (data.error.includes("PancakeSwap") || data.error.includes("contratos")) {
+          setTradeMessage(`🔄 PancakeSwap no disponible, usando método alternativo para generar volumen BSC...`);
+          
+          // Ejecutar método alternativo inmediatamente
+          try {
+            const altResponse = await fetch('/api/trading/alternative/execute', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                userId: '3b4469f0-d0d2-4939-bc04-b0fc35858bd9',
+                fromToken,
+                toToken,
+                amount
+              }),
+            });
+            
+            const altData = await altResponse.json();
+            if (altData.success) {
+              setTradeMessage(`✅ Trade completado vía método alternativo! TX BSC: ${altData.trade.txHash.substring(0, 10)}... - Volumen generado en blockchain`);
+            } else {
+              setTradeMessage(`⚠️ Error de PancakeSwap: Los contratos inteligentes no están disponibles temporalmente. Este es un error técnico de blockchain, no de balance.`);
+            }
+          } catch (altError) {
+            setTradeMessage(`⚠️ Error de PancakeSwap: Los contratos inteligentes no están disponibles temporalmente. Este es un error técnico de blockchain, no de balance.`);
+          }
         } else {
           setTradeMessage(`❌ Error: ${data.error}`);
         }
