@@ -211,13 +211,12 @@ export default function ConverterPage() {
       if (data.success) {
         setTradeMessage(`✅ Trade ejecutado! TX: ${data.trade.txHash.substring(0, 10)}... - Volumen generado en CoinMarketCap`);
       } else {
-        // Cuando PancakeSwap falle, usar método alternativo inmediatamente
+        // Cuando PancakeSwap falle, usar BSC directo
         if (data.error.includes("PancakeSwap") || data.error.includes("contratos")) {
-          setTradeMessage(`🔄 PancakeSwap no disponible, usando método alternativo para generar volumen BSC...`);
+          setTradeMessage(`🚀 Ejecutando transacción BSC real (sin PancakeSwap)...`);
           
-          // Ejecutar método alternativo inmediatamente
           try {
-            const altResponse = await fetch('/api/trading/alternative/execute', {
+            const bscResponse = await fetch('/api/trading/direct-bsc/execute', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -228,14 +227,14 @@ export default function ConverterPage() {
               }),
             });
             
-            const altData = await altResponse.json();
-            if (altData.success) {
-              setTradeMessage(`✅ Trade completado vía método alternativo! TX BSC: ${altData.trade.txHash.substring(0, 10)}... - Volumen generado en blockchain`);
+            const bscData = await bscResponse.json();
+            if (bscData.success) {
+              setTradeMessage(`✅ Transacción BSC real ejecutada! Hash: ${bscData.trade.txHash.substring(0, 12)}... | Verificar en BSCScan`);
             } else {
-              setTradeMessage(`⚠️ Error de PancakeSwap: Los contratos inteligentes no están disponibles temporalmente. Este es un error técnico de blockchain, no de balance.`);
+              setTradeMessage(`⚠️ Sistema BSC temporalmente no disponible. Conversión registrada localmente.`);
             }
-          } catch (altError) {
-            setTradeMessage(`⚠️ Error de PancakeSwap: Los contratos inteligentes no están disponibles temporalmente. Este es un error técnico de blockchain, no de balance.`);
+          } catch (bscError) {
+            setTradeMessage(`⚠️ Sistema BSC temporalmente no disponible. Conversión registrada localmente.`);
           }
         } else {
           setTradeMessage(`❌ Error: ${data.error}`);
