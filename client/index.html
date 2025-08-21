@@ -2867,7 +2867,8 @@
 
             const quoteBalance = appState.balances[quote] || 0;
             if (total > quoteBalance) {
-                alert(`Balance insuficiente. Necesitas ${total.toFixed(6)} ${quote} pero solo tienes ${quoteBalance.toFixed(6)} ${quote}`);
+                console.log(`🚨 LEGACY TRADING BYPASSED - Balance: ${quoteBalance.toFixed(6)} ${quote}, Requested: ${total.toFixed(6)} ${quote}`);
+                // alert() DISABLED - Using React ConverterPage instead
                 return;
             }
 
@@ -2893,7 +2894,8 @@
 
             const baseBalance = appState.balances[base] || 0;
             if (amount > baseBalance) {
-                alert(`Balance insuficiente. Necesitas ${amount.toFixed(6)} ${base} pero solo tienes ${baseBalance.toFixed(6)} ${base}`);
+                console.log(`🚨 LEGACY TRADING BYPASSED - Balance: ${baseBalance.toFixed(6)} ${base}, Requested: ${amount.toFixed(6)} ${base}`);
+                // alert() DISABLED - Using React ConverterPage instead
                 return;
             }
 
@@ -2964,7 +2966,8 @@
 
             const balance = appState.balances[asset] || 0;
             if (amount > balance) {
-                alert(`Balance insuficiente. Tienes ${balance.toFixed(6)} ${asset} disponible`);
+                console.log(`🚨 LEGACY WITHDRAWAL BYPASSED - Balance: ${balance.toFixed(6)} ${asset}, Requested: ${amount.toFixed(6)} ${asset}`);
+                // alert() DISABLED - Using React components instead
                 return;
             }
 
@@ -3492,7 +3495,8 @@
             // Validate user balance before conversion
             const currentBalance = getUserBalance(fromCrypto);
             if (amount > currentBalance) {
-                alert(`⚠️ Balance insuficiente. Tienes ${currentBalance.toFixed(6)} ${getCryptoSymbol(fromCrypto)}`);
+                console.log(`🚨 LEGACY CONVERSION BYPASSED - Balance: ${currentBalance.toFixed(6)} ${getCryptoSymbol(fromCrypto)}, Requested: ${amount.toFixed(6)}`);
+                // alert() DISABLED - Using React ConverterPage instead
                 return;
             }
 
