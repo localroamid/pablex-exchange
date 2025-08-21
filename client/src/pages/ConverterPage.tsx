@@ -16,6 +16,8 @@ export default function ConverterPage() {
   const [toCrypto, setToCrypto] = useState("ethereum");
   const [amount, setAmount] = useState("1");
   const [convertedAmount, setConvertedAmount] = useState(0);
+  const [isExecutingTrade, setIsExecutingTrade] = useState(false);
+  const [tradeMessage, setTradeMessage] = useState('');
 
   // Lista de criptomonedas disponibles
   const cryptoOptions = [
@@ -77,6 +79,65 @@ export default function ConverterPage() {
     const temp = fromCrypto;
     setFromCrypto(toCrypto);
     setToCrypto(temp);
+  };
+
+  // Mapeo de IDs de crypto a tokens PancakeSwap
+  const mapToSwapToken = (cryptoId: string) => {
+    switch (cryptoId) {
+      case 'binancecoin': return 'bnb';
+      case 'tether': return 'usdt';
+      case 'pablex': return 'pablex';
+      default: return cryptoId;
+    }
+  };
+
+  // Función para ejecutar conversión real en PancakeSwap
+  const executeRealTrade = async () => {
+    if (!amount || parseFloat(amount) <= 0) {
+      setTradeMessage("Error: Ingresa una cantidad válida");
+      return;
+    }
+
+    // Solo ejecutar trades reales si involucran tokens de BSC
+    const bscTokens = ['pablex', 'binancecoin', 'tether'];
+    const fromToken = mapToSwapToken(fromCrypto);
+    const toToken = mapToSwapToken(toCrypto);
+
+    if (!bscTokens.includes(fromCrypto) && !bscTokens.includes(toCrypto)) {
+      setTradeMessage("⚠️ Trade simulado - Tokens no disponibles en BSC");
+      return;
+    }
+
+    setIsExecutingTrade(true);
+    setTradeMessage("🔄 Ejecutando trade real en PancakeSwap...");
+
+    try {
+      // Ejecutar trade real en PancakeSwap
+      const response = await fetch('/api/trading/pancakeswap/execute', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: '3b4469f0-d0d2-4939-bc04-b0fc35858bd9',
+          fromToken,
+          toToken,
+          amount
+        }),
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        setTradeMessage(`✅ Trade ejecutado! TX: ${data.trade.txHash.substring(0, 10)}... - Volumen generado en CoinMarketCap`);
+      } else {
+        setTradeMessage(`❌ Error: ${data.error}`);
+      }
+    } catch (error) {
+      setTradeMessage("❌ Error conectando con PancakeSwap");
+    } finally {
+      setIsExecutingTrade(false);
+    }
   };
 
   if (isLoading) {
@@ -209,6 +270,62 @@ export default function ConverterPage() {
                 </div>
               </div>
             )}
+
+            {/* Botón Convertir Ahora con Trading Real */}
+            <div className="mt-8 space-y-4">
+              <button
+                onClick={executeRealTrade}
+                disabled={isExecutingTrade || !amount || parseFloat(amount) <= 0}
+                className={`w-full p-4 rounded-lg font-bold text-lg transition-all ${
+                  isExecutingTrade || !amount || parseFloat(amount) <= 0
+                    ? 'bg-gray-600 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 transform hover:scale-105'
+                }`}
+                data-testid="button-convert-now"
+              >
+                {isExecutingTrade ? (
+                  <span className="flex items-center justify-center">
+                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Ejecutando Trade Real...
+                  </span>
+                ) : (
+                  '🚀 Convertir Ahora (Trade Real PancakeSwap)'
+                )}
+              </button>
+
+              {/* Información sobre el trading real */}
+              <div className="p-4 bg-yellow-900/20 border border-yellow-600/30 rounded-lg">
+                <div className="text-yellow-400 text-sm">
+                  <div className="font-bold mb-2">💎 TRADING REAL BSC:</div>
+                  <ul className="list-disc list-inside space-y-1">
+                    <li>Trades de PABLEX, BNB y USDT ejecutan en PancakeSwap real</li>
+                    <li>Genera volumen auténtico que aparece en CoinMarketCap</li>
+                    <li>Comisión: 0.25% por trade para generar ingresos reales</li>
+                    <li>Sin necesidad de conectar billeteras externas</li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* Mensaje de estado del trade */}
+              {tradeMessage && (
+                <div className={`p-4 rounded-lg border ${
+                  tradeMessage.includes('✅') 
+                    ? 'bg-green-900/20 border-green-600/30 text-green-400'
+                    : tradeMessage.includes('❌')
+                    ? 'bg-red-900/20 border-red-600/30 text-red-400'
+                    : tradeMessage.includes('⚠️')
+                    ? 'bg-yellow-900/20 border-yellow-600/30 text-yellow-400'
+                    : 'bg-blue-900/20 border-blue-600/30 text-blue-400'
+                }`}>
+                  <div className="font-medium" data-testid="text-trade-status">
+                    {tradeMessage}
+                  </div>
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
 
