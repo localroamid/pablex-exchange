@@ -174,7 +174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         return {
           cryptoId: item.cryptoId,
-          balance: item.balance,
+          balance: parseFloat(item.balance), // Convertir string a número
           currentPrice: priceData?.price || fallbackData.price,
           priceChange24h: priceData?.change24h || fallbackData.change24h,
           updatedAt: item.updatedAt
