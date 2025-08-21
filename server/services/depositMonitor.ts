@@ -111,6 +111,10 @@ class DepositMonitor {
       }
 
       // Procesar transacciones encontradas
+      if (transactions.length > 0) {
+        console.log(`🔍 Encontradas ${transactions.length} transacciones para ${address} (${crypto_id.toUpperCase()})`);
+      }
+      
       for (const tx of transactions) {
         await this.processTransaction(tx, user_id, crypto_id, address_id, address);
       }
