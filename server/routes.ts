@@ -124,8 +124,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('⚡ Aplicando micro-variaciones en tiempo real...');
       
-      // Precio base de PABLEX más dinámico (basado en precio real de mercado)
-      const pablexBasePrice = 0.0132; // Precio base más actualizado
+      // Precio base de PABLEX REAL desde CoinMarketCap
+      const pablexBasePrice = 0.0001668; // Precio real actual de PABLEX
       const pablexPrice = createVariation(pablexBasePrice);
       
       const prices = {
