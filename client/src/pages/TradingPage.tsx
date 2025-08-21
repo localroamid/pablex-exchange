@@ -30,6 +30,7 @@ export default function TradingPage() {
   const [prices, setPrices] = useState<Prices>({});
   const [portfolios, setPortfolios] = useState<any[]>([]);
   const [commission, setCommission] = useState<any>(null);
+  const [lastUpdate, setLastUpdate] = useState<number>(Date.now());
 
   const cryptos = [
     { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC' },
@@ -53,9 +54,16 @@ export default function TradingPage() {
   const loadPrices = async () => {
     try {
       console.log('🔄 Actualizando precios desde CoinGecko...');
-      const pricesRes = await fetch('/api/prices', { cache: 'no-cache' });
+      const pricesRes = await fetch('/api/prices', { 
+        cache: 'no-cache',
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
+      });
       const newPrices = await pricesRes.json();
       setPrices(newPrices);
+      setLastUpdate(Date.now());
       console.log('✅ Precios actualizados');
     } catch (error) {
       console.error('Error loading prices:', error);
@@ -397,7 +405,7 @@ export default function TradingPage() {
               marginBottom: '20px'
             }}>
               <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '20px' }}>
-                💰 Precios
+                💰 Precios <span style={{ fontSize: '12px', color: '#10b981' }}>●</span>
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {cryptos.map(crypto => {
@@ -415,14 +423,14 @@ export default function TradingPage() {
                         <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0' }}>{crypto.name}</p>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <p style={{ fontWeight: '500', margin: '0' }}>
+                        <p style={{ fontWeight: '500', margin: '0' }} key={`price-${crypto.id}-${price.price}`}>
                           ${price.price.toFixed(crypto.id === 'pablex' ? 6 : 2)}
                         </p>
                         <p style={{
                           fontSize: '12px',
                           color: price.change24h >= 0 ? '#10b981' : '#ef4444',
                           margin: '0'
-                        }}>
+                        }} key={`change-${crypto.id}-${price.change24h}`}>
                           {price.change24h >= 0 ? '+' : ''}{price.change24h.toFixed(2)}%
                         </p>
                       </div>
