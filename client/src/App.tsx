@@ -3,6 +3,7 @@ import { Router, Route, useLocation, Link } from 'wouter';
 import TradingPage from './pages/TradingPage';
 import ConverterPage from './pages/ConverterPage';
 import TestConverter from './pages/TestConverter';
+import SimpleConverter from './pages/SimpleConverter';
 import PancakeSwapTrading from '../pages/PancakeSwapTrading';
 import Portfolio from './components/Portfolio';
 
@@ -85,7 +86,7 @@ function AppContent() {
 
       {/* Rutas */}
       <Route path="/" component={TradingPage} />
-      <Route path="/convertidor" component={TestConverter} />
+      <Route path="/convertidor" component={SimpleConverter} />
       <Route path="/convertidor-full" component={ConverterPage} />
       <Route path="/pancakeswap" component={PancakeSwapTrading} />
       <Route path="/portfolio">
