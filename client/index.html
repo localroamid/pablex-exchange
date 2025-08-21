@@ -2896,18 +2896,14 @@
             if (view === 'deposit') {
                 displayDepositInstructions();
             } else if (view === 'converter') {
-                console.log('🔄 Entrando a convertidor, actualizando balance...');
                 // Actualizar balance inicial del convertidor
                 setTimeout(() => {
                     const fromCrypto = document.getElementById('fromCrypto');
                     if (fromCrypto) {
-                        console.log('🎯 Elemento fromCrypto encontrado, valor:', fromCrypto.value);
                         updateConversionBalance(fromCrypto.value);
                         updateConversionCalculation();
-                    } else {
-                        console.error('❌ No se encontró elemento fromCrypto');
                     }
-                }, 500); // Aumentar timeout
+                }, 500);
             }
 
             // Update withdrawal balances when switching to withdrawals
@@ -3939,28 +3935,22 @@
             return symbols[cryptoId] || cryptoId.toUpperCase();
         }
 
-        // Actualizar balance del convertidor - FUNCIÓN FALTANTE
+        // Actualizar balance del convertidor
         function updateConversionBalance(cryptoId) {
-            console.log('🔧 DEBUG updateConversionBalance llamada con:', cryptoId);
             const balanceElement = document.getElementById('fromBalance');
             
-            if (!balanceElement) {
-                console.error('❌ ERROR: No se encontró elemento fromBalance');
-                return;
-            }
+            if (!balanceElement) return;
             
             // Usar el API endpoint actual para obtener balances
             fetch('/api/portfolio')
                 .then(response => response.json())
                 .then(portfolio => {
-                    console.log('💰 Portfolio recibido:', portfolio);
                     const asset = portfolio.find(p => p.cryptoId === cryptoId);
                     const balance = asset ? asset.balance : 0;
-                    console.log(`💸 Balance encontrado para ${cryptoId}:`, balance);
                     balanceElement.textContent = `Balance: ${balance.toFixed(8)} ${getCryptoSymbol(cryptoId)}`;
                 })
                 .catch(error => {
-                    console.error('❌ Error getting balance:', error);
+                    console.error('Error getting balance:', error);
                     balanceElement.textContent = `Balance: 0.00 ${getCryptoSymbol(cryptoId)}`;
                 });
         }
