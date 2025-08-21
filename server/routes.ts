@@ -1885,13 +1885,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .insert(transactionsTable)
           .values({
             userId: userId,
-            type: 'real_swap',
-            amount: outputAmount.toString(),
-            cryptoId: toToken.toLowerCase(),
+            type: 'sell',
+            fromCryptoId: fromToken.toLowerCase(),
+            toCryptoId: toToken.toLowerCase(),
+            fromAmount: requiredAmount.toString(),
+            toAmount: outputAmount.toString(),
             status: 'completed',
             txHash: swapResult.txHash || '',
             commission: swapResult.commission || '0',
-            createdAt: new Date()
+            commissionRate: '0.0025' // 0.25%
           });
       });
 
