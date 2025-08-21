@@ -26,9 +26,19 @@ export default function ConverterPage() {
     refetchInterval: 1000, // Actualizar cada segundo
   });
 
+  // Mapeo de IDs del frontend a IDs de la base de datos
+  const mapToPortfolioId = (frontendId: string) => {
+    switch (frontendId) {
+      case 'tether': return 'usdt';
+      case 'binancecoin': return 'bnb';
+      default: return frontendId;
+    }
+  };
+
   // Función para obtener balance del usuario
   const getUserBalance = (cryptoId: string) => {
-    const portfolioItem = portfolio.find((item: any) => item.cryptoId === cryptoId);
+    const portfolioId = mapToPortfolioId(cryptoId);
+    const portfolioItem = portfolio.find((item: any) => item.cryptoId === portfolioId);
     return portfolioItem ? parseFloat(portfolioItem.balance) : 0;
   };
 
