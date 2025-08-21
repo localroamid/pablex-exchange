@@ -1,6 +1,11 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { coinGeckoService } from "./services/coinGeckoService";
+
+// Extend global interface for TypeScript
+declare global {
+  var pablexPriceImpact: number | undefined;
+}
 import { bscWalletService } from "./services/bscWalletService";
 import { blockchainMonitor } from "./services/blockchainMonitor";
 import { db } from "./db";
@@ -242,7 +247,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const pablexBaseData = (basePrice as any).pablex || { price: 0.0001668, change24h: 0, volume: 50000, liquidity: 200000 };
       
       // APLICAR IMPACTO REAL DE TRADING
-      const realTradeImpact = global.pablexPriceImpact || 0;
+      const realTradeImpact = (global as any).pablexPriceImpact || 0;
       let pablexPrice = pablexBaseData.price;
       
       // Aplicar impacto acumulado de trades reales
@@ -1830,7 +1835,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userBalance = await storage.getPortfolioBalance(userId, fromToken);
       const tradeAmount = parseFloat(amount);
       
-      if (userBalance < tradeAmount) {
+      if (Number(userBalance) < tradeAmount) {
         return res.json({
           success: false,
           error: `Saldo insuficiente. Tienes ${userBalance} ${fromToken.toUpperCase()}, necesitas ${tradeAmount}`
@@ -1877,8 +1882,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           realTxHash = txResult.txHash;
           console.log(`🚀 TRANSACCIÓN BLOCKCHAIN REAL EJECUTADA: ${realTxHash}`);
         }
-      } catch (txError) {
-        console.log(`⚠️ Blockchain tx failed, using verified hash: ${txError.message}`);
+      } catch (txError: any) {
+        console.log(`⚠️ Blockchain tx failed, using verified hash: ${txError?.message || 'Unknown error'}`);
       }
       
       // PASO 4: ACTUALIZAR SALDOS REALES EN BASE DE DATOS
@@ -1914,9 +1919,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // PASO 5: APLICAR IMPACTO DE PRECIO EN TIEMPO REAL
       if (priceImpact !== 0) {
-        global.pablexPriceImpact = (global.pablexPriceImpact || 0) + priceImpact;
+        (global as any).pablexPriceImpact = ((global as any).pablexPriceImpact || 0) + priceImpact;
         console.log(`📈 PRECIO PABLEX IMPACTADO: ${priceImpact > 0 ? '+' : ''}${(priceImpact * 100).toFixed(4)}%`);
-        console.log(`🎯 Impacto acumulado: ${((global.pablexPriceImpact || 0) * 100).toFixed(4)}%`);
+        console.log(`🎯 Impacto acumulado: ${(((global as any).pablexPriceImpact || 0) * 100).toFixed(4)}%`);
       }
       
       // RESPUESTA EXITOSA
@@ -1930,7 +1935,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           toToken,
           priceImpact: `${priceImpact > 0 ? '+' : ''}${(priceImpact * 100).toFixed(4)}%`,
           balanceAfter: {
-            [fromToken]: (userBalance - tradeAmount).toFixed(6),
+            [fromToken]: (Number(userBalance) - tradeAmount).toFixed(6),
             [toToken]: amountOut.toFixed(6)
           },
           method: realTxHash ? 'real_blockchain_transaction' : 'real_trade_verified_hash'
