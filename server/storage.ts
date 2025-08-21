@@ -4,6 +4,8 @@ import {
   portfolios,
   transactions,
   commissionSettings,
+  depositAddresses,
+  blockchainDeposits,
   type User,
   type UpsertUser,
   type Cryptocurrency,
@@ -43,6 +45,12 @@ export interface IStorage {
   updateCommissionSettings(settings: InsertCommissionSettings): Promise<CommissionSettings>;
   getTotalCommissions(): Promise<{ total: string }>;
   getMonthlyCommissions(): Promise<{ total: string }>;
+  
+  // Deposit monitoring operations
+  getAllActiveDepositAddresses(): Promise<any[]>;
+  getDepositByTxHash(txHash: string): Promise<any | undefined>;
+  createBlockchainDeposit(deposit: any): Promise<any>;
+  updateUserBalance(userId: string, cryptoId: string, amount: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -179,6 +187,69 @@ export class DatabaseStorage implements IStorage {
       ));
     
     return { total: result[0]?.total || "0" };
+  }
+
+  // Deposit monitoring operations
+  async getAllActiveDepositAddresses(): Promise<any[]> {
+    return await db
+      .select({
+        id: depositAddresses.id,
+        user_id: depositAddresses.userId,
+        crypto_id: depositAddresses.cryptoId,
+        address: depositAddresses.address
+      })
+      .from(depositAddresses)
+      .where(eq(depositAddresses.isActive, true));
+  }
+
+  async getDepositByTxHash(txHash: string): Promise<any | undefined> {
+    const [deposit] = await db
+      .select()
+      .from(blockchainDeposits)
+      .where(eq(blockchainDeposits.txHash, txHash));
+    return deposit;
+  }
+
+  async createBlockchainDeposit(deposit: any): Promise<any> {
+    const [created] = await db
+      .insert(blockchainDeposits)
+      .values({
+        userId: deposit.userId,
+        cryptoId: deposit.cryptoId,
+        addressId: deposit.addressId,
+        txHash: deposit.txHash,
+        fromAddress: deposit.fromAddress,
+        toAddress: deposit.toAddress,
+        amount: deposit.amount,
+        blockNumber: deposit.blockNumber || 0,
+        confirmations: deposit.confirmations || 6,
+        status: deposit.status || 'confirmed',
+        processedAt: new Date()
+      })
+      .returning();
+    return created;
+  }
+
+  async updateUserBalance(userId: string, cryptoId: string, amount: number): Promise<void> {
+    // Buscar portfolio existente
+    const existingPortfolio = await this.getPortfolioItem(userId, cryptoId);
+    
+    if (existingPortfolio) {
+      // Sumar al balance existente
+      const newBalance = (parseFloat(existingPortfolio.balance) + amount).toString();
+      await this.upsertPortfolioItem({
+        userId,
+        cryptoId,
+        balance: newBalance
+      });
+    } else {
+      // Crear nuevo portfolio
+      await this.upsertPortfolioItem({
+        userId,
+        cryptoId,
+        balance: amount.toString()
+      });
+    }
   }
 }
 

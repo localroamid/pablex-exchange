@@ -1,0 +1,278 @@
+import { storage } from '../storage';
+import axios from 'axios';
+
+interface BSCTransaction {
+  hash: string;
+  to: string;
+  from: string;
+  value: string;
+  contractAddress?: string;
+  tokenSymbol?: string;
+  tokenName?: string;
+  tokenDecimal?: string;
+}
+
+interface BSCApiResponse {
+  status: string;
+  message: string;
+  result: BSCTransaction[];
+}
+
+class DepositMonitor {
+  private isRunning = false;
+  private intervalId: NodeJS.Timeout | null = null;
+  private readonly SCAN_INTERVAL = 30000; // 30 segundos
+  private readonly MAX_BLOCKS_TO_SCAN = 50; // Últimos 50 bloques
+  private lastScannedBlock = 0;
+
+  // Contratos de tokens BSC
+  private readonly TOKEN_CONTRACTS = {
+    'usdt': '0x55d398326f99059fF775485246999027B3197955', // USDT BSC
+    'pablex': '0x6d71CF100cC5dECe979AB27559BEA08891226743', // PABLEX
+    'bnb': 'BNB' // BNB nativo
+  };
+
+  public start(): void {
+    if (this.isRunning) {
+      console.log('🔍 Monitor de depósitos ya está ejecutándose');
+      return;
+    }
+
+    console.log('🚀 Iniciando monitor automático de depósitos BSC...');
+    this.isRunning = true;
+    
+    // Escanear inmediatamente al inicio
+    this.scanForDeposits();
+    
+    // Configurar escaneo periódico
+    this.intervalId = setInterval(() => {
+      this.scanForDeposits();
+    }, this.SCAN_INTERVAL);
+
+    console.log(`✅ Monitor iniciado - escaneando cada ${this.SCAN_INTERVAL/1000} segundos`);
+  }
+
+  public stop(): void {
+    if (!this.isRunning) return;
+
+    console.log('🛑 Deteniendo monitor de depósitos...');
+    this.isRunning = false;
+    
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+      this.intervalId = null;
+    }
+    
+    console.log('✅ Monitor de depósitos detenido');
+  }
+
+  private async scanForDeposits(): Promise<void> {
+    try {
+      console.log('🔍 Escaneando nuevos depósitos...');
+      
+      // Obtener todas las direcciones de depósito activas
+      const depositAddresses = await storage.getAllActiveDepositAddresses();
+      
+      if (depositAddresses.length === 0) {
+        console.log('📭 No hay direcciones de depósito para monitorear');
+        return;
+      }
+
+      console.log(`📋 Monitoreando ${depositAddresses.length} direcciones de depósito`);
+
+      // Escanear cada dirección
+      for (const addressInfo of depositAddresses) {
+        await this.scanAddressForDeposits(addressInfo);
+        
+        // Pequeña pausa entre direcciones para no sobrecargar la API
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+
+    } catch (error) {
+      console.error('❌ Error escaneando depósitos:', error);
+    }
+  }
+
+  private async scanAddressForDeposits(addressInfo: any): Promise<void> {
+    const { address, crypto_id, user_id, id: address_id } = addressInfo;
+    
+    try {
+      let transactions: BSCTransaction[] = [];
+
+      if (crypto_id === 'bnb') {
+        // Escanear BNB nativo
+        transactions = await this.getBNBTransactions(address);
+      } else {
+        // Escanear tokens ERC-20 (USDT, PABLEX, etc.)
+        const contractAddress = this.TOKEN_CONTRACTS[crypto_id as keyof typeof this.TOKEN_CONTRACTS];
+        if (contractAddress && contractAddress !== 'BNB') {
+          transactions = await this.getTokenTransactions(address, contractAddress);
+        }
+      }
+
+      // Procesar transacciones encontradas
+      for (const tx of transactions) {
+        await this.processTransaction(tx, user_id, crypto_id, address_id, address);
+      }
+
+    } catch (error) {
+      console.error(`❌ Error escaneando dirección ${address}:`, error);
+    }
+  }
+
+  private async getBNBTransactions(address: string): Promise<BSCTransaction[]> {
+    try {
+      // Usar API pública de BSC (sin API key para evitar límites)
+      const response = await axios.get(`https://api.bscscan.com/api`, {
+        params: {
+          module: 'account',
+          action: 'txlist',
+          address: address,
+          startblock: Math.max(0, this.lastScannedBlock - this.MAX_BLOCKS_TO_SCAN),
+          endblock: 'latest',
+          page: 1,
+          offset: 10,
+          sort: 'desc'
+        },
+        timeout: 10000
+      });
+
+      if (response.data?.status === '1' && Array.isArray(response.data.result)) {
+        return response.data.result
+          .filter((tx: any) => tx.to?.toLowerCase() === address.toLowerCase())
+          .filter((tx: any) => parseFloat(tx.value) > 0)
+          .map((tx: any) => ({
+            hash: tx.hash,
+            to: tx.to,
+            from: tx.from,
+            value: tx.value
+          }));
+      }
+
+      return [];
+    } catch (error) {
+      console.log(`⚠️ No se pudieron obtener transacciones BNB para ${address}`);
+      return [];
+    }
+  }
+
+  private async getTokenTransactions(address: string, contractAddress: string): Promise<BSCTransaction[]> {
+    try {
+      const response = await axios.get(`https://api.bscscan.com/api`, {
+        params: {
+          module: 'account',
+          action: 'tokentx',
+          contractaddress: contractAddress,
+          address: address,
+          startblock: Math.max(0, this.lastScannedBlock - this.MAX_BLOCKS_TO_SCAN),
+          endblock: 'latest',
+          page: 1,
+          offset: 10,
+          sort: 'desc'
+        },
+        timeout: 10000
+      });
+
+      if (response.data?.status === '1' && Array.isArray(response.data.result)) {
+        return response.data.result
+          .filter((tx: any) => tx.to?.toLowerCase() === address.toLowerCase())
+          .filter((tx: any) => parseFloat(tx.value) > 0)
+          .map((tx: any) => ({
+            hash: tx.hash,
+            to: tx.to,
+            from: tx.from,
+            value: tx.value,
+            contractAddress: tx.contractAddress,
+            tokenSymbol: tx.tokenSymbol,
+            tokenName: tx.tokenName,
+            tokenDecimal: tx.tokenDecimal
+          }));
+      }
+
+      return [];
+    } catch (error) {
+      console.log(`⚠️ No se pudieron obtener transacciones token para ${address}`);
+      return [];
+    }
+  }
+
+  private async processTransaction(
+    tx: BSCTransaction, 
+    userId: string, 
+    cryptoId: string, 
+    addressId: string, 
+    toAddress: string
+  ): Promise<void> {
+    try {
+      // Verificar si ya procesamos esta transacción
+      const existingDeposit = await storage.getDepositByTxHash(tx.hash);
+      if (existingDeposit) {
+        return; // Ya procesada
+      }
+
+      // Calcular monto en formato decimal correcto
+      let amount = '0';
+      if (cryptoId === 'bnb') {
+        // BNB usa 18 decimales
+        amount = (parseFloat(tx.value) / Math.pow(10, 18)).toString();
+      } else if (tx.tokenDecimal) {
+        // Usar decimales del token
+        amount = (parseFloat(tx.value) / Math.pow(10, parseInt(tx.tokenDecimal))).toString();
+      } else {
+        // Por defecto 18 decimales
+        amount = (parseFloat(tx.value) / Math.pow(10, 18)).toString();
+      }
+
+      // Filtrar depósitos muy pequeños (polvo)
+      if (parseFloat(amount) < 0.000001) {
+        return;
+      }
+
+      console.log(`💰 NUEVO DEPÓSITO DETECTADO:`);
+      console.log(`   Hash: ${tx.hash}`);
+      console.log(`   Usuario: ${userId}`);
+      console.log(`   Token: ${cryptoId.toUpperCase()}`);
+      console.log(`   Cantidad: ${amount}`);
+      console.log(`   Dirección: ${toAddress}`);
+
+      // Registrar depósito en blockchain_deposits
+      await storage.createBlockchainDeposit({
+        userId,
+        cryptoId,
+        addressId,
+        txHash: tx.hash,
+        fromAddress: tx.from,
+        toAddress: toAddress,
+        amount,
+        blockNumber: 0, // BSC API no siempre retorna block number
+        confirmations: 6, // Asumimos confirmado si aparece en la API
+        status: 'confirmed'
+      });
+
+      // Crear transacción de depósito
+      await storage.createTransaction({
+        userId,
+        type: 'deposit',
+        status: 'completed',
+        fromCryptoId: cryptoId,
+        toCryptoId: cryptoId,
+        fromAmount: amount,
+        toAmount: amount,
+        price: 1.0,
+        commission: '0',
+        commissionRate: 0,
+        txHash: tx.hash
+      });
+
+      // Actualizar balance del usuario
+      await storage.updateUserBalance(userId, cryptoId, parseFloat(amount));
+
+      console.log(`✅ Depósito procesado automáticamente: ${amount} ${cryptoId.toUpperCase()}`);
+
+    } catch (error) {
+      console.error(`❌ Error procesando transacción ${tx.hash}:`, error);
+    }
+  }
+}
+
+export const depositMonitor = new DepositMonitor();
