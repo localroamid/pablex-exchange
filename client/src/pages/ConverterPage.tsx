@@ -54,7 +54,19 @@ export default function ConverterPage() {
   const hasInsufficientBalance = () => {
     const userBalance = getUserBalance(fromCrypto);
     const requestedAmount = parseFloat(amount) || 0;
-    return requestedAmount > userBalance;
+    const insufficient = requestedAmount > userBalance;
+    
+    // Log temporal para debug del balance
+    if (fromCrypto === 'tether' && amount) {
+      console.log('💰 Balance Check:', {
+        userBalance,
+        requestedAmount,
+        insufficient,
+        amount
+      });
+    }
+    
+    return insufficient;
   };
 
   // Lista de criptomonedas disponibles
