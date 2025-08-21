@@ -436,6 +436,180 @@
             text-align: center;
         }
 
+        /* Converter Styles */
+        .converter-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .converter-card {
+            background: #181a20;
+            border-radius: 8px;
+            padding: 24px;
+            border: 1px solid #2b3139;
+        }
+
+        .converter-form {
+            margin-top: 16px;
+        }
+
+        .converter-row {
+            display: grid;
+            grid-template-columns: 2fr auto 2fr;
+            gap: 16px;
+            align-items: end;
+            margin-bottom: 16px;
+        }
+
+        .converter-input {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .converter-input label {
+            color: #848e9c;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .converter-input select,
+        .converter-input input {
+            background: #2b3139;
+            border: 1px solid #474d57;
+            border-radius: 4px;
+            padding: 12px;
+            color: #eaecef;
+            font-size: 14px;
+        }
+
+        .converter-input input {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .converter-result {
+            background: #2b3139;
+            border: 1px solid #474d57;
+            border-radius: 4px;
+            padding: 12px;
+            color: #0ecb81;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .converter-price {
+            color: #848e9c;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 4px;
+        }
+
+        .converter-swap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .swap-button {
+            background: #f0b90b;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: #0b0e11;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .swap-button:hover {
+            background: #fcc84b;
+            transform: rotate(180deg);
+        }
+
+        .conversion-summary {
+            background: #2b3139;
+            border-radius: 4px;
+            padding: 12px;
+            text-align: center;
+            color: #848e9c;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .converter-prices {
+            background: #181a20;
+            border-radius: 8px;
+            padding: 24px;
+            border: 1px solid #2b3139;
+        }
+
+        .prices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .price-card {
+            background: #2b3139;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .price-card:hover {
+            background: #343a46;
+        }
+
+        .price-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .price-name {
+            color: #eaecef;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .price-symbol {
+            color: #848e9c;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .price-value {
+            color: #f0b90b;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .price-change {
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .converter-row {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .converter-swap {
+                order: 3;
+            }
+            
+            .prices-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+
         /* Trading Styles */
         .trading-container {
             display: grid;
@@ -927,6 +1101,7 @@
             <nav class="nav-menu" id="navMenu" style="display: none;">
                 <a href="#" class="nav-item" onclick="switchView('portfolio')">Portfolio</a>
                 <a href="#" class="nav-item" onclick="switchView('trading')">Trading</a>
+                <a href="#" class="nav-item" onclick="switchView('converter')">💱 Convertidor</a>
                 <a href="#" class="nav-item" onclick="switchView('withdrawals')">Retiros</a>
                 <a href="#" class="nav-item" onclick="switchView('transactions')">Transacciones</a>
             </nav>
@@ -1141,6 +1316,106 @@
                                 <h4>Red</h4>
                                 <p>Binance Smart Chain (BSC)</p>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Converter Section -->
+        <div id="converter" class="section">
+            <div class="section-header">
+                <h2>💱 Convertidor de Criptomonedas</h2>
+                <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    TIEMPO REAL
+                </div>
+            </div>
+
+            <div class="converter-container">
+                <div class="converter-card">
+                    <h3>🔄 Convertir Criptomonedas</h3>
+                    <div class="converter-form">
+                        <div class="converter-row">
+                            <div class="converter-input">
+                                <label>Desde</label>
+                                <select id="converterFrom" onchange="updateConversion()">
+                                    <option value="bitcoin">₿ Bitcoin (BTC)</option>
+                                    <option value="ethereum">Ξ Ethereum (ETH)</option>
+                                    <option value="binancecoin">B BNB (BNB)</option>
+                                    <option value="tether">₮ Tether (USDT)</option>
+                                    <option value="pablex">🪙 PABLEX (PABLEX)</option>
+                                </select>
+                                <input type="number" id="converterAmount" placeholder="1.0" step="0.000001" onchange="updateConversion()">
+                                <div class="converter-price" id="converterFromPrice">$0.00</div>
+                            </div>
+                            
+                            <div class="converter-swap">
+                                <button class="swap-button" onclick="swapConverter()">⇄</button>
+                            </div>
+                            
+                            <div class="converter-input">
+                                <label>A</label>
+                                <select id="converterTo" onchange="updateConversion()">
+                                    <option value="ethereum">Ξ Ethereum (ETH)</option>
+                                    <option value="bitcoin">₿ Bitcoin (BTC)</option>
+                                    <option value="binancecoin">B BNB (BNB)</option>
+                                    <option value="tether">₮ Tether (USDT)</option>
+                                    <option value="pablex">🪙 PABLEX (PABLEX)</option>
+                                </select>
+                                <div class="converter-result" id="converterResult">0.000000</div>
+                                <div class="converter-price" id="converterToPrice">$0.00</div>
+                            </div>
+                        </div>
+                        
+                        <div class="conversion-summary" id="conversionSummary">
+                            1 BTC = 0.000000 ETH
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prices Grid -->
+                <div class="converter-prices">
+                    <h3>📊 Precios en Tiempo Real</h3>
+                    <div class="prices-grid">
+                        <div class="price-card" id="priceCardBitcoin">
+                            <div class="price-icon">₿</div>
+                            <div class="price-name">Bitcoin</div>
+                            <div class="price-symbol">BTC</div>
+                            <div class="price-value" id="priceBitcoin">$0.00</div>
+                            <div class="price-change" id="changeBitcoin">+0.00%</div>
+                        </div>
+                        
+                        <div class="price-card" id="priceCardEthereum">
+                            <div class="price-icon">Ξ</div>
+                            <div class="price-name">Ethereum</div>
+                            <div class="price-symbol">ETH</div>
+                            <div class="price-value" id="priceEthereum">$0.00</div>
+                            <div class="price-change" id="changeEthereum">+0.00%</div>
+                        </div>
+                        
+                        <div class="price-card" id="priceCardBnb">
+                            <div class="price-icon">B</div>
+                            <div class="price-name">BNB</div>
+                            <div class="price-symbol">BNB</div>
+                            <div class="price-value" id="priceBnb">$0.00</div>
+                            <div class="price-change" id="changeBnb">+0.00%</div>
+                        </div>
+                        
+                        <div class="price-card" id="priceCardTether">
+                            <div class="price-icon">₮</div>
+                            <div class="price-name">Tether</div>
+                            <div class="price-symbol">USDT</div>
+                            <div class="price-value" id="priceTether">$0.00</div>
+                            <div class="price-change" id="changeTether">+0.00%</div>
+                        </div>
+                        
+                        <div class="price-card" id="priceCardPablex">
+                            <div class="price-icon">🪙</div>
+                            <div class="price-name">PABLEX</div>
+                            <div class="price-symbol">PABLEX</div>
+                            <div class="price-value" id="pricePablex">$0.000000</div>
+                            <div class="price-change" id="changePablex">+0.00%</div>
                         </div>
                     </div>
                 </div>
@@ -2189,8 +2464,134 @@
                     setupWithdrawalCalculations();
                     updateWithdrawalBalance();
                 }
+                if (document.getElementById('converterAmount')) {
+                    updateConversion();
+                    updateConverterPrices();
+                }
             }, 1000);
         });
+
+        // Converter Functions
+        function updateConversion() {
+            const fromCrypto = document.getElementById('converterFrom')?.value;
+            const toCrypto = document.getElementById('converterTo')?.value;
+            const amount = parseFloat(document.getElementById('converterAmount')?.value) || 1;
+            
+            if (!fromCrypto || !toCrypto) return;
+            
+            const fromPrice = getPrice(fromCrypto) || 0;
+            const toPrice = getPrice(toCrypto) || 0;
+            
+            // Update price displays
+            const fromPriceEl = document.getElementById('converterFromPrice');
+            const toPriceEl = document.getElementById('converterToPrice');
+            if (fromPriceEl) fromPriceEl.textContent = `$${formatConverterPrice(fromPrice)}`;
+            if (toPriceEl) toPriceEl.textContent = `$${formatConverterPrice(toPrice)}`;
+            
+            // Calculate conversion
+            let result = 0;
+            if (fromPrice > 0 && toPrice > 0) {
+                const usdValue = amount * fromPrice;
+                result = usdValue / toPrice;
+            }
+            
+            // Update result
+            const resultEl = document.getElementById('converterResult');
+            if (resultEl) resultEl.textContent = formatConverterAmount(result);
+            
+            // Update summary
+            const summaryEl = document.getElementById('conversionSummary');
+            if (summaryEl) {
+                const fromSymbol = getCryptoSymbol(fromCrypto);
+                const toSymbol = getCryptoSymbol(toCrypto);
+                const rate = fromPrice > 0 && toPrice > 0 ? (1 * fromPrice) / toPrice : 0;
+                summaryEl.textContent = `1 ${fromSymbol} = ${formatConverterAmount(rate)} ${toSymbol}`;
+            }
+        }
+
+        function swapConverter() {
+            const fromSelect = document.getElementById('converterFrom');
+            const toSelect = document.getElementById('converterTo');
+            
+            if (fromSelect && toSelect) {
+                const tempValue = fromSelect.value;
+                fromSelect.value = toSelect.value;
+                toSelect.value = tempValue;
+                updateConversion();
+            }
+        }
+
+        function getCryptoSymbol(cryptoId) {
+            const symbols = {
+                'bitcoin': 'BTC',
+                'ethereum': 'ETH',
+                'binancecoin': 'BNB',
+                'tether': 'USDT',
+                'pablex': 'PABLEX'
+            };
+            return symbols[cryptoId] || cryptoId.toUpperCase();
+        }
+
+        function formatConverterPrice(price) {
+            if (price < 0.01) {
+                return price.toFixed(6);
+            } else if (price < 1) {
+                return price.toFixed(4);
+            } else {
+                return price.toFixed(2);
+            }
+        }
+
+        function formatConverterAmount(amount) {
+            if (amount < 0.000001) {
+                return amount.toExponential(2);
+            } else if (amount < 0.01) {
+                return amount.toFixed(6);
+            } else if (amount < 1) {
+                return amount.toFixed(4);
+            } else {
+                return amount.toFixed(2);
+            }
+        }
+
+        function updateConverterPrices() {
+            // Update individual price cards
+            const priceUpdates = [
+                { id: 'priceBitcoin', changeId: 'changeBitcoin', cryptoId: 'bitcoin' },
+                { id: 'priceEthereum', changeId: 'changeEthereum', cryptoId: 'ethereum' },
+                { id: 'priceBnb', changeId: 'changeBnb', cryptoId: 'binancecoin' },
+                { id: 'priceTether', changeId: 'changeTether', cryptoId: 'tether' },
+                { id: 'pricePablex', changeId: 'changePablex', cryptoId: 'pablex' }
+            ];
+
+            priceUpdates.forEach(({ id, changeId, cryptoId }) => {
+                const priceEl = document.getElementById(id);
+                const changeEl = document.getElementById(changeId);
+                
+                if (priceEl) {
+                    const price = getPrice(cryptoId) || 0;
+                    priceEl.textContent = `$${formatConverterPrice(price)}`;
+                }
+                
+                if (changeEl) {
+                    const change = getPriceChange(cryptoId) || 0;
+                    changeEl.textContent = `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
+                    changeEl.style.color = change >= 0 ? '#0ecb81' : '#f84960';
+                }
+            });
+
+            // Update converter if it's visible
+            if (document.getElementById('converter')?.style.display !== 'none') {
+                updateConversion();
+            }
+        }
+
+        function getPriceChange(cryptoId) {
+            if (appState.realPrices && appState.realPrices[cryptoId]) {
+                return appState.realPrices[cryptoId].change24h || 0;
+            }
+            return 0;
+        }
 
         // Auto-refresh user data every 5 seconds para tiempo real
         setInterval(() => {
@@ -2199,6 +2600,7 @@
                 if (document.getElementById('selectedPair')) {
                     updateTradingBalances();
                 }
+                updateConverterPrices(); // Actualizar precios del convertidor
             }
         }, 5000);
     </script>
