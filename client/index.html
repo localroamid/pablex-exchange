@@ -239,6 +239,45 @@
             min-height: 16px;
         }
 
+        .converter-access {
+            background: linear-gradient(135deg, #f0b90b, #fcc84b);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            color: #0b0e11;
+        }
+
+        .converter-access h4 {
+            color: #0b0e11;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .converter-access p {
+            color: #2b2b2b;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .converter-button {
+            background: #0b0e11;
+            color: #f0b90b;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .converter-button:hover {
+            background: #1a1f26;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(240, 185, 11, 0.3);
+        }
+
         .auth-features {
             background: #1e2329;
             padding: 16px;
@@ -1164,6 +1203,15 @@
                     <div id="registerError" class="error-message"></div>
                 </div>
                 
+                <!-- Convertidor Access -->
+                <div class="converter-access">
+                    <h4>💱 Convertidor de Criptomonedas</h4>
+                    <p>Convierte entre Bitcoin, Ethereum, BNB, USDT y PABLEX con precios en tiempo real</p>
+                    <button class="converter-button" onclick="switchView('converter'); document.getElementById('navMenu').style.display = 'flex';">
+                        💱 Abrir Convertidor
+                    </button>
+                </div>
+
                 <div class="auth-features">
                     <h4>🔒 Características de Seguridad:</h4>
                     <ul>
