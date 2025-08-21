@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-export default function SimpleConverter() {
+function SimpleConverter() {
   const [amount, setAmount] = useState("5");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -147,3 +147,5 @@ export default function SimpleConverter() {
     </div>
   );
 }
+
+export default SimpleConverter;
