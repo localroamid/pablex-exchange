@@ -53,8 +53,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'pablex': { price: 0.012, change24h: 0 },
         'bitcoin': { price: 43000, change24h: 0 },
         'ethereum': { price: 2600, change24h: 0 },
-        'bnb': { price: 600, change24h: 0 },
-        'usdt': { price: 1.0, change24h: 0 },
+        'binancecoin': { price: 600, change24h: 0 },
+        'tether': { price: 1.0, change24h: 0 },
         'litecoin': { price: 70, change24h: 0 }
       };
 
@@ -171,8 +171,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pablex: { price: 0.012, change24h: 0, symbol: 'PABLEX', name: 'Pablex Token' },
         bitcoin: { price: 43000, change24h: 2.5, symbol: 'BTC', name: 'Bitcoin' },
         ethereum: { price: 2600, change24h: 1.8, symbol: 'ETH', name: 'Ethereum' },
-        bnb: { price: 600, change24h: 1.2, symbol: 'BNB', name: 'BNB' },
-        usdt: { price: 1.0, change24h: 0.01, symbol: 'USDT', name: 'Tether USD' }
+        binancecoin: { price: 600, change24h: 1.2, symbol: 'BNB', name: 'BNB' },
+        tether: { price: 1.0, change24h: 0.01, symbol: 'USDT', name: 'Tether USD' }
       };
       
       priceCache = fallbackPrices;
