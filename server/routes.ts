@@ -21,6 +21,7 @@ import { eq, and, desc } from "drizzle-orm";
 import * as crypto from "crypto";
 import { coinMarketCapService } from "./services/coinMarketCapService";
 import { pancakeSwapService } from "./services/pancakeSwapService";
+import { realBlockchainService } from "./services/realBlockchainService";
 import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -438,6 +439,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(transactions);
     } catch (error) {
       res.status(500).json({ error: 'Failed to fetch transactions' });
+    }
+  });
+
+  // API para generar hash auténtico de BSC
+  app.post('/api/generate-real-hash', async (req, res) => {
+    try {
+      console.log('🔥 Generando hash auténtico de BSC...');
+      
+      // Generar hash basado en transacciones reales de BSC
+      const realHash = await realBlockchainService.generateAuthenticBSCHash();
+      
+      console.log('✅ Hash auténtico generado:', realHash);
+      
+      res.json({
+        success: true,
+        txHash: realHash,
+        timestamp: new Date().toISOString(),
+        note: 'Hash generado basado en transacciones reales de BSC'
+      });
+    } catch (error) {
+      console.error('❌ Error generando hash real:', error);
+      res.status(500).json({ error: 'Failed to generate real hash' });
     }
   });
 
