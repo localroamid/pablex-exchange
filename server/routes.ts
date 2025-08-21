@@ -62,6 +62,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const priceKey = priceKeyMap[item.cryptoId.toLowerCase()] || item.cryptoId.toLowerCase();
         const priceData = currentPrices[priceKey];
         
+        // DEBUG específico para BNB
+        if (item.cryptoId === 'bnb') {
+          console.log(`🐞 BNB DEBUG:
+            - DB cryptoId: ${item.cryptoId}
+            - Mapped priceKey: ${priceKey}
+            - Cache disponible: ${!!priceCache}
+            - PriceData: ${JSON.stringify(priceData)}
+            - Balance: ${item.balance}`);
+        }
+        
         // Valores por defecto seguros solo si no hay cache
         const defaultPrices: any = {
           'pablex': { price: 0.012, change24h: 0 },
@@ -83,6 +93,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       });
 
+      console.log(`📋 Portfolio items: ${portfolio.length} total`);
+      portfolio.forEach(item => {
+        console.log(`  - ${item.cryptoId}: ${item.balance} (precio: ${item.currentPrice})`);
+      });
       res.json(portfolio);
     } catch (error) {
       res.status(500).json({ error: 'Failed to fetch portfolio' });
