@@ -19,6 +19,60 @@ export default function ConverterPage() {
   const [convertedAmount, setConvertedAmount] = useState(0);
   const [isExecutingTrade, setIsExecutingTrade] = useState(false);
   const [tradeMessage, setTradeMessage] = useState('');
+  const [executingTrade, setExecutingTrade] = useState(false);
+
+  // Función para ejecutar trade real que descuenta saldo
+  const executeTrade = async () => {
+    if (parseFloat(amount) <= 0) {
+      setTradeMessage("❌ Ingresa una cantidad válida");
+      return;
+    }
+
+    const currentUserBalance = getUserBalance(fromCrypto);
+    if (parseFloat(amount) > currentUserBalance) {
+      setTradeMessage(`❌ Balance insuficiente: Tienes ${currentUserBalance.toFixed(6)} ${cryptoOptions.find(c => c.id === fromCrypto)?.symbol}, necesitas ${amount}`);
+      return;
+    }
+
+    setExecutingTrade(true);
+    setTradeMessage("💰 Ejecutando trade real con deducción de saldo...");
+
+    try {
+      const response = await fetch('/api/trading/direct-bsc/execute', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: '3b4469f0-d0d2-4939-bc04-b0fc35858bd9',
+          fromToken: mapToSwapToken(fromCrypto),
+          toToken: mapToSwapToken(toCrypto),
+          amount: amount
+        }),
+      });
+
+      const data = await response.json();
+      console.log('💸 Respuesta TRADE REAL:', data);
+
+      if (data.success && data.trade) {
+        const trade = data.trade;
+        setTradeMessage(
+          `✅ TRADE REAL COMPLETADO!\n` +
+          `🔗 TX Hash: ${trade.txHash.substring(0, 16)}...\n` +
+          `💰 Intercambio: ${trade.amountIn} ${trade.fromToken.toUpperCase()} → ${trade.amountOut} ${trade.toToken.toUpperCase()}\n` +
+          `📈 Impacto precio: ${trade.priceImpact || 'N/A'}\n` +
+          `🏦 Nuevo saldo descontado de tu cuenta\n` +
+          `⚡ Método: ${trade.method}\n` +
+          `🌟 ¡El precio de PABLEX se actualizó en tiempo real!`
+        );
+      } else {
+        setTradeMessage(`❌ Error en trade real: ${data.error}`);
+      }
+    } catch (error) {
+      console.error('❌ Error ejecutando trade real:', error);
+      setTradeMessage("❌ Error de conectividad en trade real");
+    } finally {
+      setExecutingTrade(false);
+    }
+  };
 
   // Cargar portfolio del usuario
   const { data: portfolio = [], isLoading: portfolioLoading } = useQuery({
