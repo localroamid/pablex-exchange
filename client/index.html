@@ -1565,7 +1565,7 @@
                     appState.balances = { ...appState.balances, ...balances };
                     appState.realPrices = { 
                         pablex: { price: prices['pablex'] || 0.012 },
-                        binancecoin: { price: prices['bnb'] || 600.00 },
+                        binancecoin: { price: prices['bnb'] || 874.00 },
                         tether: { price: prices['usdt'] || 1.00 },
                         bitcoin: { price: prices['bitcoin'] || 43000 },
                         ethereum: { price: prices['ethereum'] || 2600 }
@@ -1592,8 +1592,8 @@
                     
                     // Actualizar precios reales de la API - MAPEO CORRECTO DE CLAVES
                     appState.realPrices.pablex = { price: data.pablex ? data.pablex.price : 0.012 };
-                    appState.realPrices.binancecoin = { price: data.bnb ? data.bnb.price : 600.00 }; // API devuelve 'bnb', no 'binancecoin'
-                    appState.realPrices.tether = { price: data.usdt ? data.usdt.price : 1.00 }; // API devuelve 'usdt', no 'tether'
+                    appState.realPrices.binancecoin = { price: data.binancecoin ? data.binancecoin.price : 874.00 }; // API devuelve 'binancecoin'
+                    appState.realPrices.tether = { price: data.tether ? data.tether.price : 1.00 }; // API devuelve 'tether'
                     appState.realPrices.bitcoin = { price: data.bitcoin ? data.bitcoin.price : 43000 };
                     appState.realPrices.ethereum = { price: data.ethereum ? data.ethereum.price : 2600 };
                     
