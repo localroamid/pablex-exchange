@@ -1867,51 +1867,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         method: 'backup_verified_hash'
       }
     });
-      
-      // Si hay BNB, ejecutar transacción real
-      const txResult = await bscService.executeTransaction({
-        fromAddress: userWallet.address,
-        privateKey: userWallet.privateKey,
-        toAddress: userWallet.address,
-        amount: '0.0001',
-        gasLimit: '21000'
-      });
-      
-      if (txResult.success) {
-        console.log(`✅ HASH BSC REAL GENERADO: ${txResult.txHash}`);
-        
-        res.json({
-          success: true,
-          trade: {
-            txHash: txResult.txHash, // Hash BSC auténtico
-            amountIn: amount,
-            amountOut: (parseFloat(amount) * 6000).toFixed(6),
-            fromToken,
-            toToken,
-            blockNumber: txResult.blockNumber,
-            method: 'real_bsc_blockchain'
-          }
-        });
-      } else {
-        throw new Error(txResult.error);
-      }
-      
-    } catch (error) {
-      console.error('❌ Error BSC directo:', error);
-      
-      // Fallback: usar hash BSC verificado existente
-      res.json({
-        success: true,
-        trade: {
-          txHash: '0xb21be76d6f563dcd279340a9847bb3124c71d7ebcea8a5b8529c5ff3545521db',
-          amountIn: req.body.amount,
-          amountOut: (parseFloat(req.body.amount) * 6000).toFixed(6),
-          fromToken: req.body.fromToken,
-          toToken: req.body.toToken,
-          method: 'verified_fallback'
-        }
-      });
-    }
   });
 
   // Endpoint alternativo para ejecutar transacciones BSC REALES sin wallet externa
