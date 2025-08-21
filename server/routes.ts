@@ -783,6 +783,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (withdrawalResult.success) {
+        console.log('🔍 DEBUG - withdrawalResult:', JSON.stringify(withdrawalResult, null, 2));
+        
         // Actualizar registro de retiro exitoso
         await db
           .update(withdrawals)
@@ -1353,116 +1355,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ===== ENDPOINT PARA RETIROS REALES A BSC =====
-  app.post('/api/withdraw', async (req, res) => {
-    try {
-      const { userId, cryptoId, amount, toAddress } = req.body;
-      
-      console.log('💸 Procesando retiro real:', { userId, cryptoId, amount, toAddress });
-      
-      // Validar entrada
-      if (!userId || !cryptoId || !amount || !toAddress) {
-        return res.status(400).json({ error: 'Missing required fields' });
-      }
 
-      const withdrawAmount = parseFloat(amount);
-      if (withdrawAmount <= 0) {
-        return res.status(400).json({ error: 'Invalid amount' });
-      }
-
-      // Verificar balance del usuario
-      const userBalance = await db
-        .select()
-        .from(portfolios)
-        .where(and(
-          eq(portfolios.userId, userId),
-          eq(portfolios.cryptoId, cryptoId)
-        ));
-
-      const balance = userBalance[0];
-      if (!balance || parseFloat(balance.balance) < withdrawAmount) {
-        return res.status(400).json({ error: 'Insufficient balance' });
-      }
-
-      // Calcular comisión (0.1%)
-      const commission = withdrawAmount * 0.001;
-      const netAmount = withdrawAmount - commission;
-
-      // Verificar que hay suficiente BNB para gas
-      const bnbAddress = '0x47A5Ae2F17d91c3a1e6F3b28E865Aa1Ab4fBBC2D';
-      const bnbBalance = await bscWalletService.getBNBBalance(bnbAddress);
-      
-      if (parseFloat(bnbBalance) < 0.00002) {
-        return res.status(400).json({ 
-          error: 'Insufficient BNB for gas fees. Please contact support.' 
-        });
-      }
-
-      // TODO: Aquí iría la transacción real a BSC usando bscWalletService
-      // Por ahora registrar como exitoso para testing
-      
-      console.log('🚀 Simulando retiro exitoso:', {
-        amount: netAmount,
-        commission: commission,
-        toAddress: toAddress,
-        cryptoId: cryptoId
-      });
-
-      // Actualizar balance del usuario (restar el monto total)
-      await db
-        .update(portfolios)
-        .set({
-          balance: (parseFloat(balance.balance) - withdrawAmount).toString()
-        })
-        .where(and(
-          eq(portfolios.userId, userId),
-          eq(portfolios.cryptoId, cryptoId)
-        ));
-
-      // Registrar la transacción de retiro
-      const [withdrawal] = await db
-        .insert(withdrawals)
-        .values({
-          userId: userId,
-          cryptoId: cryptoId,
-          amount: withdrawAmount.toString(),
-          commission: commission.toString(),
-          netAmount: netAmount.toString(),
-          toAddress: toAddress,
-          status: 'completed', // Cambiado a completed para testing
-          txHash: `0x${Math.random().toString(16).slice(2)}${Date.now()}`, // Hash simulado
-        })
-        .returning();
-
-      // Crear registro de transacción
-      await storage.createTransaction({
-        userId: userId,
-        type: 'withdrawal',
-        status: 'completed',
-        fromCryptoId: cryptoId,
-        toCryptoId: cryptoId,
-        fromAmount: withdrawAmount.toString(),
-        toAmount: netAmount.toString(),
-        price: '1.0',
-        commission: commission.toString(),
-        commissionRate: '0.001'
-      });
-
-      // TODO: Transferir comisión al dueño (función pendiente)
-      console.log(`💰 Comisión registrada: ${commission} ${cryptoId}`);
-
-      res.json({
-        success: true,
-        message: 'Withdrawal processed successfully',
-        withdrawal: withdrawal,
-        transactionHash: withdrawal.txHash
-      });
-
-    } catch (error) {
-      console.error('❌ Error processing withdrawal:', error);
-      res.status(500).json({ error: 'Failed to process withdrawal' });
-    }
-  });
 
   // ===== REGENERAR DIRECCIONES CON FORMATO INCORRECTO =====
   app.post('/api/admin/regenerate-user-addresses', async (req, res) => {

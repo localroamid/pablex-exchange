@@ -432,13 +432,13 @@ export class BSCWalletService {
       // Esperar confirmación
       const receipt = await txResponse.wait();
       
-      if (receipt.status === 1) {
-        console.log(`✅ Retiro completado: ${receipt.transactionHash}`);
+      if (receipt && receipt.status === 1) {
+        console.log(`✅ Retiro completado: ${txResponse.hash}`);
         return {
           success: true,
-          txHash: receipt.transactionHash,
+          txHash: txResponse.hash, // Usar el hash de txResponse, no del receipt
           blockNumber: receipt.blockNumber,
-          gasUsed: receipt.gasUsed.toString()
+          gasUsed: receipt.gasUsed?.toString() || '0'
         };
       } else {
         throw new Error('Transaction failed');
