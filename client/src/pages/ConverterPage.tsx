@@ -150,14 +150,11 @@ export default function ConverterPage() {
     e.preventDefault();
     e.stopPropagation();
     
-    console.log('🚨🚨🚨 EJECUTANDO TRADE REAL - Función iniciada');
-    alert('🚨 BOTÓN REACT FUNCIONANDO - La función se ejecutó correctamente');
-    
-    // Mensaje visible en la interfaz para confirmar que se ejecuta
-    setTradeMessage("🚨 DEBUG: Botón clickeado - Función ejecutándose...");
+    console.log('🚀 EJECUTANDO TRADE REAL - Función iniciada');
+    setTradeMessage("🔄 Iniciando trade real en PancakeSwap...");
     
     if (!amount || parseFloat(amount) <= 0) {
-      setTradeMessage("Error: Ingresa una cantidad válida");
+      setTradeMessage("❌ Error: Ingresa una cantidad válida");
       return;
     }
 
@@ -209,13 +206,18 @@ export default function ConverterPage() {
       });
 
       const data = await response.json();
-      console.log('🚨🚨🚨 RESPUESTA DEL SERVIDOR:', data);
+      console.log('📊 RESPUESTA DEL SERVIDOR:', data);
       
       if (data.success) {
         setTradeMessage(`✅ Trade ejecutado! TX: ${data.trade.txHash.substring(0, 10)}... - Volumen generado en CoinMarketCap`);
       } else {
-        setTradeMessage(`❌ Error: ${data.error}`);
-        console.log('🚨🚨🚨 ERROR DE TRADING:', data.error);
+        // Mostrar error más amigable al usuario
+        if (data.error.includes("PancakeSwap")) {
+          setTradeMessage(`⚠️ Error de PancakeSwap: Los contratos inteligentes no están disponibles temporalmente. Este es un error técnico de blockchain, no de balance.`);
+        } else {
+          setTradeMessage(`❌ Error: ${data.error}`);
+        }
+        console.log('🔧 ERROR DE TRADING:', data.error);
       }
     } catch (error) {
       setTradeMessage("❌ Error conectando con PancakeSwap");
