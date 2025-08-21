@@ -1360,6 +1360,308 @@
                 font-size: 0.7rem;
             }
         }
+
+        /* Premium Transaction Statistics */
+        .transactions-stats-premium {
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .premium-stat-card {
+            background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3a 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid #313244;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .premium-stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+            border-color: #f0b90b;
+        }
+
+        .premium-stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(240, 185, 11, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .premium-stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-icon-premium {
+            position: relative;
+        }
+
+        .icon-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .premium-stat-card:hover .icon-circle {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .transactions-bg {
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            color: white;
+        }
+
+        .volume-bg {
+            background: linear-gradient(135deg, #10b981, #047857);
+            color: white;
+        }
+
+        .success-bg {
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            color: white;
+        }
+
+        .recent-bg {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .trend-indicator {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .stat-time-badge {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .stat-content-premium {
+            text-align: left;
+        }
+
+        .stat-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6c7293;
+            margin: 0 0 0.75rem 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value-premium {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: #cdd6f4;
+            margin: 0 0 0.5rem 0;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #f0b90b, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-description {
+            font-size: 0.8rem;
+            color: #6c7293;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .last-transaction-text {
+            font-size: 1.1rem !important;
+            font-weight: 600 !important;
+            color: #cdd6f4 !important;
+            background: none !important;
+            -webkit-text-fill-color: unset !important;
+        }
+
+        /* Quick Summary Section */
+        .quick-summary {
+            background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3a 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid #313244;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-summary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(240, 185, 11, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .summary-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #cdd6f4;
+            margin: 0 0 1.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .summary-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .metric-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .metric-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(240, 185, 11, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: #6c7293;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #f0b90b;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .system-status {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        /* Responsive design for premium stats */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .premium-stat-card {
+                padding: 1.5rem;
+            }
+            
+            .icon-circle {
+                width: 50px;
+                height: 50px;
+                border-radius: 12px;
+            }
+            
+            .stat-value-premium {
+                font-size: 1.75rem;
+            }
+            
+            .quick-summary {
+                padding: 1.5rem;
+            }
+            
+            .summary-metrics {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .metric-item {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stat-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .stat-value-premium {
+                font-size: 1.5rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1853,26 +2155,117 @@
             </div>
 
             <div class="transactions-container">
-                <div class="transactions-stats">
-                    <div class="stat-card">
-                        <div class="stat-icon">📈</div>
-                        <div class="stat-content">
-                            <p>Total Transacciones</p>
-                            <p class="stat-value" id="totalTransactions">0</p>
+                <div class="transactions-stats-premium">
+                    <div class="stats-grid">
+                        <!-- Transacciones Totales -->
+                        <div class="premium-stat-card transactions-card">
+                            <div class="stat-header">
+                                <div class="stat-icon-premium">
+                                    <div class="icon-circle transactions-bg">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M3 3v18h18"/>
+                                            <path d="M7 16l4-4 4 4 6-6"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="stat-trend positive">
+                                    <span class="trend-indicator">+12%</span>
+                                </div>
+                            </div>
+                            <div class="stat-content-premium">
+                                <h3 class="stat-title">Total Transacciones</h3>
+                                <div class="stat-value-premium" id="totalTransactions">0</div>
+                                <p class="stat-description">Movimientos realizados</p>
+                            </div>
+                        </div>
+
+                        <!-- Volumen Total -->
+                        <div class="premium-stat-card volume-card">
+                            <div class="stat-header">
+                                <div class="stat-icon-premium">
+                                    <div class="icon-circle volume-bg">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 2v20m8-8H4"/>
+                                            <circle cx="12" cy="12" r="10"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="stat-trend positive">
+                                    <span class="trend-indicator">+8.5%</span>
+                                </div>
+                            </div>
+                            <div class="stat-content-premium">
+                                <h3 class="stat-title">Volumen Total</h3>
+                                <div class="stat-value-premium" id="totalVolume">$0.00</div>
+                                <p class="stat-description">Capital movido</p>
+                            </div>
+                        </div>
+
+                        <!-- Transacciones Exitosas -->
+                        <div class="premium-stat-card success-card">
+                            <div class="stat-header">
+                                <div class="stat-icon-premium">
+                                    <div class="icon-circle success-bg">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M20 6L9 17l-5-5"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="stat-trend positive">
+                                    <span class="trend-indicator">100%</span>
+                                </div>
+                            </div>
+                            <div class="stat-content-premium">
+                                <h3 class="stat-title">Exitosas</h3>
+                                <div class="stat-value-premium" id="successfulTransactions">0</div>
+                                <p class="stat-description">Sin fallos</p>
+                            </div>
+                        </div>
+
+                        <!-- Última Transacción -->
+                        <div class="premium-stat-card recent-card">
+                            <div class="stat-header">
+                                <div class="stat-icon-premium">
+                                    <div class="icon-circle recent-bg">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <polyline points="12,6 12,12 16,14"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="stat-time-badge">
+                                    <span id="timeAgo">Ahora</span>
+                                </div>
+                            </div>
+                            <div class="stat-content-premium">
+                                <h3 class="stat-title">Última Transacción</h3>
+                                <div class="stat-value-premium last-transaction-text" id="lastTransaction">Sin actividad</div>
+                                <p class="stat-description" id="lastTransactionTime">-</p>
+                            </div>
                         </div>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-icon">💰</div>
-                        <div class="stat-content">
-                            <p>Volumen Total</p>
-                            <p class="stat-value" id="totalVolume">$0.00</p>
+
+                    <!-- Resumen Rápido -->
+                    <div class="quick-summary">
+                        <div class="summary-header">
+                            <h3>🚀 Resumen de Actividad</h3>
                         </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon">⚡</div>
-                        <div class="stat-content">
-                            <p>Última Transacción</p>
-                            <p class="stat-value" id="lastTransaction">-</p>
+                        <div class="summary-metrics">
+                            <div class="metric-item">
+                                <span class="metric-label">Promedio diario:</span>
+                                <span class="metric-value" id="dailyAverage">$0.00</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Mayor transacción:</span>
+                                <span class="metric-value" id="largestTransaction">$0.00</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Estado del sistema:</span>
+                                <span class="metric-value system-status">
+                                    <span class="status-dot online"></span>
+                                    Operativo
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
