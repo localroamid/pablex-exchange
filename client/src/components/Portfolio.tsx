@@ -33,6 +33,8 @@ export default function Portfolio() {
       'litecoin': { bg: 'bg-gray-400', icon: 'Ł' },
       'binancecoin': { bg: 'bg-yellow-500', icon: 'B' },
       'tether': { bg: 'bg-green-500', icon: 'U' },
+      'bnb': { bg: 'bg-yellow-500', icon: 'B' },
+      'usdt': { bg: 'bg-green-500', icon: 'U' },
       'pablex': { bg: 'bg-purple-500', icon: 'P' },
       'usd': { bg: 'bg-green-500', icon: '$' },
     };
@@ -46,6 +48,8 @@ export default function Portfolio() {
       'litecoin': 'Litecoin',
       'binancecoin': 'BNB',
       'tether': 'Tether USD',
+      'bnb': 'BNB',
+      'usdt': 'Tether USD',
       'pablex': 'Pablex Token',
       'usd': 'US Dollar',
     };

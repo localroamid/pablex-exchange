@@ -58,9 +58,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'litecoin': { price: 70, change24h: 0 }
       };
 
+      // Mapeo para coincidir nombres de DB con nombres de precios
+      const priceKeyMap: { [key: string]: string } = {
+        'bnb': 'binancecoin',
+        'usdt': 'tether'
+      };
+
       // Combinar balances con precios actuales
       const portfolio = balances.map(item => {
-        const priceData = currentPrices[item.cryptoId.toLowerCase()];
+        const priceKey = priceKeyMap[item.cryptoId.toLowerCase()] || item.cryptoId.toLowerCase();
+        const priceData = currentPrices[priceKey];
         return {
           cryptoId: item.cryptoId,
           balance: item.balance,
