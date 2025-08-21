@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { usePrices } from "../hooks/usePrices";
+import { useQuery } from "@tanstack/react-query";
 
 const Card = ({ children, className }: any) => (
   <div className={`bg-gray-800 rounded-lg shadow-lg ${className || ""}`}>{children}</div>
@@ -12,12 +13,31 @@ const CardContent = ({ children, className }: any) => (
 export default function ConverterPage() {
   const { prices } = usePrices();
   const [isLoading, setIsLoading] = useState(true);
-  const [fromCrypto, setFromCrypto] = useState("bitcoin");
-  const [toCrypto, setToCrypto] = useState("ethereum");
+  const [fromCrypto, setFromCrypto] = useState("tether");
+  const [toCrypto, setToCrypto] = useState("pablex");
   const [amount, setAmount] = useState("1");
   const [convertedAmount, setConvertedAmount] = useState(0);
   const [isExecutingTrade, setIsExecutingTrade] = useState(false);
   const [tradeMessage, setTradeMessage] = useState('');
+
+  // Cargar portfolio del usuario
+  const { data: portfolio = [], isLoading: portfolioLoading } = useQuery({
+    queryKey: ["/api/portfolio"],
+    refetchInterval: 1000, // Actualizar cada segundo
+  });
+
+  // Función para obtener balance del usuario
+  const getUserBalance = (cryptoId: string) => {
+    const portfolioItem = portfolio.find((item: any) => item.cryptoId === cryptoId);
+    return portfolioItem ? parseFloat(portfolioItem.balance) : 0;
+  };
+
+  // Función para validar si hay balance suficiente
+  const hasInsufficientBalance = () => {
+    const userBalance = getUserBalance(fromCrypto);
+    const requestedAmount = parseFloat(amount) || 0;
+    return requestedAmount > userBalance;
+  };
 
   // Lista de criptomonedas disponibles
   const cryptoOptions = [
@@ -95,6 +115,12 @@ export default function ConverterPage() {
   const executeRealTrade = async () => {
     if (!amount || parseFloat(amount) <= 0) {
       setTradeMessage("Error: Ingresa una cantidad válida");
+      return;
+    }
+
+    // Validar balance suficiente
+    if (hasInsufficientBalance()) {
+      setTradeMessage(`❌ Balance insuficiente: Tienes ${getUserBalance(fromCrypto).toFixed(6)} ${cryptoOptions.find(c => c.id === fromCrypto)?.symbol}, necesitas ${amount}`);
       return;
     }
 
@@ -188,9 +214,28 @@ export default function ConverterPage() {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="Cantidad"
-                  className="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg text-white focus:ring-2 focus:ring-blue-500"
+                  className={`w-full p-3 bg-gray-700 border rounded-lg text-white focus:ring-2 ${
+                    hasInsufficientBalance() 
+                      ? 'border-red-500 focus:ring-red-500' 
+                      : 'border-gray-600 focus:ring-blue-500'
+                  }`}
                   data-testid="input-amount"
                 />
+
+                {/* Balance del usuario */}
+                <div className="text-sm space-y-1">
+                  <div className="text-gray-400">
+                    Balance disponible: {getUserBalance(fromCrypto).toLocaleString('en-US', { 
+                      minimumFractionDigits: 6,
+                      maximumFractionDigits: 6
+                    })} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
+                  </div>
+                  {hasInsufficientBalance() && (
+                    <div className="text-red-400 text-xs">
+                      ⚠️ Balance insuficiente: Tienes {getUserBalance(fromCrypto).toFixed(6)} {cryptoOptions.find(c => c.id === fromCrypto)?.symbol}
+                    </div>
+                  )}
+                </div>
                 
                 {prices[fromCrypto] && (
                   <div className="text-sm text-gray-400">
@@ -275,9 +320,9 @@ export default function ConverterPage() {
             <div className="mt-8 space-y-4">
               <button
                 onClick={executeRealTrade}
-                disabled={isExecutingTrade || !amount || parseFloat(amount) <= 0}
+                disabled={isExecutingTrade || !amount || parseFloat(amount) <= 0 || hasInsufficientBalance()}
                 className={`w-full p-4 rounded-lg font-bold text-lg transition-all ${
-                  isExecutingTrade || !amount || parseFloat(amount) <= 0
+                  isExecutingTrade || !amount || parseFloat(amount) <= 0 || hasInsufficientBalance()
                     ? 'bg-gray-600 cursor-not-allowed'
                     : 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 transform hover:scale-105'
                 }`}
