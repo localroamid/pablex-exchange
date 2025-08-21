@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePrices } from "@/hooks/usePrices";
 
 // Simple components
 const SimpleCard = ({ children, className }: any) => (
@@ -21,6 +22,7 @@ export default function SimpleHistory() {
     queryKey: ["/api/user/3b4469f0-d0d2-4939-bc04-b0fc35858bd9/transactions"],
     retry: false,
   });
+  const { prices } = usePrices();
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString('es-ES');
@@ -83,6 +85,51 @@ export default function SimpleHistory() {
           <h2 className="text-3xl font-bold text-purple-400 mb-2">📊 Historial de Transacciones</h2>
           <p className="text-gray-300">Todas tus transacciones y movimientos</p>
         </div>
+
+        {/* Precios en Tiempo Real */}
+        <SimpleCard className="bg-gray-700">
+          <h3 className="text-lg font-bold text-green-400 mb-3">💰 Precios Actuales <span style={{ fontSize: '12px', color: '#10b981' }}>●</span></h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {Object.entries(prices).map(([cryptoId, data]) => {
+              const getCryptoIcon = (id: string) => {
+                switch (id) {
+                  case 'bitcoin': return '₿';
+                  case 'ethereum': return 'Ξ';
+                  case 'litecoin': return 'Ł';
+                  case 'binancecoin': return 'B';
+                  case 'tether': return '₮';
+                  case 'pablex': return '🪙';
+                  default: return '💰';
+                }
+              };
+
+              const getCryptoName = (id: string) => {
+                switch (id) {
+                  case 'bitcoin': return 'Bitcoin';
+                  case 'ethereum': return 'Ethereum';
+                  case 'litecoin': return 'Litecoin';
+                  case 'binancecoin': return 'BNB';
+                  case 'tether': return 'Tether';
+                  case 'pablex': return 'PABLEX';
+                  default: return id.toUpperCase();
+                }
+              };
+
+              return (
+                <div key={`${cryptoId}-${data.price}-${Date.now()}`} className="bg-gray-800 p-3 rounded-lg text-center">
+                  <div className="text-2xl mb-1">{getCryptoIcon(cryptoId)}</div>
+                  <div className="text-sm font-medium text-gray-300">{getCryptoName(cryptoId)}</div>
+                  <div className="text-lg font-bold text-green-400">
+                    ${data.price?.toLocaleString('en-US', { minimumFractionDigits: cryptoId === 'pablex' ? 3 : 2 }) || '0.00'}
+                  </div>
+                  <div className={`text-xs ${data.change24h >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                    {data.change24h >= 0 ? '+' : ''}{data.change24h?.toFixed(2) || '0.00'}%
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </SimpleCard>
 
         {!transactions || transactions.length === 0 ? (
           <SimpleCard className="text-center">

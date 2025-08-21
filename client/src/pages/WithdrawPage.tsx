@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { usePrices } from '@/hooks/usePrices';
 // @ts-ignore - importing from simple setup
 const apiRequest = async (url: string, options?: any) => {
   const response = await fetch(url, {
@@ -50,6 +51,7 @@ export default function WithdrawPage() {
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { prices } = usePrices();
 
   const withdrawMutation = useMutation({
     mutationFn: async (data: WithdrawFormData) => {
@@ -136,6 +138,77 @@ export default function WithdrawPage() {
         }}>
           💸 Retirar Criptomonedas
         </h1>
+
+        {/* Precios en Tiempo Real */}
+        <div style={{
+          backgroundColor: '#0f172a',
+          borderRadius: '8px',
+          padding: '20px',
+          marginBottom: '30px',
+          border: '1px solid #334155'
+        }}>
+          <h3 style={{
+            color: '#10b981',
+            fontSize: '18px',
+            marginBottom: '15px',
+            textAlign: 'center'
+          }}>
+            💰 Precios Actuales <span style={{ fontSize: '12px', color: '#10b981' }}>●</span>
+          </h3>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+            gap: '12px'
+          }}>
+            {Object.entries(prices).map(([cryptoId, data]) => {
+              const getCryptoIcon = (id: string) => {
+                switch (id) {
+                  case 'bitcoin': return '₿';
+                  case 'ethereum': return 'Ξ';
+                  case 'litecoin': return 'Ł';
+                  case 'binancecoin': return 'B';
+                  case 'tether': return '₮';
+                  case 'pablex': return '🪙';
+                  default: return '💰';
+                }
+              };
+
+              const getCryptoName = (id: string) => {
+                switch (id) {
+                  case 'bitcoin': return 'BTC';
+                  case 'ethereum': return 'ETH';
+                  case 'litecoin': return 'LTC';
+                  case 'binancecoin': return 'BNB';
+                  case 'tether': return 'USDT';
+                  case 'pablex': return 'PABLEX';
+                  default: return id.toUpperCase();
+                }
+              };
+
+              return (
+                <div key={`${cryptoId}-${data.price}-${Date.now()}`} style={{
+                  backgroundColor: '#1e293b',
+                  padding: '12px',
+                  borderRadius: '6px',
+                  textAlign: 'center',
+                  border: '1px solid #475569'
+                }}>
+                  <div style={{ fontSize: '20px', marginBottom: '4px' }}>{getCryptoIcon(cryptoId)}</div>
+                  <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '4px' }}>{getCryptoName(cryptoId)}</div>
+                  <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#10b981' }}>
+                    ${data.price?.toLocaleString('en-US', { minimumFractionDigits: cryptoId === 'pablex' ? 3 : 2 }) || '0.00'}
+                  </div>
+                  <div style={{
+                    fontSize: '11px',
+                    color: data.change24h >= 0 ? '#10b981' : '#ef4444'
+                  }}>
+                    {data.change24h >= 0 ? '+' : ''}{data.change24h?.toFixed(2) || '0.00'}%
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit}>
           {/* Selector de Moneda */}

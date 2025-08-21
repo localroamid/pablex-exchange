@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { usePrices } from '@/hooks/usePrices';
 
 interface Trade {
   id: string;
@@ -27,10 +28,9 @@ export default function TradingPage() {
   const [amount, setAmount] = useState('');
   const [trades, setTrades] = useState<Trade[]>([]);
   const [loading, setLoading] = useState(false);
-  const [prices, setPrices] = useState<Prices>({});
+  const { prices } = usePrices();
   const [portfolios, setPortfolios] = useState<any[]>([]);
   const [commission, setCommission] = useState<any>(null);
-  const [lastUpdate, setLastUpdate] = useState<number>(Date.now());
 
   const cryptos = [
     { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC' },
@@ -41,51 +41,24 @@ export default function TradingPage() {
 
   useEffect(() => {
     loadData();
-    // Cargar precios cada 500ms (más rápido)
-    const priceInterval = setInterval(loadPrices, 500);
     // Cargar datos completos cada 5 segundos
     const dataInterval = setInterval(loadData, 5000);
     return () => {
-      clearInterval(priceInterval);
       clearInterval(dataInterval);
     };
   }, []);
 
-  const loadPrices = async () => {
-    try {
-      console.log('🔄 Actualizando precios desde CoinGecko...');
-      const pricesRes = await fetch('/api/prices', { 
-        cache: 'no-cache',
-        headers: {
-          'Cache-Control': 'no-cache',
-          'Pragma': 'no-cache'
-        }
-      });
-      const newPrices = await pricesRes.json();
-      setPrices(newPrices);
-      setLastUpdate(Date.now());
-      console.log('✅ Precios actualizados');
-    } catch (error) {
-      console.error('Error loading prices:', error);
-    }
-  };
-
   const loadData = async () => {
     try {
-      console.log('🔄 Actualizando precios desde CoinGecko...');
-      const [pricesRes, tradesRes, commissionRes, portfolioRes] = await Promise.all([
-        fetch('/api/prices', { cache: 'no-cache' }),
+      const [tradesRes, commissionRes, portfolioRes] = await Promise.all([
         fetch('/api/trade/history', { cache: 'no-cache' }),
         fetch('/api/commission-settings', { cache: 'no-cache' }),
         fetch('/api/portfolio', { cache: 'no-cache' })
       ]);
       
-      const newPrices = await pricesRes.json();
-      setPrices(newPrices);
       setTrades(await tradesRes.json());
       setCommission(await commissionRes.json());
       setPortfolios(await portfolioRes.json());
-      console.log('✅ Precios actualizados');
     } catch (error) {
       console.error('Error loading data:', error);
     }
