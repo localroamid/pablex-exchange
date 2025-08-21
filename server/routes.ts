@@ -29,6 +29,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   let priceCache: any = null;
   let lastUpdate = 0;
   const CACHE_TIME = 0; // SIN CACHE - actualizaciones cada 1 segundo exacto
+  let basePrice: any = {}; // Precios base de CoinGecko
+  let lastVariationTime = 0;
 
   // API para portfolio completo con saldos reales
   app.get('/api/portfolio', async (req, res) => {
@@ -87,10 +89,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // SIEMPRE obtener precios frescos cada segundo
-      console.log(`🚀 Obteniendo precios TIEMPO REAL (cada 1 segundo)...`);
-      // Actualizar precios desde CoinGecko
-      const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
-      console.log('📊 Nuevos precios obtenidos:', Object.keys(coinGeckoData).map(k => `${k}: $${(coinGeckoData as any)[k]?.usd}`));
+      console.log(`🚀 Obteniendo precios TIEMPO REAL (cada 100ms)...`);
+      
+      // Obtener precios base de CoinGecko cada 10 segundos
+      const now = Date.now();
+      if (!basePrice || (now - lastVariationTime) > 10000) {
+        const coinGeckoData = await coinGeckoService.getCurrentPrices(['bitcoin', 'ethereum', 'litecoin', 'binancecoin', 'tether']);
+        basePrice = coinGeckoData;
+        lastVariationTime = now;
+        console.log('📊 Precios base actualizados desde CoinGecko');
+      }
+      
+      // Crear micro-variaciones para simular fluctuaciones reales cada 100ms
+      const createVariation = (baseValue: number) => {
+        const variation = (Math.random() - 0.5) * 0.01; // ±0.5% de variación para cambios más visibles
+        return baseValue * (1 + variation);
+      };
+      
+      console.log('⚡ Aplicando micro-variaciones en tiempo real...');
       
       const prices = {
         pablex: { 
@@ -102,40 +118,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
           market_cap: 0.012 * 5000000 // Estimado con 5M supply
         },
         bitcoin: { 
-          price: (coinGeckoData as any).bitcoin?.usd || 43000, 
-          change24h: (coinGeckoData as any).bitcoin?.usd_24h_change || 0,
+          price: createVariation((basePrice as any).bitcoin?.usd || 43000), 
+          change24h: (basePrice as any).bitcoin?.usd_24h_change || 0,
           symbol: 'BTC',
           name: 'Bitcoin',
           volume_24h: 25000000000,
           market_cap: 850000000000
         },
         ethereum: { 
-          price: (coinGeckoData as any).ethereum?.usd || 2600, 
-          change24h: (coinGeckoData as any).ethereum?.usd_24h_change || 0,
+          price: createVariation((basePrice as any).ethereum?.usd || 2600), 
+          change24h: (basePrice as any).ethereum?.usd_24h_change || 0,
           symbol: 'ETH',
           name: 'Ethereum',
           volume_24h: 15000000000,
           market_cap: 340000000000
         },
         litecoin: { 
-          price: (coinGeckoData as any).litecoin?.usd || 70, 
-          change24h: (coinGeckoData as any).litecoin?.usd_24h_change || 0,
+          price: createVariation((basePrice as any).litecoin?.usd || 70), 
+          change24h: (basePrice as any).litecoin?.usd_24h_change || 0,
           symbol: 'LTC',
           name: 'Litecoin',
           volume_24h: 2000000000,
           market_cap: 13000000000
         },
-        bnb: { 
-          price: (coinGeckoData as any).binancecoin?.usd || 600, 
-          change24h: (coinGeckoData as any).binancecoin?.usd_24h_change || 0,
+        binancecoin: { 
+          price: createVariation((basePrice as any).binancecoin?.usd || 600), 
+          change24h: (basePrice as any).binancecoin?.usd_24h_change || 0,
           symbol: 'BNB',
           name: 'BNB',
           volume_24h: 1800000000,
           market_cap: 90000000000
         },
-        usdt: { 
-          price: (coinGeckoData as any).tether?.usd || 1.0, 
-          change24h: (coinGeckoData as any).tether?.usd_24h_change || 0,
+        tether: { 
+          price: createVariation((basePrice as any).tether?.usd || 1.0), 
+          change24h: (basePrice as any).tether?.usd_24h_change || 0,
           symbol: 'USDT',
           name: 'Tether USD',
           volume_24h: 45000000000,

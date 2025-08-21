@@ -33,8 +33,8 @@ export const usePrices = () => {
 
   useEffect(() => {
     loadPrices();
-    // Cargar precios cada 500ms (más rápido)
-    const priceInterval = setInterval(loadPrices, 500);
+    // Cargar precios cada 100ms (ultra rápido)
+    const priceInterval = setInterval(loadPrices, 100);
     return () => {
       clearInterval(priceInterval);
     };
