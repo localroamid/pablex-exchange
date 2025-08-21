@@ -120,12 +120,13 @@ export default function ConverterPage() {
     convertCrypto();
   }, [amount, fromCrypto, toCrypto, prices]);
 
-  // Controlar estado de carga
+  // Controlar estado de carga - Force stop loading
   useEffect(() => {
-    if (Object.keys(prices).length > 0) {
+    const timer = setTimeout(() => {
       setIsLoading(false);
-    }
-  }, [prices]);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Función para intercambiar cryptos
   const swapCryptos = () => {
@@ -145,7 +146,7 @@ export default function ConverterPage() {
   };
 
   // Función para ejecutar conversión real en PancakeSwap
-  const executeRealTrade = async (e) => {
+  const executeRealTrade = async (e: React.MouseEvent) => {
     // Prevenir propagación del evento para evitar interferencia
     e.preventDefault();
     e.stopPropagation();
