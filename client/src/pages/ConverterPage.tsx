@@ -38,6 +38,12 @@ export default function ConverterPage() {
   // Función para obtener balance del usuario
   const getUserBalance = (cryptoId: string) => {
     const portfolioId = mapToPortfolioId(cryptoId);
+    console.log('🔍 Debug getUserBalance:', {
+      originalId: cryptoId,
+      mappedId: portfolioId,
+      portfolio: portfolio,
+      foundItem: portfolio.find((item: any) => item.cryptoId === portfolioId)
+    });
     const portfolioItem = portfolio.find((item: any) => item.cryptoId === portfolioId);
     return portfolioItem ? parseFloat(portfolioItem.balance) : 0;
   };
