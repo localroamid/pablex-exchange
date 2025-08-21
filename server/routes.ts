@@ -1529,6 +1529,170 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===============================
+  // CONVERSION/TRADING ENDPOINTS
+  // ===============================
+
+  // Convertir/intercambiar criptomonedas
+  app.post('/api/trade', async (req, res) => {
+    try {
+      console.log('🔄 Iniciando conversión:', req.body);
+      const { userId, fromCryptoId, toCryptoId, fromAmount, toAmount, type } = req.body;
+
+      // Validaciones básicas
+      if (!userId || !fromCryptoId || !toCryptoId || !fromAmount || !toAmount) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Faltan campos requeridos para la conversión' 
+        });
+      }
+
+      if (fromCryptoId === toCryptoId) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'No puedes convertir una criptomoneda a sí misma' 
+        });
+      }
+
+      const fromAmountNum = parseFloat(fromAmount);
+      const toAmountNum = parseFloat(toAmount);
+
+      if (fromAmountNum <= 0 || toAmountNum <= 0) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Las cantidades deben ser positivas' 
+        });
+      }
+
+      // Verificar balances del usuario
+      const [fromPortfolio] = await db
+        .select()
+        .from(portfolios)
+        .where(and(
+          eq(portfolios.userId, userId),
+          eq(portfolios.cryptoId, fromCryptoId)
+        ))
+        .limit(1);
+
+      if (!fromPortfolio) {
+        return res.status(404).json({ 
+          success: false, 
+          error: `No se encontró portfolio para ${fromCryptoId}` 
+        });
+      }
+
+      const currentBalance = parseFloat(fromPortfolio.balance);
+      if (currentBalance < fromAmountNum) {
+        return res.status(400).json({ 
+          success: false, 
+          error: `Saldo insuficiente. Disponible: ${currentBalance.toFixed(6)} ${fromCryptoId.toUpperCase()}, Requerido: ${fromAmountNum.toFixed(6)}` 
+        });
+      }
+
+      // Iniciar transacción de base de datos
+      await db.transaction(async (tx) => {
+        // Reducir balance de la crypto de origen
+        await tx
+          .update(portfolios)
+          .set({
+            balance: (currentBalance - fromAmountNum).toString(),
+            updatedAt: new Date()
+          })
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, fromCryptoId)
+          ));
+
+        // Verificar si existe portfolio para la crypto de destino
+        const [toPortfolio] = await tx
+          .select()
+          .from(portfolios)
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, toCryptoId)
+          ))
+          .limit(1);
+
+        if (toPortfolio) {
+          // Actualizar balance existente
+          const newBalance = parseFloat(toPortfolio.balance) + toAmountNum;
+          await tx
+            .update(portfolios)
+            .set({
+              balance: newBalance.toString(),
+              updatedAt: new Date()
+            })
+            .where(and(
+              eq(portfolios.userId, userId),
+              eq(portfolios.cryptoId, toCryptoId)
+            ));
+        } else {
+          // Crear nuevo portfolio si no existe
+          await tx
+            .insert(portfolios)
+            .values({
+              userId: userId,
+              cryptoId: toCryptoId,
+              balance: toAmountNum.toString(),
+              updatedAt: new Date()
+            });
+        }
+
+        // Calcular precio y comisión para el registro
+        const currentPrices = priceCache || {};
+        const fromPrice = currentPrices[fromCryptoId]?.price || 1;
+        const toPrice = currentPrices[toCryptoId]?.price || 1;
+        const conversionRate = fromPrice / toPrice;
+        const commission = fromAmountNum * fromPrice * 0.001; // 0.1% commission
+        const commissionRate = 0.001;
+
+        // Registrar la transacción en tradingOrders (como historial)
+        const [transactionRecord] = await tx
+          .insert(tradingOrders)
+          .values({
+            userId: userId, // Este campo sí existe en el esquema
+            fromCryptoId: fromCryptoId,
+            toCryptoId: toCryptoId,
+            fromAmount: fromAmount,
+            toAmount: toAmount,
+            commission: commission.toString(),
+            commissionRate: commissionRate.toString(),
+            price: conversionRate.toString(),
+            type: type || 'conversion',
+            status: 'completed'
+          })
+          .returning({
+            id: tradingOrders.id
+          });
+
+        console.log(`✅ Conversión completada: ${fromAmountNum} ${fromCryptoId.toUpperCase()} -> ${toAmountNum} ${toCryptoId.toUpperCase()}`);
+
+        return transactionRecord;
+      });
+
+      // Respuesta exitosa
+      res.json({
+        success: true,
+        message: `Conversión exitosa: ${fromAmountNum.toFixed(6)} ${fromCryptoId.toUpperCase()} convertido a ${toAmountNum.toFixed(6)} ${toCryptoId.toUpperCase()}`,
+        transaction: {
+          id: Date.now().toString(), // Temporal hasta que tengamos el ID real
+          fromCryptoId,
+          toCryptoId,
+          fromAmount: fromAmountNum,
+          toAmount: toAmountNum,
+          type: type || 'conversion'
+        }
+      });
+
+    } catch (error) {
+      console.error('❌ Error en conversión:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: 'Error interno del servidor durante la conversión' 
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
