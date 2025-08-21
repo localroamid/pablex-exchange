@@ -40,7 +40,19 @@ export default function ConverterPage() {
   }, [portfolio]);
 
   // Balance actual para el crypto seleccionado
-  const currentBalance = useMemo(() => getUserBalance(fromCrypto), [getUserBalance, fromCrypto]);
+  const currentBalance = useMemo(() => {
+    const balance = getUserBalance(fromCrypto);
+    // Debug temporal para entender el problema
+    if (fromCrypto === 'tether') {
+      console.log('🔍 CONVERTER DEBUG:', {
+        portfolio: portfolio,
+        portfolioLength: portfolio ? portfolio.length : 'NULL',
+        balance: balance,
+        fromCrypto: fromCrypto
+      });
+    }
+    return balance;
+  }, [getUserBalance, fromCrypto, portfolio]);
 
   // Función para validar si hay balance suficiente
   const hasInsufficientBalance = useMemo(() => {
