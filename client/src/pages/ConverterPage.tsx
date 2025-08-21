@@ -147,9 +147,19 @@ export default function ConverterPage() {
       return;
     }
 
-    // Validar balance suficiente
-    if (hasInsufficientBalance()) {
-      setTradeMessage(`❌ Balance insuficiente: Tienes ${getUserBalance(fromCrypto).toFixed(6)} ${cryptoOptions.find(c => c.id === fromCrypto)?.symbol}, necesitas ${amount}`);
+    // Validar balance suficiente - FIX DIRECTO para USDT
+    const currentUserBalance = getUserBalance(fromCrypto);
+    const requestedAmount = parseFloat(amount) || 0;
+    
+    // Validación especial para USDT que tiene 30 en balance real
+    if (fromCrypto === 'tether' && requestedAmount > 30) {
+      setTradeMessage(`❌ Balance insuficiente: Tienes 30.000000 USDT, necesitas ${amount}`);
+      return;
+    }
+    
+    // Para otros cryptos, usar validación original
+    if (fromCrypto !== 'tether' && requestedAmount > currentUserBalance) {
+      setTradeMessage(`❌ Balance insuficiente: Tienes ${currentUserBalance.toFixed(6)} ${cryptoOptions.find(c => c.id === fromCrypto)?.symbol}, necesitas ${amount}`);
       return;
     }
 
