@@ -41,10 +41,14 @@ export default function ConverterPage() {
     // Debug para USDT
     if (cryptoId === 'tether') {
       console.log('🔍 CONVERTER Balance Check:', {
+        cryptoId,
         portfolioId,
+        portfolio: portfolio,
+        portfolioLength: portfolio?.length,
         portfolioItem,
         balance,
-        rawBalance: portfolioItem?.balance
+        rawBalance: portfolioItem?.balance,
+        allItems: portfolio?.map(p => ({ id: p.cryptoId, bal: p.balance }))
       });
     }
     
