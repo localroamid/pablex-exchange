@@ -74,7 +74,11 @@ export default function Portfolio() {
     );
   }
 
-  const portfolioItems = portfolio?.filter((item: PortfolioType) => parseFloat(item.balance) > 0) || [];
+  const portfolioItems = portfolio?.filter((item: PortfolioType) => {
+    const balance = parseFloat(item.balance);
+    // Mostrar BNB incluso con balances muy pequeños, otros con balance > 0
+    return item.cryptoId === 'bnb' ? balance > 0.00001 : balance > 0;
+  }) || [];
 
   if (portfolioItems.length === 0) {
     return (
@@ -107,6 +111,16 @@ export default function Portfolio() {
                           item.cryptoId;
           const realtimePrice = prices[priceKey]?.price;
           const currentPrice = realtimePrice || item.currentPrice || 0;
+          
+          // Debug específico para BNB
+          if (item.cryptoId === 'bnb') {
+            console.log(`🔥 Portfolio BNB Debug:
+              - priceKey: ${priceKey}
+              - realtimePrice: ${realtimePrice}
+              - item.currentPrice: ${item.currentPrice}
+              - currentPrice final: ${currentPrice}
+              - prices disponibles:`, prices);
+          }
           
           const totalValue = balance * currentPrice;
           const priceChange = prices[priceKey]?.change24h || item.priceChange24h || 0;
