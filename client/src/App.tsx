@@ -85,8 +85,7 @@ function AppContent() {
 
       {/* Rutas */}
       <Route path="/" component={TradingPage} />
-      <Route path="/convertidor" component={TestConverter} />
-      <Route path="/convertidor-full" component={ConverterPage} />
+      <Route path="/convertidor" component={ConverterPage} />
       <Route path="/pancakeswap" component={PancakeSwapTrading} />
       <Route path="/portfolio">
         <div className="min-h-screen bg-black text-white p-6">
