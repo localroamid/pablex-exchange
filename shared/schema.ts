@@ -75,7 +75,6 @@ export const transactions = pgTable("transactions", {
   commission: decimal("commission", { precision: 20, scale: 8 }).notNull().default("0"),
   commissionRate: decimal("commission_rate", { precision: 5, scale: 4 }).notNull(),
   txHash: varchar("tx_hash").unique(), // Hash de transacción real de BSC blockchain
-  blockNumber: varchar("block_number"), // Número de bloque en BSC
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -14,6 +14,7 @@ import {
   exchangeWallet,
   tradingOrders,
   commissionSettings,
+  transactions as transactionsTable,
   type ExchangeWallet,
   type TradingOrder 
 } from "@shared/schema";
@@ -435,9 +436,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { userId } = req.params;
       const limit = parseInt(req.query.limit as string) || 50;
       
-      const transactions = await storage.getUserTransactions(userId, limit);
-      res.json(transactions);
+      console.log('🔄 Obteniendo transacciones para usuario:', userId);
+      
+      // Consulta directa para evitar problemas de ORM
+      const userTransactions = await db
+        .select()
+        .from(transactionsTable)
+        .where(eq(transactionsTable.userId, userId))
+        .orderBy(desc(transactionsTable.createdAt))
+        .limit(limit);
+      
+      console.log('✅ Transacciones obtenidas:', userTransactions.length);
+      res.json(userTransactions);
     } catch (error) {
+      console.error('❌ Error obteniendo transacciones:', error);
       res.status(500).json({ error: 'Failed to fetch transactions' });
     }
   });
