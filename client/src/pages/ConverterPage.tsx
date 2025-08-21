@@ -24,6 +24,18 @@ export default function ConverterPage() {
   const { data: portfolio = [], isLoading: portfolioLoading } = useQuery({
     queryKey: ["/api/portfolio"],
     refetchInterval: 1000, // Actualizar cada segundo
+    staleTime: 0, // Nunca considerar data como fresh
+    refetchOnMount: true,
+    refetchOnWindowFocus: true
+  });
+
+  // Debug FORZADO - mostrar SIEMPRE qué devuelve el portfolio
+  console.log('🔍 PORTFOLIO DATA RECEIVED:', {
+    portfolio,
+    portfolioLength: portfolio?.length,
+    isLoading: portfolioLoading,
+    portfolioTypes: portfolio?.map(p => typeof p),
+    portfolioItems: portfolio?.map(p => ({ id: p?.cryptoId, balance: p?.balance, type: typeof p?.balance }))
   });
 
   // Función simple para obtener balance del usuario
@@ -38,19 +50,17 @@ export default function ConverterPage() {
     const portfolioItem = portfolio.find((item: any) => item.cryptoId === portfolioId);
     const balance = portfolioItem ? parseFloat(portfolioItem.balance) : 0;
     
-    // Debug para USDT
-    if (cryptoId === 'tether') {
-      console.log('🔍 CONVERTER Balance Check:', {
-        cryptoId,
-        portfolioId,
-        portfolio: portfolio,
-        portfolioLength: portfolio?.length,
-        portfolioItem,
-        balance,
-        rawBalance: portfolioItem?.balance,
-        allItems: portfolio?.map(p => ({ id: p.cryptoId, bal: p.balance }))
-      });
-    }
+    // Debug para USDT - FORZAR LOG SIEMPRE
+    console.log('🔍 CONVERTER Balance Check for', cryptoId, {
+      cryptoId,
+      portfolioId,
+      portfolio: portfolio,
+      portfolioLength: portfolio?.length,
+      portfolioItem,
+      balance,
+      rawBalance: portfolioItem?.balance,
+      allItems: portfolio?.map(p => ({ id: p.cryptoId, bal: p.balance }))
+    });
     
     return balance;
   };
@@ -65,14 +75,13 @@ export default function ConverterPage() {
     const requestedAmount = parseFloat(amount) || 0;
     const insufficient = requestedAmount > currentBalance;
     
-    // Debug para USDT
-    if (fromCrypto === 'tether' && amount) {
-      console.log('🔍 CONVERTER Insufficient Check:', {
-        requestedAmount,
-        currentBalance,
-        insufficient
-      });
-    }
+    // Debug para USDT - FORZAR LOG SIEMPRE  
+    console.log('🔍 CONVERTER Insufficient Check for', fromCrypto, {
+      requestedAmount,
+      currentBalance,
+      insufficient,
+      amount
+    });
     
     return insufficient;
   };
