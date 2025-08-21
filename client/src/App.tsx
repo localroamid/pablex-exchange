@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Router, Route, useLocation, Link } from 'wouter';
 import TradingPage from './pages/TradingPage';
 import ConverterPage from './pages/ConverterPage';
-import TestConverter from './pages/TestConverter';
-import PancakeSwapTrading from '../pages/PancakeSwapTrading';
+import WithdrawPage from './pages/WithdrawPage';
+import SimpleHistory from './pages/SimpleHistory';
 import Portfolio from './components/Portfolio';
 
 export default function App() {
@@ -20,10 +20,12 @@ function AppContent() {
   const [location] = useLocation();
 
   const getCurrentPage = () => {
-    if (location === '/convertidor') return 'convertidor';
     if (location === '/portfolio') return 'portfolio';
-    if (location === '/pancakeswap') return 'pancakeswap';
-    return 'trading';
+    if (location === '/trading') return 'trading';
+    if (location === '/convertidor') return 'convertidor';
+    if (location === '/retiros') return 'retiros';
+    if (location === '/transacciones') return 'transacciones';
+    return 'portfolio';
   };
 
   return (
@@ -38,6 +40,16 @@ function AppContent() {
               </h1>
               <div className="flex space-x-4">
                 <Link href="/">
+                  <a className={`px-4 py-2 rounded-lg transition-colors ${
+                    getCurrentPage() === 'portfolio'
+                      ? 'bg-blue-600 text-white'
+                      : 'text-gray-300 hover:text-white hover:bg-gray-700'
+                  }`}
+                  data-testid="nav-portfolio">
+                    💼 Portfolio
+                  </a>
+                </Link>
+                <Link href="/trading">
                   <a className={`px-4 py-2 rounded-lg transition-colors ${
                     getCurrentPage() === 'trading'
                       ? 'bg-blue-600 text-white'
@@ -57,24 +69,24 @@ function AppContent() {
                     💱 Convertidor
                   </a>
                 </Link>
-                <Link href="/pancakeswap">
+                <Link href="/retiros">
                   <a className={`px-4 py-2 rounded-lg transition-colors ${
-                    getCurrentPage() === 'pancakeswap'
+                    getCurrentPage() === 'retiros'
                       ? 'bg-blue-600 text-white'
                       : 'text-gray-300 hover:text-white hover:bg-gray-700'
                   }`}
-                  data-testid="nav-pancakeswap">
-                    🥞 PancakeSwap
+                  data-testid="nav-withdraw">
+                    📤 Retiros
                   </a>
                 </Link>
-                <Link href="/portfolio">
+                <Link href="/transacciones">
                   <a className={`px-4 py-2 rounded-lg transition-colors ${
-                    getCurrentPage() === 'portfolio'
+                    getCurrentPage() === 'transacciones'
                       ? 'bg-blue-600 text-white'
                       : 'text-gray-300 hover:text-white hover:bg-gray-700'
                   }`}
-                  data-testid="nav-portfolio">
-                    💼 Portfolio
+                  data-testid="nav-transactions">
+                    📋 Transacciones
                   </a>
                 </Link>
               </div>
@@ -84,10 +96,7 @@ function AppContent() {
       </nav>
 
       {/* Rutas */}
-      <Route path="/" component={TradingPage} />
-      <Route path="/convertidor" component={ConverterPage} />
-      <Route path="/pancakeswap" component={PancakeSwapTrading} />
-      <Route path="/portfolio">
+      <Route path="/">
         <div className="min-h-screen bg-black text-white p-6">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent mb-8 text-center">
@@ -97,6 +106,10 @@ function AppContent() {
           </div>
         </div>
       </Route>
+      <Route path="/trading" component={TradingPage} />
+      <Route path="/convertidor" component={ConverterPage} />
+      <Route path="/retiros" component={WithdrawPage} />
+      <Route path="/transacciones" component={SimpleHistory} />
     </>
   );
 }
