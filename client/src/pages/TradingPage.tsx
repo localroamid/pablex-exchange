@@ -40,23 +40,44 @@ export default function TradingPage() {
 
   useEffect(() => {
     loadData();
-    const interval = setInterval(loadData, 1000); // ACTUALIZAR CADA 1 SEGUNDO
-    return () => clearInterval(interval);
+    // Cargar precios cada 500ms (más rápido)
+    const priceInterval = setInterval(loadPrices, 500);
+    // Cargar datos completos cada 5 segundos
+    const dataInterval = setInterval(loadData, 5000);
+    return () => {
+      clearInterval(priceInterval);
+      clearInterval(dataInterval);
+    };
   }, []);
+
+  const loadPrices = async () => {
+    try {
+      console.log('🔄 Actualizando precios desde CoinGecko...');
+      const pricesRes = await fetch('/api/prices', { cache: 'no-cache' });
+      const newPrices = await pricesRes.json();
+      setPrices(newPrices);
+      console.log('✅ Precios actualizados');
+    } catch (error) {
+      console.error('Error loading prices:', error);
+    }
+  };
 
   const loadData = async () => {
     try {
+      console.log('🔄 Actualizando precios desde CoinGecko...');
       const [pricesRes, tradesRes, commissionRes, portfolioRes] = await Promise.all([
-        fetch('/api/prices'),
-        fetch('/api/trade/history'),
-        fetch('/api/commission-settings'),
-        fetch('/api/portfolio')
+        fetch('/api/prices', { cache: 'no-cache' }),
+        fetch('/api/trade/history', { cache: 'no-cache' }),
+        fetch('/api/commission-settings', { cache: 'no-cache' }),
+        fetch('/api/portfolio', { cache: 'no-cache' })
       ]);
       
-      setPrices(await pricesRes.json());
+      const newPrices = await pricesRes.json();
+      setPrices(newPrices);
       setTrades(await tradesRes.json());
       setCommission(await commissionRes.json());
       setPortfolios(await portfolioRes.json());
+      console.log('✅ Precios actualizados');
     } catch (error) {
       console.error('Error loading data:', error);
     }
