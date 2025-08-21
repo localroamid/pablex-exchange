@@ -46,11 +46,6 @@ export interface IStorage {
   getTotalCommissions(): Promise<{ total: string }>;
   getMonthlyCommissions(): Promise<{ total: string }>;
   
-  // Real trading operations
-  getPortfolioBalance(userId: string, cryptoId?: string): Promise<number | any[]>;
-  updateBalance(userId: string, cryptoId: string, amount: number): Promise<void>;
-  insertTransaction(transaction: any): Promise<any>;
-  
   // Deposit monitoring operations
   getAllActiveDepositAddresses(): Promise<any[]>;
   getDepositByTxHash(txHash: string): Promise<any | undefined>;
@@ -255,34 +250,6 @@ export class DatabaseStorage implements IStorage {
         balance: amount.toString()
       });
     }
-  }
-
-  // Real trading functions implementation
-  async getPortfolioBalance(userId: string, cryptoId?: string): Promise<number | any[]> {
-    if (cryptoId) {
-      // Return specific balance as number
-      const portfolio = await this.getPortfolioItem(userId, cryptoId);
-      return portfolio ? parseFloat(portfolio.balance) : 0;
-    }
-    
-    // Return all balances as array
-    return this.getUserPortfolio(userId);
-  }
-
-  async updateBalance(userId: string, cryptoId: string, amount: number): Promise<void> {
-    return this.updateUserBalance(userId, cryptoId, amount);
-  }
-
-  async insertTransaction(transaction: any): Promise<any> {
-    return this.createTransaction({
-      userId: transaction.userId,
-      type: transaction.type as 'deposit' | 'withdrawal' | 'trade',
-      cryptoId: transaction.cryptoId,
-      amount: transaction.amount,
-      status: transaction.status as 'pending' | 'completed' | 'failed',
-      txHash: transaction.txHash,
-      commission: transaction.commission || "0"
-    });
   }
 }
 
