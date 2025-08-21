@@ -35,6 +35,27 @@ import { storage } from "./storage";
 export async function registerRoutes(app: Express): Promise<Server> {
   console.log('🚀 Iniciando servidor Pablex sin autenticación');
   
+  // Serve original HTML project directly
+  app.get('/original', async (req, res) => {
+    try {
+      const fs = await import('fs');
+      const path = await import('path');
+      
+      const htmlPath = path.resolve(process.cwd(), 'client', 'index.html');
+      let htmlContent = fs.readFileSync(htmlPath, 'utf-8');
+      
+      // Remove React script tags if present
+      htmlContent = htmlContent.replace(/<script[^>]*src="[^"]*main\.tsx[^"]*"[^>]*><\/script>/g, '');
+      htmlContent = htmlContent.replace(/<script type="module"[^>]*src="[^"]*main\.tsx[^"]*"[^>]*><\/script>/g, '');
+      
+      res.setHeader('Content-Type', 'text/html');
+      res.send(htmlContent);
+    } catch (error) {
+      console.error('Error serving original HTML:', error);
+      res.status(500).send('Error loading original project');
+    }
+  });
+  
   // Cache inteligente para evitar saturar CoinGecko
   let priceCache: any = null;
   let lastUpdate = 0;
