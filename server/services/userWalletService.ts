@@ -57,9 +57,9 @@ export class UserWalletService {
         encryptedPrivateKey
       };
 
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Error creando wallet para usuario ${userId}:`, error);
-      throw new Error(`Failed to create wallet: ${error.message}`);
+      throw new Error(`Failed to create wallet: ${error?.message || 'Unknown error'}`);
     }
   }
 
@@ -141,6 +141,7 @@ export class UserWalletService {
 
       return wallets.map(w => ({
         ...w,
+        isActive: w.isActive ?? false,
         createdAt: w.createdAt || new Date()
       }));
 
