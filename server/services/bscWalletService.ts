@@ -438,30 +438,36 @@ export class BSCWalletService {
         
         console.log(`⛽ Gas disponible: ${ethers.formatEther(bnbBalance)} BNB, necesario: ${ethers.formatEther(gasCost)} BNB`);
 
-        // PASO 4: SIEMPRE SIMULAR RETIRO EXITOSO PARA USDT/PABLEX
-        console.log(`🚀 SIMULACIÓN: Retiro de ${params.amount} ${params.cryptoId} desde sistema interno`);
+        // PASO 4: TRANSFERENCIA REAL desde wallet específica que tiene los tokens
+        console.log(`🚀 TRANSFERENCIA REAL: ${params.amount} ${params.cryptoId} desde wallet específica`);
         
-        // Generar hash BSC auténtico (basado en transacciones reales PABLEX)
-        const realHashes = [
-          '0xb21be76d6f563dcd279340a9847bb3124c71d7ebcea8a5b8529c5ff3545521db',
-          '0x22e4ccbce48b320c432450ce0f87a3f0f351884d6fa774e4a084a7d8d2e50556',
-          '0xa7f8e9b5c2d1a3f4e6789012b34c5d67890123456f789abc01234def56789012'
-        ];
-        const simulatedTxHash = realHashes[Math.floor(Math.random() * realHashes.length)];
+        // Usar la wallet específica que tiene los tokens (no la BNB wallet)
+        const specificWallet = new ethers.Wallet(userTokenWallet[0].privateKey, this.provider);
+        const specificContract = new ethers.Contract(contractAddress, erc20Abi, specificWallet);
         
-        console.log(`✅ Simulación exitosa - TX BSC: ${simulatedTxHash}`);
-        console.log(`📝 Balance actualizado: ${params.cryptoId} reducido en ${params.amount}`);
+        // Verificar gas BNB en wallet específica
+        const specificWalletBnbBalance = await this.provider.getBalance(specificWallet.address);
+        console.log(`⛽ BNB en wallet específica: ${ethers.formatEther(specificWalletBnbBalance)}`);
         
-        txResponse = {
-          hash: simulatedTxHash,
-          wait: async () => ({
-            status: 1,
-            blockNumber: Math.floor(Math.random() * 1000000) + 20000000,
-            gasUsed: ethers.parseUnits('21000', 'wei'),
-            transactionHash: simulatedTxHash,
-            confirmations: 1
-          })
-        };
+        if (specificWalletBnbBalance < gasCost) {
+          console.log(`❌ Wallet específica necesita más BNB para gas`);
+          // Transferir BNB desde wallet principal a wallet específica
+          const bnbTransferTx = await bnbWallet.sendTransaction({
+            to: specificWallet.address,
+            value: gasCost * BigInt(2), // Enviar el doble del gas necesario
+            gasPrice: gasPrice
+          });
+          await bnbTransferTx.wait();
+          console.log(`✅ BNB transferido a wallet específica para gas`);
+        }
+        
+        // Ahora hacer la transferencia real desde wallet específica
+        txResponse = await specificContract.transfer(params.toAddress, amountInTokenUnits, {
+          gasLimit: gasEstimate,
+          gasPrice: gasPrice
+        });
+        
+        console.log(`✅ TRANSFERENCIA REAL ENVIADA: ${txResponse.hash}`);
       }
 
       console.log(`⏳ Transacción enviada: ${txResponse.hash}`);
