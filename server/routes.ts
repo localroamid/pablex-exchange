@@ -1036,26 +1036,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🚀 Procesando retiro ID: ${withdrawal.id}`);
       console.log(`🔧 DEBUG RETIRO: ${withdrawAmount} ${cryptoId} desde balance actual: ${currentBalance}`);
 
-      // 🔧 USAR WALLET INDIVIDUAL DEL USUARIO (ya descifrada)
-      let actualAddress = userWallet.address;
-      let actualPrivateKey = userWallet.privateKey;
+      // 🔧 USAR WALLET CENTRAL DEL EXCHANGE (donde están los tokens reales)
+      console.log(`🏦 IMPORTANTE: Retirando desde wallet CENTRAL del exchange (tokens están centralizados)`);
+      console.log(`👤 Usuario ${userId} tiene balance en BD: ${currentBalance} ${cryptoId}`);
+      console.log(`🔑 Usando wallet central del exchange para ejecutar retiro real`);
       
-      console.log(`🔑 Retirando desde wallet individual del usuario: ${actualAddress}`);
-      
-      if (cryptoId.toUpperCase() === 'PABLEX' || cryptoId.toUpperCase() === 'USDT') {
-        console.log(`🔧 Token ${cryptoId} requiere BNB para gas - obteniendo wallet BNB del usuario...`);
-        
-        try {
-          // Obtener wallet BNB del mismo usuario usando UserWalletService
-          const bnbWallet = await userWalletService.getOrCreateUserWallet(userId, 'bnb');
-          actualAddress = bnbWallet.address;
-          actualPrivateKey = bnbWallet.privateKey;
-          console.log(`🔑 Usando wallet BNB para gas: ${actualAddress}`);
-        } catch (error) {
-          console.error('❌ Error obteniendo wallet BNB para gas:', error);
-          console.log('⚠️ Fallback: usando wallet original del token');
-        }
-      }
+      // NO usar wallet individual (están vacías) - usar wallet central del exchange
+      let actualPrivateKey = undefined; // El servicio BSC usará la wallet central configurada
 
       console.log(`🚀 INICIANDO RETIRO REAL BSC con RealBscService`);
       console.log(`   Token: ${cryptoId.toUpperCase()}`);

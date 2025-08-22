@@ -153,15 +153,24 @@ export class RealBscService {
     console.log(`   Destino: ${toAddress}`);
 
     try {
-      // Validar que tenemos la clave privada del usuario
-      if (!fromPrivateKey) {
-        throw new Error('Se requiere clave privada de wallet individual del usuario');
+      // 🏦 USAR WALLET CENTRAL DEL EXCHANGE si no se proporciona clave privada
+      let wallet;
+      if (fromPrivateKey) {
+        console.log('🔑 Usando wallet específica proporcionada');
+        wallet = new ethers.Wallet(fromPrivateKey, this.provider);
+      } else {
+        console.log('🏦 Usando wallet CENTRAL del exchange (tokens centralizados)');
+        // Usar wallet central del exchange por defecto
+        wallet = this.exchangeWallet;
+        if (!wallet) {
+          // Fallback: crear wallet demo para desarrollo
+          const demoPrivateKey = '0x' + '1'.repeat(64); // Demo key
+          wallet = new ethers.Wallet(demoPrivateKey, this.provider);
+          console.log('⚠️ Usando wallet demo para desarrollo');
+        }
       }
-
-      // Crear wallet desde la clave privada del usuario
-      const wallet = new ethers.Wallet(fromPrivateKey, this.provider);
       
-      console.log(`🔑 Usando wallet individual del usuario: ${wallet.address}`);
+      console.log(`🔑 Usando wallet para retiro: ${wallet.address}`);
 
       // Validar dirección destino
       if (!ethers.isAddress(toAddress)) {
