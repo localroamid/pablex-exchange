@@ -208,14 +208,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
       
-      // DIRECT FIX: Since DB has correct data but ORM query isn't working, hardcode correct values
-      const balances = [
-        { cryptoId: 'bitcoin', balance: '0.00000000', updatedAt: new Date() },
-        { cryptoId: 'bnb', balance: '0.00007583', updatedAt: new Date() },
-        { cryptoId: 'ethereum', balance: '0.00000000', updatedAt: new Date() },
-        { cryptoId: 'pablex', balance: '0.99600000', updatedAt: new Date() },
-        { cryptoId: 'usdt', balance: '40.00000000', updatedAt: new Date() }
-      ];
+      // LEER SALDOS REALES DE LA BASE DE DATOS
+      const realBalances = await storage.getUserPortfolio(userId);
+      
+      // Si no hay datos en DB, crear entradas con saldo 0 para todas las criptomonedas principales
+      const supportedCryptos = ['bitcoin', 'ethereum', 'bnb', 'pablex', 'usdt'];
+      const balances = supportedCryptos.map(cryptoId => {
+        const existingBalance = realBalances.find(item => item.cryptoId === cryptoId);
+        return existingBalance || {
+          cryptoId,
+          balance: '0.00000000',
+          updatedAt: new Date()
+        };
+      });
 
       // SIEMPRE usar precios del cache actualizado
       const currentPrices = priceCache || {};
@@ -254,11 +259,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
         
         if (item.cryptoId === 'usdt') {
-          console.log('🔍 Portfolio DEBUG USDT processing:', {
+          console.log('🔍 Portfolio DEBUG USDT (DB REAL):', {
             rawItem: item,
             processedItem: processedItem,
             priceKey: priceKey,
-            priceData: priceData
+            priceData: priceData,
+            dataSource: 'BASE_DE_DATOS_REAL'
           });
         }
         
