@@ -270,8 +270,15 @@ class DepositMonitor {
       // Verificar si ya procesamos esta transacción
       const existingDeposit = await storage.getDepositByTxHash(tx.hash);
       if (existingDeposit) {
-        console.log(`⏭️ Transacción ${tx.hash} ya procesada anteriormente`);
-        return; // Ya procesada
+        // Verificar si el balance fue actualizado correctamente
+        const hasTransaction = await storage.getTransactionByHash(tx.hash);
+        if (hasTransaction && hasTransaction.status === 'completed') {
+          console.log(`⏭️ Transacción ${tx.hash} ya procesada completamente`);
+          return; // Ya procesada completamente
+        } else {
+          console.log(`🔄 Depósito ${tx.hash} registrado pero balance no actualizado - completando proceso...`);
+          // Continuar con actualización del balance
+        }
       }
 
       // Calcular monto en formato decimal correcto

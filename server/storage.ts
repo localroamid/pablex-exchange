@@ -215,6 +215,14 @@ export class DatabaseStorage implements IStorage {
     return deposit;
   }
 
+  async getTransactionByHash(txHash: string): Promise<any | undefined> {
+    const [transaction] = await db
+      .select()
+      .from(transactions)
+      .where(eq(transactions.txHash, txHash));
+    return transaction;
+  }
+
   async createBlockchainDeposit(deposit: any): Promise<any> {
     const [created] = await db
       .insert(blockchainDeposits)
