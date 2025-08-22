@@ -214,7 +214,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { cryptoId: 'bnb', balance: '0.00007583', updatedAt: new Date() },
         { cryptoId: 'ethereum', balance: '0.00000000', updatedAt: new Date() },
         { cryptoId: 'pablex', balance: '0.99600000', updatedAt: new Date() },
-        { cryptoId: 'usdt', balance: '30.00000000', updatedAt: new Date() }
+        { cryptoId: 'usdt', balance: '40.00000000', updatedAt: new Date() }
       ];
 
       // SIEMPRE usar precios del cache actualizado
