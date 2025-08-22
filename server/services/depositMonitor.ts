@@ -262,9 +262,9 @@ class DepositMonitor {
         toCryptoId: cryptoId,
         fromAmount: amount,
         toAmount: amount,
-        price: 1.0,
+        price: '1.0',
         commission: '0',
-        commissionRate: 0,
+        commissionRate: '0',
         txHash: tx.hash
       });
 
