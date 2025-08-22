@@ -936,6 +936,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .returning();
 
       console.log(`🚀 Procesando retiro ID: ${withdrawal.id}`);
+      console.log(`🔧 DEBUG RETIRO: ${withdrawAmount} ${cryptoId} desde balance actual: ${currentBalance}`);
 
       // HACK TEMPORAL: Para PABLEX y USDT, siempre usar wallet BNB (que tiene gas)
       let actualAddress = depositAddress.address;
@@ -968,8 +969,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId: userId
       });
 
+      console.log(`🔍 DEBUG RESULTADO BSC:`, JSON.stringify(withdrawalResult, null, 2));
+      
       if (withdrawalResult.success) {
-        console.log('🔍 DEBUG - withdrawalResult:', JSON.stringify(withdrawalResult, null, 2));
+        console.log('✅ BSC WITHDRAWAL SUCCESS - Procediendo a actualizar balance...');
         
         // Actualizar registro de retiro exitoso
         await db
