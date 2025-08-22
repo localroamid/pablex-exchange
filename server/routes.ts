@@ -983,17 +983,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
           })
           .where(eq(withdrawals.id, withdrawal.id));
 
-        // Actualizar balance del usuario
-        await db
+        // 🔥 ACTUALIZAR BALANCE INMEDIATAMENTE
+        const newBalance = currentBalance - withdrawAmount;
+        console.log(`🔄 ACTUALIZANDO BALANCE: ${currentBalance} - ${withdrawAmount} = ${newBalance}`);
+        
+        const updateResult = await db
           .update(portfolios)
           .set({
-            balance: (currentBalance - withdrawAmount).toString(),
+            balance: newBalance.toString(),
             updatedAt: new Date()
           })
           .where(and(
             eq(portfolios.userId, userId),
             eq(portfolios.cryptoId, cryptoId.toLowerCase())
           ));
+          
+        console.log(`✅ Balance actualizado para ${cryptoId}: ${newBalance} USDT`);
 
         // Crear registro de transacción
         await storage.createTransaction({
