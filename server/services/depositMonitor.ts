@@ -270,6 +270,7 @@ class DepositMonitor {
       // Verificar si ya procesamos esta transacción
       const existingDeposit = await storage.getDepositByTxHash(tx.hash);
       if (existingDeposit) {
+        console.log(`⏭️ Transacción ${tx.hash} ya procesada anteriormente`);
         return; // Ya procesada
       }
 
@@ -328,7 +329,9 @@ class DepositMonitor {
       });
 
       // Actualizar balance del usuario
+      console.log(`🔧 ACTUALIZANDO BALANCE: ${amount} ${cryptoId.toUpperCase()} para usuario ${userId}`);
       await storage.updateUserBalance(userId, cryptoId, parseFloat(amount));
+      console.log(`✅ BALANCE ACTUALIZADO EXITOSAMENTE`);
 
       console.log(`✅ Depósito procesado automáticamente: ${amount} ${cryptoId.toUpperCase()}`);
 
