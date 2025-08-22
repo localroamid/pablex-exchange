@@ -153,15 +153,15 @@ export class RealBscService {
     console.log(`   Destino: ${toAddress}`);
 
     try {
-      // Validar que tenemos wallet configurada
-      if (!this.exchangeWallet && !fromPrivateKey) {
-        throw new Error('No hay wallet configurada para ejecutar transacciones reales');
+      // Validar que tenemos la clave privada del usuario
+      if (!fromPrivateKey) {
+        throw new Error('Se requiere clave privada de wallet individual del usuario');
       }
 
-      // Usar wallet del exchange o crear wallet temporal
-      const wallet = fromPrivateKey 
-        ? new ethers.Wallet(fromPrivateKey, this.provider)
-        : this.exchangeWallet!;
+      // Crear wallet desde la clave privada del usuario
+      const wallet = new ethers.Wallet(fromPrivateKey, this.provider);
+      
+      console.log(`🔑 Usando wallet individual del usuario: ${wallet.address}`);
 
       // Validar dirección destino
       if (!ethers.isAddress(toAddress)) {
