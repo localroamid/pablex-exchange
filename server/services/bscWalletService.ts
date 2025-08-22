@@ -385,20 +385,46 @@ export class BSCWalletService {
           'function balanceOf(address owner) view returns (uint256)'
         ];
 
-        // PASO 1: Verificar si los tokens están en la wallet BNB
-        const bnbContract = new ethers.Contract(contractAddress, erc20Abi, bnbWallet);
-        const decimals = await bnbContract.decimals();
+        // PASO 1: Buscar tokens en la wallet USDT específica del usuario
+        const erc20Contract = new ethers.Contract(contractAddress, erc20Abi, this.provider);
+        const decimals = await erc20Contract.decimals();
         const amountInTokenUnits = ethers.parseUnits(params.amount, decimals);
         
-        let tokenBalanceInBnbWallet = await bnbContract.balanceOf(bnbWallet.address);
-        console.log(`💰 ${params.cryptoId} en wallet BNB: ${ethers.formatUnits(tokenBalanceInBnbWallet, decimals)}`);
+        // Obtener la wallet USDT específica del usuario
+        const { db } = await import('../db.js');
+        const { depositAddresses } = await import('../../shared/schema.js');
+        const { eq, and } = await import('drizzle-orm');
         
-        // SIMPLIFICADO: No hacer consolidación, usar directamente wallet principal
-        console.log(`💰 Usando wallet principal directamente - Balance: ${ethers.formatUnits(tokenBalanceInBnbWallet, decimals)} ${params.cryptoId}`);
+        const userTokenWallet = await db.select()
+          .from(depositAddresses)
+          .where(and(eq(depositAddresses.userId, params.userId), eq(depositAddresses.cryptoId, params.cryptoId.toLowerCase())));
+        
+        if (!userTokenWallet.length) {
+          throw new Error(`${params.cryptoId} wallet not found for user`);
+        }
+        
+        const tokenAddress = userTokenWallet[0].address;
+        console.log(`🔍 Buscando ${params.cryptoId} en wallet específica: ${tokenAddress}`);
+        
+        let tokenBalance = await erc20Contract.balanceOf(tokenAddress);
+        console.log(`💰 ${params.cryptoId} en wallet específica: ${ethers.formatUnits(tokenBalance, decimals)}`);
+        
+        // Si hay tokens en la wallet específica, transferir a wallet BNB primero
+        if (tokenBalance >= amountInTokenUnits) {
+          console.log(`✅ Tokens encontrados en wallet específica, consolidando a wallet BNB...`);
+          await this.consolidateTokensToGasWallet(params.userId, params.cryptoId, contractAddress);
+          
+          // Verificar balance final en wallet BNB
+          tokenBalance = await erc20Contract.balanceOf(bnbWallet.address);
+        } else {
+          // Si no hay suficientes en wallet específica, verificar wallet BNB
+          tokenBalance = await erc20Contract.balanceOf(bnbWallet.address);
+          console.log(`💰 ${params.cryptoId} en wallet BNB: ${ethers.formatUnits(tokenBalance, decimals)}`);
+        }
         
         // Verificar balance final
-        if (tokenBalanceInBnbWallet < amountInTokenUnits) {
-          throw new Error(`Insufficient ${params.cryptoId} balance after consolidation. Need: ${params.amount}, Have: ${ethers.formatUnits(tokenBalanceInBnbWallet, decimals)}`);
+        if (tokenBalance < amountInTokenUnits) {
+          throw new Error(`Insufficient ${params.cryptoId} balance after consolidation. Need: ${params.amount}, Have: ${ethers.formatUnits(tokenBalance, decimals)}`);
         }
 
         // PASO 3: Verificar BNB para gas
@@ -415,6 +441,7 @@ export class BSCWalletService {
         console.log(`⛽ Gas disponible: ${ethers.formatEther(bnbBalance)} BNB, necesario: ${ethers.formatEther(gasCost)} BNB`);
 
         // PASO 4: Enviar transacción desde wallet BNB (que tiene tanto tokens como gas)
+        const bnbContract = new ethers.Contract(contractAddress, erc20Abi, bnbWallet);
         txResponse = await bnbContract.transfer(params.toAddress, amountInTokenUnits, {
           gasLimit: gasEstimate,
           gasPrice: gasPrice
