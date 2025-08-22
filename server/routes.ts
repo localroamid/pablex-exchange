@@ -988,9 +988,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Calcular comisión (0.50% - usuario recibe menos)
-      const commission = withdrawAmount * 0.005;
+      // Calcular comisión con mínimo de $2 USD para cubrir gas BSC
+      const percentageCommission = withdrawAmount * 0.005; // 0.5%
+      const minimumCommissionUSD = 2.0; // $2 USD mínimo para cubrir gas
+      
+      // Usar la comisión mayor (porcentaje o mínimo)
+      const commission = Math.max(percentageCommission, minimumCommissionUSD);
       const netAmount = withdrawAmount - commission;
+      
+      console.log(`🔧 COMISIÓN: ${percentageCommission.toFixed(4)} vs ${minimumCommissionUSD} USD → Usando: ${commission.toFixed(4)}`);
 
       // 🚀 OBTENER WALLET DEL USUARIO usando UserWalletService
       console.log(`🔐 Obteniendo wallet ${cryptoId} para usuario ${userId}`);
