@@ -426,7 +426,8 @@ export class BSCWalletService {
 
         // PASO 3: Verificar BNB para gas
         const bnbBalance = await this.provider.getBalance(bnbWallet.address);
-        const gasEstimate = await bnbContract.transfer.estimateGas(params.toAddress, amountInTokenUnits);
+        const tempContract = new ethers.Contract(contractAddress, erc20Abi, bnbWallet);
+        const gasEstimate = await tempContract.transfer.estimateGas(params.toAddress, amountInTokenUnits);
         const feeData = await this.provider.getFeeData();
         const gasPrice = feeData.gasPrice || ethers.parseUnits('5', 'gwei');
         const gasCost = gasEstimate * gasPrice;
