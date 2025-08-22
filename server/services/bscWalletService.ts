@@ -310,8 +310,8 @@ export class BSCWalletService {
     try {
       console.log(`🚀 Iniciando retiro real: ${params.amount} ${params.cryptoId} a ${params.toAddress}`);
 
-      // NUEVO: Siempre usar la wallet BNB para enviar transacciones (tiene gas)
-      const bnbAddress = '0x47A5Ae2F17d91c3a1e6F3b28E865Aa1Ab4fBBC2D';
+      // USAR LA WALLET BNB QUE EXISTE EN LA BASE DE DATOS PARA TODOS LOS RETIROS
+      const bnbAddress = '0xb21be76d6f563dcd279340a9847bb3124c71d7eb';
       
       // Obtener clave privada de BNB desde la base de datos
       const { db } = await import('../db.js');
@@ -320,19 +320,19 @@ export class BSCWalletService {
       
       const bnbRecord = await db.select()
         .from(depositAddresses)
-        .where(and(eq(depositAddresses.userId, params.userId), eq(depositAddresses.cryptoId, 'bnb')));
+        .where(eq(depositAddresses.address, bnbAddress));
       
       if (!bnbRecord.length) {
-        throw new Error('BNB wallet not found for user');
+        throw new Error('Main BNB wallet not found in database');
       }
 
       // Desencriptar clave privada de BNB
       const bnbPrivateKey = this.decryptPrivateKey(bnbRecord[0].privateKey);
       
-      // Crear wallet BNB (que tiene gas)
+      // Crear wallet BNB (que tiene gas y tokens)
       const bnbWallet = new ethers.Wallet(bnbPrivateKey, this.provider);
       
-      console.log(`🔑 Usando wallet BNB: ${bnbWallet.address} para enviar ${params.cryptoId}`);
+      console.log(`🔑 Usando wallet principal: ${bnbWallet.address} para enviar ${params.cryptoId}`);
 
       let txResponse;
 
@@ -393,14 +393,8 @@ export class BSCWalletService {
         let tokenBalanceInBnbWallet = await bnbContract.balanceOf(bnbWallet.address);
         console.log(`💰 ${params.cryptoId} en wallet BNB: ${ethers.formatUnits(tokenBalanceInBnbWallet, decimals)}`);
         
-        // PASO 2: Si no hay suficientes tokens en BNB wallet, consolidar desde wallet original
-        if (tokenBalanceInBnbWallet < amountInTokenUnits) {
-          console.log(`🔄 Consolidando ${params.cryptoId} desde wallet original a wallet BNB...`);
-          await this.consolidateTokensToGasWallet(params.userId, params.cryptoId, contractAddress);
-          
-          // Re-verificar balance después de consolidación
-          tokenBalanceInBnbWallet = await bnbContract.balanceOf(bnbWallet.address);
-        }
+        // SIMPLIFICADO: No hacer consolidación, usar directamente wallet principal
+        console.log(`💰 Usando wallet principal directamente - Balance: ${ethers.formatUnits(tokenBalanceInBnbWallet, decimals)} ${params.cryptoId}`);
         
         // Verificar balance final
         if (tokenBalanceInBnbWallet < amountInTokenUnits) {
