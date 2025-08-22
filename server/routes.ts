@@ -1022,9 +1022,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🚀 Procesando retiro ID: ${withdrawal.id}`);
       console.log(`🔧 DEBUG RETIRO: ${withdrawAmount} ${cryptoId} desde balance actual: ${currentBalance}`);
 
-      // 🔧 LÓGICA DE WALLET PARA GAS: Usar BNB wallet para tokens que requieren gas
+      // 🔧 USAR WALLET INDIVIDUAL DEL USUARIO (ya descifrada)
       let actualAddress = userWallet.address;
-      let actualPrivateKey = userWallet.encryptedPrivateKey;
+      let actualPrivateKey = userWallet.privateKey;
+      
+      console.log(`🔑 Retirando desde wallet individual del usuario: ${actualAddress}`);
       
       if (cryptoId.toUpperCase() === 'PABLEX' || cryptoId.toUpperCase() === 'USDT') {
         console.log(`🔧 Token ${cryptoId} requiere BNB para gas - obteniendo wallet BNB del usuario...`);
@@ -1033,7 +1035,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Obtener wallet BNB del mismo usuario usando UserWalletService
           const bnbWallet = await userWalletService.getOrCreateUserWallet(userId, 'bnb');
           actualAddress = bnbWallet.address;
-          actualPrivateKey = bnbWallet.encryptedPrivateKey;
+          actualPrivateKey = bnbWallet.privateKey;
           console.log(`🔑 Usando wallet BNB para gas: ${actualAddress}`);
         } catch (error) {
           console.error('❌ Error obteniendo wallet BNB para gas:', error);
@@ -2160,9 +2162,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         userWallet = {
           address: bnbWallet.address, // Usar dirección BNB para transacciones con gas
-          privateKey: bnbWallet.encryptedPrivateKey, // Usar clave BNB para gas
+          privateKey: bnbWallet.privateKey, // Usar clave BNB para gas (ya descifrada)
           fromAddress: fromWallet.address, // Dirección del token origen  
-          fromPrivateKey: fromWallet.encryptedPrivateKey // Clave del token origen
+          fromPrivateKey: fromWallet.privateKey // Clave del token origen (ya descifrada)
         };
         
         console.log(`🔑 Wallet BNB (gas): ${bnbWallet.address}`);
