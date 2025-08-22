@@ -2493,6 +2493,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Manual deposit endpoint for testing
+  app.post('/api/deposits/manual', async (req, res) => {
+    try {
+      const { cryptoId, amount, description = 'Manual deposit' } = req.body;
+      const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9'; // Demo user ID
+      
+      console.log(`💰 Procesando depósito manual: ${amount} ${cryptoId.toUpperCase()} para usuario ${userId}`);
+      
+      // Validate input
+      if (!cryptoId || !amount || amount <= 0) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Invalid parameters' 
+        });
+      }
+
+      // Check if user portfolio exists
+      const [existingPortfolio] = await db
+        .select()
+        .from(portfolios)
+        .where(and(
+          eq(portfolios.userId, userId),
+          eq(portfolios.cryptoId, cryptoId.toLowerCase())
+        ))
+        .limit(1);
+
+      if (existingPortfolio) {
+        // Update existing portfolio
+        const currentBalance = parseFloat(existingPortfolio.balance);
+        const newBalance = currentBalance + parseFloat(amount);
+        
+        await db
+          .update(portfolios)
+          .set({
+            balance: newBalance.toFixed(8),
+            updatedAt: new Date()
+          })
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, cryptoId.toLowerCase())
+          ));
+          
+        console.log(`✅ Balance actualizado: ${currentBalance} → ${newBalance} ${cryptoId.toUpperCase()}`);
+      } else {
+        // Create new portfolio entry
+        await db
+          .insert(portfolios)
+          .values({
+            userId: userId,
+            cryptoId: cryptoId.toLowerCase(),
+            balance: parseFloat(amount).toFixed(8),
+            createdAt: new Date(),
+            updatedAt: new Date()
+          });
+          
+        console.log(`🆕 Nuevo portfolio creado: ${amount} ${cryptoId.toUpperCase()}`);
+      }
+
+      res.json({
+        success: true,
+        message: `Depósito manual procesado: ${amount} ${cryptoId.toUpperCase()}`,
+        deposit: {
+          cryptoId: cryptoId.toLowerCase(),
+          amount: parseFloat(amount),
+          description,
+          timestamp: new Date().toISOString()
+        }
+      });
+
+    } catch (error) {
+      console.error('❌ Error procesando depósito manual:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Error interno del servidor'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
