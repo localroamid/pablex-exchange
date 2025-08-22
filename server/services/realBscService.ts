@@ -314,28 +314,15 @@ export class RealBscService {
     const gasCostUsd = await this.estimateGasCostInUsd(gasEstimate, gasPrice);
     console.log(`💰 Costo de gas estimado: $${gasCostUsd} USD`);
     
-    // Calcular cantidad final después de descontar comisiones (en términos del token, no USD)
-    // Para tokens, descontamos el equivalente en tokens basado en el precio del token
-    const tokenPriceUsd = this.getTokenPriceUsd(cryptoId); // Precio del token en USD
-    const gasCostInTokens = parseFloat(gasCostUsd) / tokenPriceUsd;
-    const feeCalculation = this.calculateAmountAfterFees(amount, gasCostInTokens.toString());
+    // 🔧 SIMPLIFICADO: No calcular comisiones aquí, ya se hizo en el backend
+    // Solo transferir la cantidad exacta que nos enviaron (netAmount)
+    const finalAmountBN = amountBN; // Usar cantidad exacta recibida
     
-    if (!feeCalculation.canProceed) {
-      throw new Error(
-        `Monto insuficiente para cubrir comisiones. ` +
-        `Solicitado: ${amount} ${cryptoId.toUpperCase()}, Comisión: ${gasCostInTokens.toFixed(6)} ${cryptoId.toUpperCase()}`
-      );
-    }
+    console.log(`📤 Transfiriendo cantidad exacta: ${amount} ${cryptoId.toUpperCase()}`);
     
-    // Usar el monto final (después de comisiones) para la transferencia
-    const finalAmountBN = ethers.parseUnits(feeCalculation.finalAmount, decimals);
-    
-    console.log(`📤 Monto original: ${amount} ${cryptoId.toUpperCase()}`);
-    console.log(`📤 Monto final (después de comisiones): ${feeCalculation.finalAmount} ${cryptoId.toUpperCase()}`);
-    
-    // Verificar balance del token (con el monto original, antes de comisiones)
+    // Verificar balance del token (con la cantidad exacta a transferir)
     const tokenBalance = await tokenContract.balanceOf(wallet.address);
-    if (tokenBalance < amountBN) {
+    if (tokenBalance < finalAmountBN) {
       throw new Error(
         `Balance insuficiente de ${cryptoId.toUpperCase()}. ` +
         `Requerido: ${amount}, Disponible: ${ethers.formatUnits(tokenBalance, decimals)}`
@@ -373,10 +360,10 @@ export class RealBscService {
       gasUsed: receipt.gasUsed?.toString(),
       gasPrice: gasPrice?.toString(),
       explorerUrl: `https://bscscan.com/tx/${tx.hash}`,
-      // Información de comisiones
+      // Información real - sin comisiones dobles
       requestedAmount: amount,
-      actualAmountSent: feeCalculation.finalAmount,
-      gasFeeDeducted: gasCostInTokens.toFixed(6),
+      actualAmountSent: amount, // Enviamos exactamente lo que se pidió
+      gasFeeDeducted: "0", // Las comisiones se manejan en el backend
       gasFeeInUsd: gasCostUsd
     };
   }
