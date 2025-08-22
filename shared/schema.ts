@@ -10,6 +10,7 @@ import {
   text,
   boolean,
   pgEnum,
+  unique,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -55,7 +56,9 @@ export const portfolios = pgTable("portfolios", {
   balance: decimal("balance", { precision: 20, scale: 8 }).notNull().default("0"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  userCryptoUnique: unique("user_crypto_unique").on(table.userId, table.cryptoId)
+}));
 
 // Transaction types
 export const transactionTypeEnum = pgEnum('transaction_type', ['buy', 'sell', 'deposit', 'withdrawal', 'real_swap', 'conversion']);

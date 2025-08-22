@@ -277,7 +277,7 @@ class DepositMonitor {
           return; // Ya procesada completamente
         } else {
           console.log(`🔄 Depósito ${tx.hash} registrado pero balance no actualizado - completando proceso...`);
-          // Continuar con actualización del balance
+          // Solo actualizar balance, no crear nuevo depósito
         }
       }
 
@@ -306,36 +306,41 @@ class DepositMonitor {
       console.log(`   Cantidad: ${amount}`);
       console.log(`   Dirección: ${toAddress}`);
 
-      // Registrar depósito en blockchain_deposits
-      await storage.createBlockchainDeposit({
-        userId,
-        cryptoId,
-        addressId,
-        txHash: tx.hash,
-        fromAddress: tx.from,
-        toAddress: toAddress,
-        amount,
-        blockNumber: 0, // BSC API no siempre retorna block number
-        confirmations: 6, // Asumimos confirmado si aparece en la API
-        status: 'confirmed'
-      });
+      // Solo registrar depósito si no existe
+      if (!existingDeposit) {
+        await storage.createBlockchainDeposit({
+          userId,
+          cryptoId,
+          addressId,
+          txHash: tx.hash,
+          fromAddress: tx.from,
+          toAddress: toAddress,
+          amount,
+          blockNumber: 0, // BSC API no siempre retorna block number
+          confirmations: 6, // Asumimos confirmado si aparece en la API
+          status: 'confirmed'
+        });
+      }
 
-      // Crear transacción de depósito
-      await storage.createTransaction({
-        userId,
-        type: 'deposit',
-        status: 'completed',
-        fromCryptoId: cryptoId,
-        toCryptoId: cryptoId,
-        fromAmount: amount,
-        toAmount: amount,
-        price: '1.0',
-        commission: '0',
-        commissionRate: '0',
-        txHash: tx.hash
-      });
+      // Solo crear transacción si no existe
+      const existingTransaction = await storage.getTransactionByHash(tx.hash);
+      if (!existingTransaction) {
+        await storage.createTransaction({
+          userId,
+          type: 'deposit',
+          status: 'completed',
+          fromCryptoId: cryptoId,
+          toCryptoId: cryptoId,
+          fromAmount: amount,
+          toAmount: amount,
+          price: '1.0',
+          commission: '0',
+          commissionRate: '0',
+          txHash: tx.hash
+        });
+      }
 
-      // Actualizar balance del usuario
+      // Actualizar balance del usuario (siempre se ejecuta)
       console.log(`🔧 ACTUALIZANDO BALANCE: ${amount} ${cryptoId.toUpperCase()} para usuario ${userId}`);
       await storage.updateUserBalance(userId, cryptoId, parseFloat(amount));
       console.log(`✅ BALANCE ACTUALIZADO EXITOSAMENTE`);
