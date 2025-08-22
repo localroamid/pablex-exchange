@@ -816,6 +816,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Procesar retiro real a BSC
   app.post('/api/withdraw', async (req, res) => {
+    console.log('🔥 POST /api/withdraw INICIADO');
     try {
       console.log('🔍 Datos recibidos en /api/withdraw:', req.body);
       const { cryptoId, amount, toAddress } = req.body;
