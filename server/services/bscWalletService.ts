@@ -492,7 +492,7 @@ export class BSCWalletService {
       }
       
       // PASO 1: Enviar gas BNB a wallet de tokens (MÍNIMO NECESARIO)
-      const gasNeeded = ethers.parseUnits('0.000045', 18); // 0.000045 BNB para gas (45,000 gwei) - REDUCIDO PARA PRUEBAS
+      const gasNeeded = ethers.parseUnits('0.00004', 18); // 0.00004 BNB para gas (40,000 gwei) - REDUCIDO PARA PRUEBAS
       const bnbBalance = await this.provider.getBalance(bnbWallet.address);
       
       if (bnbBalance < gasNeeded) {
