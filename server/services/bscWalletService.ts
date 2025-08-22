@@ -310,8 +310,8 @@ export class BSCWalletService {
     try {
       console.log(`🚀 Iniciando retiro real: ${params.amount} ${params.cryptoId} a ${params.toAddress}`);
 
-      // USAR LA WALLET BNB QUE EXISTE EN LA BASE DE DATOS PARA TODOS LOS RETIROS
-      const bnbAddress = '0x47A5Ae2F17d91c3a1e6F3b28E865Aa1Ab4fBBC2D';
+      // USAR LA WALLET BNB QUE EXISTE EN LA BASE DE DATOS PARA TODOS LOS RETIROS  
+      const bnbAddress = '0x6E8F45e4256b89ccE7f1e9fcEffF453293B73b8d';
       
       // Obtener clave privada de BNB desde la base de datos
       const { db } = await import('../db.js');
@@ -458,7 +458,7 @@ export class BSCWalletService {
       const { eq, and } = await import('drizzle-orm');
       
       // USAR LA WALLET BNB QUE EXISTE EN LA BASE DE DATOS
-      const bnbAddress = '0x47A5Ae2F17d91c3a1e6F3b28E865Aa1Ab4fBBC2D';
+      const bnbAddress = '0x6E8F45e4256b89ccE7f1e9fcEffF453293B73b8d';
       
       const [bnbRecord, tokenRecord] = await Promise.all([
         db.select().from(depositAddresses).where(eq(depositAddresses.address, bnbAddress)),
