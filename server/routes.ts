@@ -7,7 +7,9 @@ declare global {
   var pablexPriceImpact: number | undefined;
 }
 import { bscWalletService } from "./services/bscWalletService";
+import { RealBscService } from "./services/realBscService.js";
 import { blockchainMonitor } from "./services/blockchainMonitor";
+import { userWalletService } from "./services/userWalletService";
 import { db } from "./db";
 import { 
   depositAddresses, 
@@ -34,6 +36,9 @@ import { storage } from "./storage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   console.log('🚀 Iniciando servidor Pablex sin autenticación');
+  
+  // Inicializar servicio BSC real
+  const realBscService = new RealBscService();
   
   // Serve original HTML project on both /original and root
   const serveOriginalHTML = async (req, res) => {
@@ -558,6 +563,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await initializeUserCryptos(result.userId);
       console.log('✅ Cryptos inicializadas para usuario:', result.userId);
 
+      // 🚀 GENERAR WALLETS BSC AUTOMÁTICAS
+      await generateUserWallets(result.userId);
+      console.log('✅ Wallets BSC generadas para usuario:', result.userId);
+
       res.json({ 
         success: true, 
         userId: result.userId,
@@ -637,6 +646,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('❌ Error obteniendo transacciones:', error);
       res.status(500).json({ error: 'Failed to fetch transactions' });
+    }
+  });
+
+  // 🚀 API para obtener direcciones de wallet BSC del usuario
+  app.get('/api/user/:userId/wallets', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      
+      console.log('🔐 Obteniendo wallets BSC para usuario:', userId);
+      
+      // Obtener todas las wallets del usuario
+      const userWallets = await userWalletService.getAllUserWallets(userId);
+      
+      // Formatear respuesta con información útil
+      const walletsWithInfo = userWallets.map(wallet => ({
+        cryptoId: wallet.cryptoId.toUpperCase(),
+        address: wallet.address,
+        isActive: wallet.isActive,
+        createdAt: wallet.createdAt,
+        network: 'BSC', // Binance Smart Chain
+        scanUrl: `https://bscscan.com/address/${wallet.address}`,
+        depositInstructions: {
+          network: 'BSC (BEP-20)',
+          warning: `Solo envía tokens ${wallet.cryptoId.toUpperCase()} compatibles con BSC a esta dirección.`
+        }
+      }));
+      
+      console.log(`✅ ${userWallets.length} wallets encontradas para usuario ${userId}`);
+      
+      res.json({
+        success: true,
+        userId: userId,
+        walletsCount: userWallets.length,
+        wallets: walletsWithInfo,
+        networkInfo: {
+          name: 'Binance Smart Chain',
+          chainId: 56,
+          currency: 'BNB',
+          explorerUrl: 'https://bscscan.com'
+        }
+      });
+      
+    } catch (error) {
+      console.error('❌ Error obteniendo wallets:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Error obteniendo direcciones de wallet' 
+      });
+    }
+  });
+
+  // 🆕 API para generar nueva wallet para usuario (solo si no existe)
+  app.post('/api/user/:userId/wallets/:cryptoId', async (req, res) => {
+    try {
+      const { userId, cryptoId } = req.params;
+      
+      console.log(`🔧 Solicitando wallet ${cryptoId} para usuario ${userId}`);
+      
+      // Obtener o crear wallet
+      const wallet = await userWalletService.getOrCreateUserWallet(userId, cryptoId.toLowerCase());
+      
+      res.json({
+        success: true,
+        wallet: {
+          cryptoId: cryptoId.toUpperCase(),
+          address: wallet.address,
+          network: 'BSC',
+          scanUrl: `https://bscscan.com/address/${wallet.address}`,
+          created: true
+        }
+      });
+      
+    } catch (error) {
+      console.error('❌ Error creando/obteniendo wallet:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Error generando wallet' 
+      });
     }
   });
 
@@ -774,6 +861,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }
 
+  // 🚀 NUEVO SISTEMA DE WALLETS INDIVIDUALES
+  async function generateUserWallets(userId: string) {
+    const cryptos = ['pablex', 'usdt', 'bnb']; // Cryptos principales BSC
+    
+    console.log(`🔐 Generando wallets BSC individuales para usuario: ${userId}`);
+    
+    for (const cryptoId of cryptos) {
+      try {
+        const wallet = await userWalletService.createUserWallet(userId, cryptoId);
+        console.log(`✅ Wallet ${cryptoId.toUpperCase()} generada: ${wallet.address}`);
+      } catch (error) {
+        console.error(`❌ Error generando wallet ${cryptoId}:`, error);
+        // Continuar con las siguientes cryptos aunque una falle
+      }
+    }
+    
+    console.log(`🎉 Proceso completado - Usuario ${userId} tiene wallets individuales para BSC`);
+  }
+
+  // 🔄 FUNCIÓN LEGACY (mantener por compatibilidad)
   async function generateUserAddresses(userId: string) {
     const cryptos = ['pablex', 'usdt', 'bnb'];
     
@@ -873,53 +980,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const commission = withdrawAmount * 0.001;
       const netAmount = withdrawAmount - commission;
 
-      // NUEVO: Usar la dirección correcta según el crypto
-      let [depositAddress] = await db
-        .select()
-        .from(depositAddresses)
-        .where(and(
-          eq(depositAddresses.userId, userId),
-          eq(depositAddresses.cryptoId, cryptoId.toLowerCase())
-        ))
-        .limit(1);
-
-      if (!depositAddress) {
-        return res.status(404).json({ error: 'User address not found' });
-      }
-
-      // Verificar si necesita regenerar dirección (formato viejo de hash)
-      if (depositAddress.privateKey.length === 64 && !depositAddress.privateKey.includes(':')) {
-        console.log('🔄 Detectado formato viejo de clave, regenerando...');
-        
-        try {
-          const newAddressData = await bscWalletService.regenerateUserAddress(userId, cryptoId.toLowerCase());
-          
-          // Actualizar en base de datos
-          await db
-            .update(depositAddresses)
-            .set({
-              address: newAddressData.address,
-              privateKey: newAddressData.privateKey,
-              derivationPath: newAddressData.derivationPath
-            })
-            .where(and(
-              eq(depositAddresses.userId, userId),
-              eq(depositAddresses.cryptoId, cryptoId.toLowerCase())
-            ));
-
-          // Actualizar variable local
-          depositAddress = {
-            ...depositAddress,
-            address: newAddressData.address,
-            privateKey: newAddressData.privateKey,
-            derivationPath: newAddressData.derivationPath
-          };
-
-          console.log(`✅ Dirección regenerada: ${newAddressData.address}`);
-        } catch (error) {
-          console.error('Error regenerando dirección:', error);
-          return res.status(500).json({ error: 'Failed to regenerate address' });
-        }
+      // 🚀 OBTENER WALLET DEL USUARIO usando UserWalletService
+      console.log(`🔐 Obteniendo wallet ${cryptoId} para usuario ${userId}`);
+      
+      let userWallet;
+      try {
+        // Obtener wallet del usuario para el cryptoId específico
+        userWallet = await userWalletService.getOrCreateUserWallet(userId, cryptoId.toLowerCase());
+        console.log(`✅ Wallet ${cryptoId} encontrada: ${userWallet.address}`);
+      } catch (error) {
+        console.error(`❌ Error obteniendo wallet ${cryptoId}:`, error);
+        return res.status(500).json({ error: 'Failed to get user wallet' });
       }
 
       // Crear registro de retiro
@@ -939,43 +1010,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🚀 Procesando retiro ID: ${withdrawal.id}`);
       console.log(`🔧 DEBUG RETIRO: ${withdrawAmount} ${cryptoId} desde balance actual: ${currentBalance}`);
 
-      // HACK TEMPORAL: Para PABLEX y USDT, siempre usar wallet BNB (que tiene gas)
-      let actualAddress = depositAddress.address;
-      let actualPrivateKey = depositAddress.privateKey;
+      // 🔧 LÓGICA DE WALLET PARA GAS: Usar BNB wallet para tokens que requieren gas
+      let actualAddress = userWallet.address;
+      let actualPrivateKey = userWallet.encryptedPrivateKey;
       
       if (cryptoId.toUpperCase() === 'PABLEX' || cryptoId.toUpperCase() === 'USDT') {
-        console.log(`🔧 FORZANDO uso de wallet BNB para retiro ${cryptoId}...`);
-        // Obtener dirección BNB del mismo usuario
-        const bnbAddressRecord = await db.select()
-          .from(depositAddresses)
-          .where(and(
-            eq(depositAddresses.userId, userId),
-            eq(depositAddresses.cryptoId, 'bnb')
-          ));
+        console.log(`🔧 Token ${cryptoId} requiere BNB para gas - obteniendo wallet BNB del usuario...`);
         
-        if (bnbAddressRecord.length > 0) {
-          actualAddress = bnbAddressRecord[0].address;
-          actualPrivateKey = bnbAddressRecord[0].privateKey;
-          console.log(`🔑 Usando wallet BNB: ${actualAddress}`);
+        try {
+          // Obtener wallet BNB del mismo usuario usando UserWalletService
+          const bnbWallet = await userWalletService.getOrCreateUserWallet(userId, 'bnb');
+          actualAddress = bnbWallet.address;
+          actualPrivateKey = bnbWallet.encryptedPrivateKey;
+          console.log(`🔑 Usando wallet BNB para gas: ${actualAddress}`);
+        } catch (error) {
+          console.error('❌ Error obteniendo wallet BNB para gas:', error);
+          console.log('⚠️ Fallback: usando wallet original del token');
         }
       }
 
-      // Procesar retiro real en BSC
-      const withdrawalResult = await bscWalletService.processWithdrawal({
-        fromAddress: actualAddress,
-        privateKey: actualPrivateKey,
-        toAddress: toAddress,
+      console.log(`🚀 INICIANDO RETIRO REAL BSC con RealBscService`);
+      console.log(`   Token: ${cryptoId.toUpperCase()}`);
+      console.log(`   Cantidad solicitada: ${withdrawAmount}`);
+      console.log(`   Dirección destino: ${toAddress}`);
+      
+      // PROCESAR RETIRO REAL EN BSC
+      const withdrawalResult = await realBscService.executeRealWithdrawal({
+        cryptoId: cryptoId.toLowerCase(),
         amount: withdrawAmount.toString(),
-        cryptoId: cryptoId.toUpperCase(),
-        userId: userId
+        toAddress: toAddress,
+        fromPrivateKey: actualPrivateKey
       });
 
       console.log(`🔍 DEBUG RESULTADO BSC:`, JSON.stringify(withdrawalResult, null, 2));
       
       if (withdrawalResult.success) {
         console.log('✅ BSC WITHDRAWAL SUCCESS - Procediendo a actualizar balance...');
+        console.log(`💰 Información de comisiones:`);
+        console.log(`   Monto solicitado: ${withdrawalResult.requestedAmount}`);
+        console.log(`   Monto enviado real: ${withdrawalResult.actualAmountSent}`);
+        console.log(`   Comisión gas deducida: ${withdrawalResult.gasFeeDeducted}`);
+        console.log(`   Costo gas en USD: $${withdrawalResult.gasFeeInUsd}`);
         
-        // Actualizar registro de retiro exitoso
+        // Actualizar registro de retiro exitoso con información de comisiones
         await db
           .update(withdrawals)
           .set({
@@ -987,7 +1064,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           })
           .where(eq(withdrawals.id, withdrawal.id));
 
-        // 🔥 ACTUALIZAR BALANCE INMEDIATAMENTE
+        // 🔥 ACTUALIZAR BALANCE INMEDIATAMENTE (usar monto solicitado original)
         const newBalance = currentBalance - withdrawAmount;
         console.log(`🔄 ACTUALIZANDO BALANCE: ${currentBalance} - ${withdrawAmount} = ${newBalance}`);
         
@@ -1002,7 +1079,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             eq(portfolios.cryptoId, cryptoId.toLowerCase())
           ));
           
-        console.log(`✅ Balance actualizado para ${cryptoId}: ${newBalance} USDT`);
+        console.log(`✅ Balance actualizado para ${cryptoId}: ${newBalance}`);
 
         // Crear registro de transacción
         await storage.createTransaction({
@@ -1025,10 +1102,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           withdrawal: {
             id: withdrawal.id,
             txHash: withdrawalResult.txHash,
+            explorerUrl: withdrawalResult.explorerUrl || `https://bscscan.com/tx/${withdrawalResult.txHash}`,
             amount: withdrawAmount,
             commission: commission,
             netAmount: netAmount,
-            status: 'completed'
+            status: 'completed',
+            // Información detallada de comisiones reales
+            requestedAmount: withdrawalResult.requestedAmount,
+            actualAmountSent: withdrawalResult.actualAmountSent,
+            gasFeeDeducted: withdrawalResult.gasFeeDeducted,
+            gasFeeInUsd: withdrawalResult.gasFeeInUsd
           }
         });
 
@@ -2051,48 +2134,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`🔄 EJECUTANDO TRANSACCIÓN BSC REAL: ${amount} ${fromToken} → ${toToken} para usuario ${userId}`);
       
-      // Importar BSCWalletService
-      const { BSCWalletService } = await import('./services/bscWalletService');
-      const bscWallet = new BSCWalletService();
-      
-      // Obtener o generar wallet BSC para el usuario
+      // 🚀 OBTENER WALLET BSC INDIVIDUAL del usuario usando UserWalletService
       let userWallet;
       try {
-        // Buscar wallet existente en base de datos
-        const [existingWallet] = await db.select()
-          .from(depositAddresses)
-          .where(and(
-            eq(depositAddresses.userId, userId),
-            eq(depositAddresses.cryptoId, 'bnb') // Usar wallet BNB para gas
-          ));
+        // Obtener wallet BNB del usuario (necesaria para gas en todas las transacciones BSC)
+        const bnbWallet = await userWalletService.getOrCreateUserWallet(userId, 'bnb');
         
-        if (existingWallet) {
-          userWallet = {
-            address: existingWallet.address,
-            privateKey: existingWallet.privateKey
-          };
-          console.log(`🔑 Usando wallet existente: ${userWallet.address}`);
-        } else {
-          // Generar nuevo wallet
-          const newWallet = await bscWallet.generateUserAddress(userId, 'bnb');
-          
-          // Guardar en base de datos
-          await db.insert(depositAddresses).values({
-            userId,
-            cryptoId: 'bnb',
-            address: newWallet.address,
-            privateKey: newWallet.privateKey,
-            derivationPath: newWallet.derivationPath
-          });
-          
-          userWallet = {
-            address: newWallet.address,
-            privateKey: newWallet.privateKey
-          };
-          console.log(`🆕 Wallet BSC generado: ${userWallet.address}`);
+        // Obtener wallet específica del token origen si es diferente
+        let fromWallet = bnbWallet;
+        if (fromToken.toLowerCase() !== 'bnb') {
+          fromWallet = await userWalletService.getOrCreateUserWallet(userId, fromToken.toLowerCase());
         }
+        
+        userWallet = {
+          address: bnbWallet.address, // Usar dirección BNB para transacciones con gas
+          privateKey: bnbWallet.encryptedPrivateKey, // Usar clave BNB para gas
+          fromAddress: fromWallet.address, // Dirección del token origen  
+          fromPrivateKey: fromWallet.encryptedPrivateKey // Clave del token origen
+        };
+        
+        console.log(`🔑 Wallet BNB (gas): ${bnbWallet.address}`);
+        if (fromToken.toLowerCase() !== 'bnb') {
+          console.log(`💰 Wallet ${fromToken.toUpperCase()}: ${fromWallet.address}`);
+        }
+        
       } catch (walletError) {
-        console.error('Error manejando wallet:', walletError);
+        console.error('❌ Error obteniendo wallets con UserWalletService:', walletError);
         // Fallback a transacción simulada si wallet falla
         return res.json({
           success: true,
@@ -2102,7 +2169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             amountOut: (parseFloat(amount) * 6000).toFixed(6),
             fromToken,
             toToken,
-            method: 'simulated_bsc_fallback'
+            method: 'simulated_bsc_fallback_userwalletservice'
           }
         });
       }
@@ -2119,14 +2186,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           swapMethod = 'token_swap';
         }
         
-        // Para demostración: ejecutar micro-transacción BNB real (0.001 BNB)
-        const microAmount = '0.001'; // Cantidad muy pequeña para prueba
-        const txResult = await bscWallet.executeTransaction({
-          fromAddress: userWallet.address,
-          privateKey: userWallet.privateKey,
-          toAddress: userWallet.address, // Self-transfer para generar hash real
-          amount: microAmount,
-          gasLimit: '21000'
+        // 🚀 EJECUTAR TRANSACCIÓN REAL usando RealBscService con wallets individuales
+        console.log(`🔗 Iniciando transacción BSC con wallets individuales:`);
+        console.log(`   From: ${userWallet.fromAddress} (${fromToken})`);
+        console.log(`   To: ${userWallet.address} (BNB para gas)`);
+        console.log(`   Amount: ${amount} ${fromToken}`);
+        
+        // Usar RealBscService para ejecutar la transferencia real BSC
+        const txResult = await realBscService.executeRealWithdrawal({
+          cryptoId: fromToken.toLowerCase(),
+          amount: amount,
+          toAddress: userWallet.address, // Enviar a wallet BNB del mismo usuario
+          fromPrivateKey: userWallet.fromPrivateKey
         });
         
         if (txResult.success) {
