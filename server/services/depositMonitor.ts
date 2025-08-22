@@ -126,8 +126,23 @@ class DepositMonitor {
 
   private async getBNBTransactions(address: string): Promise<BSCTransaction[]> {
     try {
-      // Usar API de Etherscan V2 (Multichain) para BSC
-      const apiKey = process.env.ETHERSCAN_API_KEY || 'GS4TZ1ZDDKB51GCZ528FC2S5YN32FW29SR';
+      // ✅ USAR BSC API KEY CORRECTO (NUNCA usar fallback bloqueado)
+      const apiKey = process.env.BSCSCAN_API_KEY || process.env.ETHERSCAN_API_KEY;
+      
+      if (!apiKey) {
+        console.error('❌ FALTA API KEY: Ni BSCSCAN_API_KEY ni ETHERSCAN_API_KEY están configurados');
+        return [];
+      }
+
+      // NO usar keys bloqueadas
+      if (apiKey.startsWith('GS4TZ1ZD')) {
+        console.error('❌ API KEY BLOQUEADA: No usar GS4TZ1ZD... - está limitada por BSCScan');
+        console.error('ℹ️  Por favor configura una API key válida de BSCScan');
+        return [];
+      }
+
+      console.log(`🔍 Consultando BSCScan para ${address} con API key: ${apiKey.substring(0, 8)}...`);
+      
       const response = await axios.get(`https://api.bscscan.com/api`, {
         params: {
           module: 'account',
@@ -143,8 +158,10 @@ class DepositMonitor {
         timeout: 10000
       });
 
+      console.log(`📡 BSCScan respuesta status: ${response.data?.status}, mensaje: ${response.data?.message}`);
+
       if (response.data?.status === '1' && Array.isArray(response.data.result)) {
-        return response.data.result
+        const validTxs = response.data.result
           .filter((tx: any) => tx.to?.toLowerCase() === address.toLowerCase())
           .filter((tx: any) => parseFloat(tx.value) > 0)
           .map((tx: any) => ({
@@ -153,19 +170,46 @@ class DepositMonitor {
             from: tx.from,
             value: tx.value
           }));
+        
+        console.log(`✅ Encontradas ${validTxs.length} transacciones BNB válidas para ${address}`);
+        return validTxs;
+      }
+
+      if (response.data?.status === '0') {
+        console.error(`❌ BSCScan ERROR: ${response.data?.message || 'Error desconocido'}`);
       }
 
       return [];
-    } catch (error) {
-      console.log(`⚠️ No se pudieron obtener transacciones BNB para ${address}`);
+    } catch (error: any) {
+      console.error(`❌ ERROR DETALLADO consultando BNB para ${address}:`, {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status
+      });
       return [];
     }
   }
 
   private async getTokenTransactions(address: string, contractAddress: string): Promise<BSCTransaction[]> {
     try {
-      // Usar API de Etherscan V2 (Multichain) para BSC
-      const apiKey = process.env.ETHERSCAN_API_KEY || 'GS4TZ1ZDDKB51GCZ528FC2S5YN32FW29SR';
+      // ✅ USAR BSC API KEY CORRECTO (NUNCA usar fallback bloqueado)
+      const apiKey = process.env.BSCSCAN_API_KEY || process.env.ETHERSCAN_API_KEY;
+      
+      if (!apiKey) {
+        console.error('❌ FALTA API KEY: Ni BSCSCAN_API_KEY ni ETHERSCAN_API_KEY están configurados');
+        return [];
+      }
+
+      // NO usar keys bloqueadas
+      if (apiKey.startsWith('GS4TZ1ZD')) {
+        console.error('❌ API KEY BLOQUEADA: No usar GS4TZ1ZD... - está limitada por BSCScan');
+        console.error('ℹ️  Por favor configura una API key válida de BSCScan');
+        return [];
+      }
+
+      console.log(`🔍 Consultando tokens BSCScan para ${address}, contrato: ${contractAddress}`);
+      console.log(`🔑 Usando API key: ${apiKey.substring(0, 8)}...`);
+      
       const response = await axios.get(`https://api.bscscan.com/api`, {
         params: {
           module: 'account',
@@ -182,8 +226,10 @@ class DepositMonitor {
         timeout: 10000
       });
 
+      console.log(`📡 BSCScan TOKEN respuesta status: ${response.data?.status}, mensaje: ${response.data?.message}`);
+
       if (response.data?.status === '1' && Array.isArray(response.data.result)) {
-        return response.data.result
+        const validTxs = response.data.result
           .filter((tx: any) => tx.to?.toLowerCase() === address.toLowerCase())
           .filter((tx: any) => parseFloat(tx.value) > 0)
           .map((tx: any) => ({
@@ -196,11 +242,23 @@ class DepositMonitor {
             tokenName: tx.tokenName,
             tokenDecimal: tx.tokenDecimal
           }));
+        
+        console.log(`✅ Encontradas ${validTxs.length} transacciones TOKEN válidas para ${address}`);
+        return validTxs;
+      }
+
+      if (response.data?.status === '0') {
+        console.error(`❌ BSCScan TOKEN ERROR: ${response.data?.message || 'Error desconocido'}`);
       }
 
       return [];
-    } catch (error) {
-      console.log(`⚠️ No se pudieron obtener transacciones token para ${address}`);
+    } catch (error: any) {
+      console.error(`❌ ERROR DETALLADO consultando tokens para ${address}:`, {
+        message: error.message,
+        response: error.response?.data,
+        status: error.response?.status,
+        contractAddress
+      });
       return [];
     }
   }
