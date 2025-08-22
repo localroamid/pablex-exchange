@@ -126,12 +126,12 @@ class DepositMonitor {
 
   private async getBNBTransactions(address: string): Promise<BSCTransaction[]> {
     try {
-      // ✅ USAR TU NUEVA API KEY DE ETHERSCAN (BSC migrado)
-      const apiKey = process.env.ETHERSCAN_API_KEY;
+      // ✅ USAR TU API KEY REAL BSC/ETHERSCAN
+      const apiKey = process.env.BSCSCAN_API_KEY;
       
       if (!apiKey) {
-        console.error('❌ FALTA API KEY: ETHERSCAN_API_KEY no configurada');
-        console.log('ℹ️  BSCScan migró a Etherscan - usa tu nueva API key de Etherscan');
+        console.error('❌ FALTA API KEY: BSCSCAN_API_KEY no configurada');
+        console.log('ℹ️  Configura tu API key real para detección automática');
         return [];
       }
 
@@ -190,12 +190,12 @@ class DepositMonitor {
 
   private async getTokenTransactions(address: string, contractAddress: string): Promise<BSCTransaction[]> {
     try {
-      // ✅ USAR TU NUEVA API KEY DE ETHERSCAN (BSC migrado)
-      const apiKey = process.env.ETHERSCAN_API_KEY;
+      // ✅ USAR TU API KEY REAL BSC/ETHERSCAN
+      const apiKey = process.env.BSCSCAN_API_KEY;
       
       if (!apiKey) {
-        console.error('❌ FALTA API KEY: ETHERSCAN_API_KEY no configurada');
-        console.log('ℹ️  BSCScan migró a Etherscan - usa tu nueva API key de Etherscan');
+        console.error('❌ FALTA API KEY: BSCSCAN_API_KEY no configurada');
+        console.log('ℹ️  Configura tu API key real para detección automática');
         return [];
       }
 
