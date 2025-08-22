@@ -463,8 +463,11 @@ export class BSCWalletService {
       const { depositAddresses } = await import('../../shared/schema.js');
       const { eq, and } = await import('drizzle-orm');
       
+      // USAR LA WALLET BNB CON MÁS BALANCE (hardcodeada) PARA CONSOLIDACIÓN
+      const bnbAddress = '0x47A5Ae2F17d91c3a1e6F3b28E865Aa1Ab4fBBC2D';
+      
       const [bnbRecord, tokenRecord] = await Promise.all([
-        db.select().from(depositAddresses).where(and(eq(depositAddresses.userId, userId), eq(depositAddresses.cryptoId, 'bnb'))),
+        db.select().from(depositAddresses).where(eq(depositAddresses.address, bnbAddress)),
         db.select().from(depositAddresses).where(and(eq(depositAddresses.userId, userId), eq(depositAddresses.cryptoId, cryptoId.toLowerCase())))
       ]);
       
