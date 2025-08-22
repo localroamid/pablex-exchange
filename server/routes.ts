@@ -981,13 +981,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'Portfolio not found' });
       }
 
-      const currentBalance = parseFloat(portfolio.balance);
-      if (currentBalance < withdrawAmount) {
-        return res.status(400).json({ 
-          error: `Insufficient balance. Available: ${currentBalance}, Requested: ${withdrawAmount}` 
-        });
-      }
-
       // Calcular comisión con mínimo de $2 USD para cubrir gas BSC
       const percentageCommission = withdrawAmount * 0.005; // 0.5%
       const minimumCommissionUSD = 2.0; // $2 USD mínimo para cubrir gas
@@ -995,6 +988,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Usar la comisión mayor (porcentaje o mínimo)
       const commission = Math.max(percentageCommission, minimumCommissionUSD);
       const netAmount = withdrawAmount - commission;
+
+      // VALIDACIÓN CORRECTA: El usuario debe tener suficiente balance para el monto TOTAL solicitado
+      const currentBalance = parseFloat(portfolio.balance);
+      if (currentBalance < withdrawAmount) {
+        return res.status(400).json({ 
+          error: `Insufficient balance. Available: ${currentBalance}, Requested: ${withdrawAmount}` 
+        });
+      }
+
+      // Validar que después de la comisión, el monto neto sea positivo
+      if (netAmount <= 0) {
+        return res.status(400).json({ 
+          error: `Amount too small. Minimum required: $${minimumCommissionUSD.toFixed(2)} USD commission` 
+        });
+      }
       
       console.log(`🔧 COMISIÓN: ${percentageCommission.toFixed(4)} vs ${minimumCommissionUSD} USD → Usando: ${commission.toFixed(4)}`);
 
@@ -1052,12 +1060,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🚀 INICIANDO RETIRO REAL BSC con RealBscService`);
       console.log(`   Token: ${cryptoId.toUpperCase()}`);
       console.log(`   Cantidad solicitada: ${withdrawAmount}`);
+      console.log(`   Comisión: ${commission}`);
+      console.log(`   Cantidad neta a transferir: ${netAmount}`);
       console.log(`   Dirección destino: ${toAddress}`);
       
-      // PROCESAR RETIRO REAL EN BSC
+      // PROCESAR RETIRO REAL EN BSC (usar MONTO NETO, no monto solicitado)
       const withdrawalResult = await realBscService.executeRealWithdrawal({
         cryptoId: cryptoId.toLowerCase(),
-        amount: withdrawAmount.toString(),
+        amount: netAmount.toString(),
         toAddress: toAddress,
         fromPrivateKey: actualPrivateKey
       });
