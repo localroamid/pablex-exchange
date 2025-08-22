@@ -8,7 +8,7 @@ declare global {
 }
 import { bscWalletService } from "./services/bscWalletService";
 import { RealBscService } from "./services/realBscService.js";
-import { blockchainMonitor } from "./services/blockchainMonitor";
+// import { blockchainMonitor } from "./services/blockchainMonitor"; // Desactivado - usando depositMonitor
 import { userWalletService } from "./services/userWalletService";
 import { db } from "./db";
 import { 
