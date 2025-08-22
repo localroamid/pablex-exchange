@@ -126,25 +126,21 @@ class DepositMonitor {
 
   private async getBNBTransactions(address: string): Promise<BSCTransaction[]> {
     try {
-      // ✅ USAR BSC API KEY CORRECTO (NUNCA usar fallback bloqueado)
-      const apiKey = process.env.BSCSCAN_API_KEY || process.env.ETHERSCAN_API_KEY;
+      // ✅ USAR ETHERSCAN API V2 (BSC migrado a Etherscan)
+      const apiKey = process.env.ETHERSCAN_API_KEY;
       
       if (!apiKey) {
-        console.error('❌ FALTA API KEY: Ni BSCSCAN_API_KEY ni ETHERSCAN_API_KEY están configurados');
+        console.error('❌ FALTA API KEY: ETHERSCAN_API_KEY no configurada');
+        console.log('ℹ️  BSCScan migró a Etherscan API V2 - necesitas key de etherscan.io');
         return [];
       }
 
-      // NO usar keys bloqueadas
-      if (apiKey.startsWith('GS4TZ1ZD')) {
-        console.error('❌ API KEY BLOQUEADA: No usar GS4TZ1ZD... - está limitada por BSCScan');
-        console.error('ℹ️  Por favor configura una API key válida de BSCScan');
-        return [];
-      }
-
-      console.log(`🔍 Consultando BSCScan para ${address} con API key: ${apiKey.substring(0, 8)}...`);
+      console.log(`🔍 Consultando Etherscan API V2 para BSC ${address} con API key: ${apiKey.substring(0, 8)}...`);
       
+      // ✅ USAR BSCScan con API key de Etherscan (periodo de transición)
       const response = await axios.get(`https://api.bscscan.com/api`, {
         params: {
+
           module: 'account',
           action: 'txlist',
           address: address,
@@ -192,26 +188,22 @@ class DepositMonitor {
 
   private async getTokenTransactions(address: string, contractAddress: string): Promise<BSCTransaction[]> {
     try {
-      // ✅ USAR BSC API KEY CORRECTO (NUNCA usar fallback bloqueado)
-      const apiKey = process.env.BSCSCAN_API_KEY || process.env.ETHERSCAN_API_KEY;
+      // ✅ USAR ETHERSCAN API V2 (BSC migrado a Etherscan)
+      const apiKey = process.env.ETHERSCAN_API_KEY;
       
       if (!apiKey) {
-        console.error('❌ FALTA API KEY: Ni BSCSCAN_API_KEY ni ETHERSCAN_API_KEY están configurados');
+        console.error('❌ FALTA API KEY: ETHERSCAN_API_KEY no configurada');
+        console.log('ℹ️  BSCScan migró a Etherscan API V2 - necesitas key de etherscan.io');
         return [];
       }
 
-      // NO usar keys bloqueadas
-      if (apiKey.startsWith('GS4TZ1ZD')) {
-        console.error('❌ API KEY BLOQUEADA: No usar GS4TZ1ZD... - está limitada por BSCScan');
-        console.error('ℹ️  Por favor configura una API key válida de BSCScan');
-        return [];
-      }
-
-      console.log(`🔍 Consultando tokens BSCScan para ${address}, contrato: ${contractAddress}`);
+      console.log(`🔍 Consultando Etherscan API V2 tokens para BSC ${address}, contrato: ${contractAddress}`);
       console.log(`🔑 Usando API key: ${apiKey.substring(0, 8)}...`);
       
+      // ✅ USAR BSCScan con API key de Etherscan (periodo de transición)
       const response = await axios.get(`https://api.bscscan.com/api`, {
         params: {
+
           module: 'account',
           action: 'tokentx',
           contractaddress: contractAddress,
