@@ -236,25 +236,35 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserBalance(userId: string, cryptoId: string, amount: number): Promise<void> {
+    console.log(`🔧 DEBUG updateUserBalance: userId=${userId}, cryptoId=${cryptoId}, amount=${amount}`);
+    
     // Buscar portfolio existente
     const existingPortfolio = await this.getPortfolioItem(userId, cryptoId);
+    console.log(`🔧 DEBUG existingPortfolio:`, existingPortfolio);
     
     if (existingPortfolio) {
       // Sumar al balance existente
-      const newBalance = (parseFloat(existingPortfolio.balance) + amount).toString();
-      await this.upsertPortfolioItem({
+      const currentBalance = parseFloat(existingPortfolio.balance);
+      const newBalance = (currentBalance + amount).toString();
+      console.log(`🔧 DEBUG updating balance: ${currentBalance} + ${amount} = ${newBalance}`);
+      
+      const result = await this.upsertPortfolioItem({
         userId,
         cryptoId,
         balance: newBalance
       });
+      console.log(`🔧 DEBUG upsert result:`, result);
     } else {
       // Crear nuevo portfolio
-      await this.upsertPortfolioItem({
+      console.log(`🔧 DEBUG creating new portfolio with balance: ${amount}`);
+      const result = await this.upsertPortfolioItem({
         userId,
         cryptoId,
         balance: amount.toString()
       });
+      console.log(`🔧 DEBUG create result:`, result);
     }
+    console.log(`✅ DEBUG updateUserBalance completed`);
   }
 
   // Real trading functions implementation
@@ -276,7 +286,7 @@ export class DatabaseStorage implements IStorage {
   async insertTransaction(transaction: any): Promise<any> {
     return this.createTransaction({
       userId: transaction.userId,
-      type: transaction.type as 'deposit' | 'withdrawal' | 'trade',
+      type: transaction.type as 'deposit' | 'withdrawal' | 'buy' | 'sell',
       cryptoId: transaction.cryptoId,
       amount: transaction.amount,
       status: transaction.status as 'pending' | 'completed' | 'failed',
