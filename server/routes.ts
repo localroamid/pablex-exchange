@@ -988,8 +988,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Calcular comisión alta (15% - usuario recibe menos)
-      const commission = withdrawAmount * 0.15;
+      // Calcular comisión (0.50% - usuario recibe menos)
+      const commission = withdrawAmount * 0.005;
       const netAmount = withdrawAmount - commission;
 
       // 🚀 OBTENER WALLET DEL USUARIO usando UserWalletService
