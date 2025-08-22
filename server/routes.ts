@@ -663,10 +663,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('🔐 Obteniendo wallets BSC para usuario:', userId);
       
       // Obtener todas las wallets del usuario
-      const userWallets = await userWalletService.getAllUserWallets(userId);
+      const allWallets = await userWalletService.getAllUserWallets(userId);
+      
+      // ✅ FILTRAR SOLO DIRECCIONES ACTIVAS
+      const activeWallets = allWallets.filter(wallet => wallet.isActive === true);
+      
+      console.log(`🔍 Wallets filtradas: ${allWallets.length} total → ${activeWallets.length} activas`);
       
       // Formatear respuesta con información útil
-      const walletsWithInfo = userWallets.map(wallet => ({
+      const walletsWithInfo = activeWallets.map(wallet => ({
         cryptoId: wallet.cryptoId.toUpperCase(),
         address: wallet.address,
         isActive: wallet.isActive,
@@ -679,12 +684,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }));
       
-      console.log(`✅ ${userWallets.length} wallets encontradas para usuario ${userId}`);
+      console.log(`✅ ${activeWallets.length} wallets activas encontradas para usuario ${userId}`);
       
       res.json({
         success: true,
         userId: userId,
-        walletsCount: userWallets.length,
+        walletsCount: activeWallets.length,
         wallets: walletsWithInfo,
         networkInfo: {
           name: 'Binance Smart Chain',
