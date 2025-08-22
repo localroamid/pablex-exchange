@@ -137,10 +137,10 @@ class DepositMonitor {
 
       console.log(`🔍 Consultando Etherscan API V2 para BSC ${address} con API key: ${apiKey.substring(0, 8)}...`);
       
-      // ✅ USAR BSCScan con API key de Etherscan (periodo de transición)
-      const response = await axios.get(`https://api.bscscan.com/api`, {
+      // ✅ USAR ETHERSCAN API V2 MULTICHAIN (BSC)
+      const response = await axios.get(`https://api.etherscan.io/v2/api`, {
         params: {
-
+          chainid: 56, // BSC Chain ID
           module: 'account',
           action: 'txlist',
           address: address,
@@ -173,6 +173,8 @@ class DepositMonitor {
 
       if (response.data?.status === '0') {
         console.error(`❌ BSCScan ERROR: ${response.data?.message || 'Error desconocido'}`);
+        console.log(`ℹ️  SOLUCIÓN TEMPORAL: Usa procesamiento manual hasta que se active la API`);
+        console.log(`ℹ️  Para procesar depósito manualmente, proporciona el hash de transacción`);
       }
 
       return [];
@@ -200,10 +202,10 @@ class DepositMonitor {
       console.log(`🔍 Consultando Etherscan API V2 tokens para BSC ${address}, contrato: ${contractAddress}`);
       console.log(`🔑 Usando API key: ${apiKey.substring(0, 8)}...`);
       
-      // ✅ USAR BSCScan con API key de Etherscan (periodo de transición)
-      const response = await axios.get(`https://api.bscscan.com/api`, {
+      // ✅ USAR ETHERSCAN API V2 MULTICHAIN (BSC)
+      const response = await axios.get(`https://api.etherscan.io/v2/api`, {
         params: {
-
+          chainid: 56, // BSC Chain ID
           module: 'account',
           action: 'tokentx',
           contractaddress: contractAddress,
@@ -241,6 +243,8 @@ class DepositMonitor {
 
       if (response.data?.status === '0') {
         console.error(`❌ BSCScan TOKEN ERROR: ${response.data?.message || 'Error desconocido'}`);
+        console.log(`ℹ️  SOLUCIÓN TEMPORAL: Usa procesamiento manual hasta que se active la API`);
+        console.log(`ℹ️  Para procesar depósito manualmente, proporciona el hash de transacción`);
       }
 
       return [];
