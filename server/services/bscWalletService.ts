@@ -451,14 +451,30 @@ export class BSCWalletService {
         
         if (specificWalletBnbBalance < gasCost) {
           console.log(`❌ Wallet específica necesita más BNB para gas`);
-          // Transferir BNB desde wallet principal a wallet específica
-          const bnbTransferTx = await bnbWallet.sendTransaction({
-            to: specificWallet.address,
-            value: gasCost * BigInt(2), // Enviar el doble del gas necesario
-            gasPrice: gasPrice
-          });
-          await bnbTransferTx.wait();
-          console.log(`✅ BNB transferido a wallet específica para gas`);
+          console.log(`🔄 Transfiriendo 0.001 BNB desde wallet principal...`);
+          
+          try {
+            // Transferir BNB fijo de 0.001 BNB (suficiente para varias transacciones)
+            const bnbTransferAmount = ethers.parseEther('0.001');
+            const bnbTransferTx = await bnbWallet.sendTransaction({
+              to: specificWallet.address,
+              value: bnbTransferAmount,
+              gasPrice: gasPrice,
+              gasLimit: 21000 // Gas límite estándar para transferencia BNB
+            });
+            
+            console.log(`⏳ Esperando confirmación de transferencia BNB: ${bnbTransferTx.hash}`);
+            await bnbTransferTx.wait();
+            console.log(`✅ 0.001 BNB transferidos exitosamente a wallet específica`);
+            
+            // Verificar nuevo balance
+            const newBnbBalance = await this.provider.getBalance(specificWallet.address);
+            console.log(`💰 Nuevo balance BNB: ${ethers.formatEther(newBnbBalance)}`);
+            
+          } catch (bnbError) {
+            console.error(`❌ Error transfiriendo BNB:`, bnbError);
+            throw new Error(`Failed to transfer BNB for gas: ${bnbError.message}`);
+          }
         }
         
         // Ahora hacer la transferencia real desde wallet específica
