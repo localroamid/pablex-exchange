@@ -126,7 +126,8 @@ class DepositMonitor {
 
   private async getBNBTransactions(address: string): Promise<BSCTransaction[]> {
     try {
-      // Usar API pública de BSC (sin API key para evitar límites)
+      // Usar API de Etherscan V2 (Multichain) para BSC
+      const apiKey = process.env.ETHERSCAN_API_KEY || 'GS4TZ1ZDDKB51GCZ528FC2S5YN32FW29SR';
       const response = await axios.get(`https://api.bscscan.com/api`, {
         params: {
           module: 'account',
@@ -136,7 +137,8 @@ class DepositMonitor {
           endblock: 'latest',
           page: 1,
           offset: 10,
-          sort: 'desc'
+          sort: 'desc',
+          apikey: apiKey
         },
         timeout: 10000
       });
@@ -162,6 +164,8 @@ class DepositMonitor {
 
   private async getTokenTransactions(address: string, contractAddress: string): Promise<BSCTransaction[]> {
     try {
+      // Usar API de Etherscan V2 (Multichain) para BSC
+      const apiKey = process.env.ETHERSCAN_API_KEY || 'GS4TZ1ZDDKB51GCZ528FC2S5YN32FW29SR';
       const response = await axios.get(`https://api.bscscan.com/api`, {
         params: {
           module: 'account',
@@ -172,7 +176,8 @@ class DepositMonitor {
           endblock: 'latest',
           page: 1,
           offset: 10,
-          sort: 'desc'
+          sort: 'desc',
+          apikey: apiKey
         },
         timeout: 10000
       });
