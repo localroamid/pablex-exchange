@@ -126,21 +126,21 @@ class DepositMonitor {
 
   private async getBNBTransactions(address: string): Promise<BSCTransaction[]> {
     try {
-      // ✅ USAR TU API KEY REAL DE BSCSCAN  
-      const apiKey = process.env.BSCSCAN_API_KEY;
+      // ✅ USAR TU NUEVA API KEY DE ETHERSCAN (BSC migrado)
+      const apiKey = process.env.ETHERSCAN_API_KEY;
       
       if (!apiKey) {
-        console.error('❌ FALTA API KEY: BSCSCAN_API_KEY no configurada');
-        console.log('ℹ️  Configura tu API key de BSCScan para detección automática');
+        console.error('❌ FALTA API KEY: ETHERSCAN_API_KEY no configurada');
+        console.log('ℹ️  BSCScan migró a Etherscan - usa tu nueva API key de Etherscan');
         return [];
       }
 
       console.log(`🔍 Consultando Etherscan API V2 para BSC ${address} con API key: ${apiKey.substring(0, 8)}...`);
       
-      // ✅ USAR BSC API TRADICIONAL CON TU KEY
-      const response = await axios.get(`https://api.bscscan.com/api`, {
+      // ✅ USAR ETHERSCAN API V2 CON TU NUEVA KEY
+      const response = await axios.get(`https://api.etherscan.io/v2/api`, {
         params: {
-
+          chainid: 56, // BSC Chain ID
           module: 'account',
           action: 'txlist',
           address: address,
@@ -190,22 +190,22 @@ class DepositMonitor {
 
   private async getTokenTransactions(address: string, contractAddress: string): Promise<BSCTransaction[]> {
     try {
-      // ✅ USAR TU API KEY REAL DE BSCSCAN  
-      const apiKey = process.env.BSCSCAN_API_KEY;
+      // ✅ USAR TU NUEVA API KEY DE ETHERSCAN (BSC migrado)
+      const apiKey = process.env.ETHERSCAN_API_KEY;
       
       if (!apiKey) {
-        console.error('❌ FALTA API KEY: BSCSCAN_API_KEY no configurada');
-        console.log('ℹ️  Configura tu API key de BSCScan para detección automática');
+        console.error('❌ FALTA API KEY: ETHERSCAN_API_KEY no configurada');
+        console.log('ℹ️  BSCScan migró a Etherscan - usa tu nueva API key de Etherscan');
         return [];
       }
 
       console.log(`🔍 Consultando Etherscan API V2 tokens para BSC ${address}, contrato: ${contractAddress}`);
       console.log(`🔑 Usando API key: ${apiKey.substring(0, 8)}...`);
       
-      // ✅ USAR BSC API TRADICIONAL CON TU KEY
-      const response = await axios.get(`https://api.bscscan.com/api`, {
+      // ✅ USAR ETHERSCAN API V2 CON TU NUEVA KEY
+      const response = await axios.get(`https://api.etherscan.io/v2/api`, {
         params: {
-
+          chainid: 56, // BSC Chain ID
           module: 'account',
           action: 'tokentx',
           contractaddress: contractAddress,
