@@ -22,6 +22,7 @@ import {
   tradingOrders,
   commissionSettings,
   transactions as transactionsTable,
+  blockchainDeposits,
   type ExchangeWallet,
   type TradingOrder 
 } from "@shared/schema";
@@ -2569,6 +2570,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     } catch (error) {
       console.error('❌ Error procesando depósito manual:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Error interno del servidor'
+      });
+    }
+  });
+
+  // ===== PROCESAR DEPÓSITOS PENDIENTES AUTOMÁTICAMENTE =====
+  app.post('/api/deposits/process-pending', async (req, res) => {
+    try {
+      console.log('🔄 Procesando depósitos pendientes sin actualización de balance...');
+      
+      // Obtener todos los depósitos confirmados
+      const pendingDeposits = await db
+        .select({
+          id: depositAddresses.id,
+          userId: depositAddresses.userId,
+          cryptoId: depositAddresses.cryptoId,
+          hash: blockchainDeposits.txHash,
+          amount: blockchainDeposits.amount,
+          status: blockchainDeposits.status
+        })
+        .from(blockchainDeposits)
+        .innerJoin(
+          depositAddresses,
+          eq(blockchainDeposits.addressId, depositAddresses.id)
+        )
+        .where(eq(blockchainDeposits.status, 'confirmed'));
+      
+      console.log(`📊 Encontrados ${pendingDeposits.length} depósitos confirmados`);
+      
+      let processedCount = 0;
+      
+      for (const deposit of pendingDeposits) {
+        try {
+          // Usar la función de storage para actualizar balance
+          await storage.updateUserBalance(
+            deposit.userId,
+            deposit.cryptoId,
+            parseFloat(deposit.amount)
+          );
+          
+          console.log(`✅ Balance actualizado: ${deposit.amount} ${deposit.cryptoId.toUpperCase()} para usuario ${deposit.userId}`);
+          processedCount++;
+          
+        } catch (error) {
+          console.error(`❌ Error actualizando balance para depósito ${deposit.hash}:`, error);
+        }
+      }
+      
+      res.json({
+        success: true,
+        message: `Procesados ${processedCount} de ${pendingDeposits.length} depósitos pendientes`,
+        processed: processedCount,
+        total: pendingDeposits.length
+      });
+      
+    } catch (error) {
+      console.error('❌ Error procesando depósitos pendientes:', error);
       res.status(500).json({
         success: false,
         error: 'Error interno del servidor'
