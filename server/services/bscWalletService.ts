@@ -409,17 +409,15 @@ export class BSCWalletService {
         let tokenBalance = await erc20Contract.balanceOf(tokenAddress);
         console.log(`💰 ${params.cryptoId} en wallet específica: ${ethers.formatUnits(tokenBalance, decimals)}`);
         
-        // Si hay tokens en la wallet específica, transferir a wallet BNB primero
-        if (tokenBalance >= amountInTokenUnits) {
-          console.log(`✅ Tokens encontrados en wallet específica, consolidando a wallet BNB...`);
-          await this.consolidateTokensToGasWallet(params.userId, params.cryptoId, contractAddress);
-          
-          // Verificar balance final en wallet BNB
-          tokenBalance = await erc20Contract.balanceOf(bnbWallet.address);
-        } else {
-          // Si no hay suficientes en wallet específica, verificar wallet BNB
-          tokenBalance = await erc20Contract.balanceOf(bnbWallet.address);
-          console.log(`💰 ${params.cryptoId} en wallet BNB: ${ethers.formatUnits(tokenBalance, decimals)}`);
+        // SIMPLIFICADO: Solo usar tokens que ya están en wallet BNB (sin consolidación)
+        tokenBalance = await erc20Contract.balanceOf(bnbWallet.address);
+        console.log(`💰 ${params.cryptoId} en wallet BNB: ${ethers.formatUnits(tokenBalance, decimals)}`);
+        
+        // Si no hay tokens en wallet BNB, reportar balance de wallet específica para debug
+        if (tokenBalance < amountInTokenUnits) {
+          const specificWalletBalance = await erc20Contract.balanceOf(tokenAddress);
+          console.log(`📊 Debug: ${params.cryptoId} en wallet específica (${tokenAddress}): ${ethers.formatUnits(specificWalletBalance, decimals)}`);
+          console.log(`⚠️  Nota: Los tokens están en wallet específica pero no se pueden usar sin gas BNB para consolidación`);
         }
         
         // Verificar balance final

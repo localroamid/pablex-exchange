@@ -937,12 +937,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`🚀 Procesando retiro ID: ${withdrawal.id}`);
 
-      // HACK TEMPORAL: Para PABLEX, siempre usar wallet BNB (que tiene gas)
+      // HACK TEMPORAL: Para PABLEX y USDT, siempre usar wallet BNB (que tiene gas)
       let actualAddress = depositAddress.address;
       let actualPrivateKey = depositAddress.privateKey;
       
-      if (cryptoId.toUpperCase() === 'PABLEX') {
-        console.log('🔧 FORZANDO uso de wallet BNB para retiro PABLEX...');
+      if (cryptoId.toUpperCase() === 'PABLEX' || cryptoId.toUpperCase() === 'USDT') {
+        console.log(`🔧 FORZANDO uso de wallet BNB para retiro ${cryptoId}...`);
         // Obtener dirección BNB del mismo usuario
         const bnbAddressRecord = await db.select()
           .from(depositAddresses)
