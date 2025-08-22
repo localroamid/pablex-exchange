@@ -38,7 +38,7 @@ export default function ConverterPage() {
     setTradeMessage("💰 Ejecutando trade real con deducción de saldo...");
 
     try {
-      const response = await fetch('/api/trading/direct-bsc/execute', {
+      const response = await fetch('/api/trading/alternative/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -245,8 +245,8 @@ export default function ConverterPage() {
     setTradeMessage("🔄 Ejecutando trade real en PancakeSwap...");
 
     try {
-      // Ejecutar trade real en PancakeSwap
-      const response = await fetch('/api/trading/pancakeswap/execute', {
+      // Ejecutar trade real usando wallets individuales BSC
+      const response = await fetch('/api/trading/alternative/execute', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -272,7 +272,7 @@ export default function ConverterPage() {
           console.log('🔥 Ejecutando sistema BSC directo...');
           
           try {
-            const bscResponse = await fetch('/api/trading/direct-bsc/execute', {
+            const bscResponse = await fetch('/api/trading/alternative/execute', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -489,7 +489,7 @@ export default function ConverterPage() {
                     Ejecutando Trade Real...
                   </span>
                 ) : (
-                  '🚀 Convertir Ahora (Trade Real PancakeSwap)'
+                  '🚀 Convertir Ahora (Wallets BSC Individuales)'
                 )}
               </button>
 
