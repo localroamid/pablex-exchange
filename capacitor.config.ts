@@ -5,7 +5,9 @@ const config: CapacitorConfig = {
   appName: 'Pablex Exchange',
   webDir: 'dist/public',
   server: {
-    androidScheme: 'https'
+    androidScheme: 'https',
+    url: 'https://a24c21a6-cc5b-45e6-b3b6-ad8be9e13700-00-9lf33bh59n6q.global.replit.dev',
+    cleartext: true
   },
   plugins: {
     SplashScreen: {
