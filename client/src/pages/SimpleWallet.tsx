@@ -110,7 +110,15 @@ export default function SimpleWallet() {
               ← Volver
             </SimpleButton>
             <SimpleButton
-              onClick={() => window.location.href = "/api/logout"}
+              onClick={async () => {
+                try {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                  window.location.href = "/";
+                } catch (error) {
+                  console.error("Error en logout:", error);
+                  window.location.href = "/";
+                }
+              }}
               className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded"
             >
               Salir

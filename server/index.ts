@@ -1,4 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
+import session from "express-session";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { depositMonitor } from "./services/depositMonitor";
@@ -19,6 +20,21 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// 🔐 SISTEMA DE SESIONES PARA AUTENTICACIÓN
+// Esto arregla el bug donde todos los usuarios ven la misma cuenta
+app.use(session({
+  secret: 'pablex-session-secret-2025', // En producción usar variable de entorno
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: false, // true en producción con HTTPS
+    httpOnly: true,
+    maxAge: 24 * 60 * 60 * 1000 // 24 horas
+  }
+}));
+
+console.log('🔐 Sistema de sesiones configurado correctamente');
 
 app.use((req, res, next) => {
   const start = Date.now();

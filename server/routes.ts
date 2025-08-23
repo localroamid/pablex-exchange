@@ -35,8 +35,23 @@ import { realTradingService } from "./services/realTradingService";
 import { realTradingServiceV2 } from "./services/realTradingServiceV2";
 import { storage } from "./storage";
 
+// 🛡️ MIDDLEWARE DE AUTENTICACIÓN
+// Verifica que el usuario tenga una sesión activa
+function requireAuth(req: any, res: any, next: any) {
+  const userId = req.session?.userId;
+  
+  if (!userId) {
+    console.log('🚫 [AUTH] Acceso denegado - no hay sesión activa');
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+  
+  // Agregar userId al request para fácil acceso
+  req.userId = userId;
+  next();
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
-  console.log('🚀 Iniciando servidor Pablex sin autenticación');
+  console.log('🚀 Iniciando servidor Pablex con sistema de sesiones');
   
   // Inicializar servicio BSC real
   const realBscService = new RealBscService();
@@ -204,10 +219,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // API para portfolio completo con saldos reales
-  app.get('/api/portfolio', async (req, res) => {
+  // API para portfolio completo con saldos reales (PROTEGIDA)
+  app.get('/api/portfolio', requireAuth, async (req: any, res) => {
     try {
-      const userId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
+      // 🔥 USAR EL USERID DE LA SESIÓN EN LUGAR DE HARDCODED
+      const userId = req.userId; // Viene del middleware requireAuth
+      console.log('📊 [PORTFOLIO] Obteniendo portfolio para usuario:', userId);
       
       // LEER SALDOS REALES DE LA BASE DE DATOS
       const realBalances = await storage.getUserPortfolio(userId);
@@ -586,8 +603,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Login de usuario
-  app.post('/api/auth/login', async (req, res) => {
+  // Login de usuario con SESIONES REALES
+  app.post('/api/auth/login', async (req: any, res) => {
     try {
       const { username, password } = req.body;
       
@@ -613,6 +630,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: 'Invalid credentials' });
       }
 
+      // 🔥 ESTABLECER SESIÓN DEL USUARIO
+      req.session.userId = user.userId;
+      req.session.username = user.username;
+      
+      console.log('✅ [LOGIN] Sesión establecida para usuario:', user.userId, user.username);
+
       // Actualizar last login
       await db
         .update(userSessions)
@@ -631,30 +654,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // 🔥 ENDPOINT CRÍTICO: Obtener información del usuario actual
-  // Este endpoint arregla el bug donde nuevos usuarios ven cuentas de otros usuarios
-  app.get('/api/auth/user', async (req, res) => {
+  // 🔥 ENDPOINT CRÍTICO: Obtener información del usuario DESDE LA SESIÓN
+  // Ahora devuelve el usuario correcto de la sesión activa
+  app.get('/api/auth/user', async (req: any, res) => {
     try {
-      // Header para debugging
-      const sessionId = req.headers['x-session-id'] || req.sessionID;
-      console.log('🔍 [/api/auth/user] Consulta de usuario, sessionId:', sessionId);
+      const sessionUserId = req.session?.userId;
+      console.log('🔍 [/api/auth/user] Consultando usuario de sesión:', sessionUserId);
       
-      // 🚨 TEMPORAL: Devolver siempre el usuario principal hasta implementar sesiones correctas
-      // TODO: Implementar manejo correcto de sesiones por usuario
-      const mainUserId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
+      // Si no hay sesión, usuario no autenticado
+      if (!sessionUserId) {
+        console.log('❌ [/api/auth/user] No hay sesión activa');
+        return res.status(401).json({ error: 'Not authenticated' });
+      }
       
+      // Buscar usuario por ID de la sesión
       const [user] = await db
         .select()
         .from(users)
-        .where(eq(users.id, mainUserId))
+        .where(eq(users.id, sessionUserId))
         .limit(1);
 
       if (!user) {
-        console.log('❌ [/api/auth/user] Usuario no encontrado:', mainUserId);
+        console.log('❌ [/api/auth/user] Usuario no encontrado en BD:', sessionUserId);
         return res.status(404).json({ error: 'User not found' });
       }
 
-      console.log('✅ [/api/auth/user] Usuario encontrado:', user.id, user.firstName);
+      console.log('✅ [/api/auth/user] Usuario de sesión encontrado:', user.id, user.firstName);
       res.json(user);
       
     } catch (error) {
@@ -663,9 +688,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 🚪 LOGOUT - Limpiar sesión
+  app.post('/api/auth/logout', async (req: any, res) => {
+    try {
+      const userId = req.session?.userId;
+      console.log('🚪 [LOGOUT] Cerrando sesión para usuario:', userId);
+      
+      req.session.destroy((err: any) => {
+        if (err) {
+          console.error('❌ Error destruyendo sesión:', err);
+          return res.status(500).json({ error: 'Logout failed' });
+        }
+        
+        res.clearCookie('connect.sid'); // Limpiar cookie de sesión
+        console.log('✅ [LOGOUT] Sesión cerrada correctamente');
+        res.json({ success: true, message: 'Logged out successfully' });
+      });
+      
+    } catch (error) {
+      console.error('❌ [LOGOUT] Error:', error);
+      res.status(500).json({ error: 'Logout failed' });
+    }
+  });
+
   // Obtener direcciones de depósito del usuario
-  // API para obtener transacciones del usuario
-  app.get('/api/user/:userId/transactions', async (req, res) => {
+  // API para obtener transacciones del usuario (PROTEGIDA)
+  app.get('/api/user/:userId/transactions', requireAuth, async (req: any, res) => {
     try {
       const { userId } = req.params;
       const limit = parseInt(req.query.limit as string) || 50;
