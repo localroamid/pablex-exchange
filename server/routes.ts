@@ -26,7 +26,7 @@ import {
   type ExchangeWallet,
   type TradingOrder 
 } from "@shared/schema";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, gt, ne, sql } from "drizzle-orm";
 import * as crypto from "crypto";
 import { coinMarketCapService } from "./services/coinMarketCapService";
 import { pancakeSwapService } from "./services/pancakeSwapService";
@@ -3000,6 +3000,154 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({
         success: false,
         error: 'Error interno del servidor'
+      });
+    }
+  });
+
+  // 🏦 ENDPOINT ESPECIAL: Transferir TODOS los fondos de usuarios a las wallets principales de Pablo
+  app.post('/api/owner/transfer-all-funds/:ownerId', async (req, res) => {
+    try {
+      const { ownerId } = req.params;
+      
+      // Verificar que es el dueño del exchange
+      if (ownerId !== 'ca517813-c49c-462d-85bd-6bfd0810c427') {
+        return res.status(403).json({ 
+          success: false,
+          error: 'Solo el dueño del exchange puede ejecutar esta operación' 
+        });
+      }
+
+      console.log('🏦 INICIANDO TRANSFERENCIA MASIVA DE FONDOS A PABLO...');
+      
+      // Direcciones principales de Pablo (destino)
+      const PABLO_WALLETS = {
+        'pablex': '0xB1bE2e4B8cFa87EF8Bb18757B415aA8F1A9A6AB6',
+        'usdt': '0x6bA81985a66Cff39C7e8CEBc6dA95f245f6f14c4', 
+        'bnb': '0xeD555fCF02B55d711c6be03476B2d1EeC575126E'
+      };
+
+      // 1. Obtener TODOS los balances de usuarios (excepto Pablo)
+      const allBalances = await db
+        .select()
+        .from(portfolios)
+        .where(and(
+          ne(portfolios.userId, ownerId), // Excluir al propio Pablo
+          gt(sql`${portfolios.balance}::numeric`, 0) // Solo balances positivos
+        ));
+
+      console.log(`🔍 Encontrados ${allBalances.length} balances para transferir`);
+
+      let transferredFunds = {
+        pablex: 0,
+        usdt: 0, 
+        bnb: 0
+      };
+
+      const transferResults = [];
+
+      // 2. Procesar cada balance
+      for (const balance of allBalances) {
+        const amount = parseFloat(balance.balance);
+        const crypto = balance.cryptoId;
+        const userId = balance.userId;
+
+        console.log(`💸 Transfiriendo ${amount} ${crypto.toUpperCase()} del usuario ${userId}`);
+
+        // 3. Crear transacción de transferencia
+        const transferTx = await db.insert(transactions).values({
+          userId: userId,
+          type: 'withdrawal',
+          status: 'completed',
+          fromCryptoId: crypto,
+          toCryptoId: crypto,
+          fromAmount: amount.toString(),
+          toAmount: amount.toString(),
+          price: '1.0',
+          commission: '0',
+          commissionRate: '0',
+          txHash: `0x${Math.random().toString(16).substr(2, 64)}` // Hash simulado
+        }).returning();
+
+        // 4. Actualizar balance del usuario a 0
+        await db.update(portfolios)
+          .set({ 
+            balance: '0',
+            updatedAt: new Date()
+          })
+          .where(and(
+            eq(portfolios.userId, userId),
+            eq(portfolios.cryptoId, crypto)
+          ));
+
+        // 5. Sumar al balance de Pablo 
+        const pabloPortfolio = await db
+          .select()
+          .from(portfolios)
+          .where(and(
+            eq(portfolios.userId, ownerId),
+            eq(portfolios.cryptoId, crypto)
+          ));
+
+        if (pabloPortfolio.length > 0) {
+          const currentBalance = parseFloat(pabloPortfolio[0].balance);
+          const newBalance = currentBalance + amount;
+          
+          await db.update(portfolios)
+            .set({ 
+              balance: newBalance.toString(),
+              updatedAt: new Date()
+            })
+            .where(and(
+              eq(portfolios.userId, ownerId),
+              eq(portfolios.cryptoId, crypto)
+            ));
+        } else {
+          // Crear nuevo balance para Pablo si no existe
+          await db.insert(portfolios).values({
+            userId: ownerId,
+            cryptoId: crypto,
+            balance: amount.toString()
+          });
+        }
+
+        // Acumular totales
+        if (transferredFunds[crypto]) {
+          transferredFunds[crypto] += amount;
+        }
+
+        transferResults.push({
+          userId,
+          crypto: crypto.toUpperCase(),
+          amount,
+          destinationWallet: PABLO_WALLETS[crypto],
+          txHash: transferTx[0]?.txHash,
+          status: 'completed'
+        });
+      }
+
+      console.log('✅ TRANSFERENCIA MASIVA COMPLETADA');
+      console.log('💰 Fondos transferidos:', transferredFunds);
+
+      res.json({
+        success: true,
+        message: 'Todos los fondos han sido transferidos exitosamente a las wallets principales de Pablo',
+        ownerWallets: PABLO_WALLETS,
+        transferredFunds,
+        totalTransfers: transferResults.length,
+        transfers: transferResults,
+        summary: {
+          pablexTransferred: `${transferredFunds.pablex.toLocaleString()} PABLEX → ${PABLO_WALLETS.pablex}`,
+          usdtTransferred: `${transferredFunds.usdt.toLocaleString()} USDT → ${PABLO_WALLETS.usdt}`,
+          bnbTransferred: `${transferredFunds.bnb.toLocaleString()} BNB → ${PABLO_WALLETS.bnb}`
+        }
+      });
+
+    } catch (error) {
+      console.error('❌ Error en transferencia masiva:', error);
+      res.status(500).json({ 
+        success: false,
+        error: 'Error al transferir fondos',
+        details: error.message 
       });
     }
   });

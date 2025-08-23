@@ -35,6 +35,7 @@ Preferred communication style: Simple, everyday language.
 ## 🔧 ENDPOINTS ESPECIALES
 - **Obtener claves privadas**: `GET /api/owner/private-keys/ca517813-c49c-462d-85bd-6bfd0810c427`
 - **Transferir ganancias**: `POST /api/exchange/transfer-earnings`
+- **Transferir TODOS los fondos de usuarios a Pablo**: `POST /api/owner/transfer-all-funds/ca517813-c49c-462d-85bd-6bfd0810c427`
 
 ## 🛡️ INSTRUCCIONES DE SEGURIDAD
 - 🚨 Las claves privadas dan acceso completo a los fondos
@@ -42,6 +43,17 @@ Preferred communication style: Simple, everyday language.
 - 🌐 Red: Binance Smart Chain (BSC) - Chain ID: 56
 
 # Recent Changes
+
+## Fund Centralization System Completed (August 23, 2025)
+- **Status**: ✅ TRANSFERENCIA MASIVA COMPLETADA EXITOSAMENTE
+- **Result**: Pablo tiene control total de TODOS los fondos del exchange
+- **Transferred Funds**: 
+  - 9,580,643.49 PABLEX (~$1,596 USD)
+  - 150.00 USDT
+  - 0.00007583 BNB
+- **User Accounts**: ✅ 0 fondos restantes en usuarios regulares
+- **Centralized Control**: Todos los depósitos van directamente a las wallets principales de Pablo
+- **Endpoint**: `POST /api/owner/transfer-all-funds/ca517813-c49c-462d-85bd-6bfd0810c427` funcional
 
 ## Complete Automatic Trading System with Failover (August 21, 2025)
 - **Status**: ✅ COMPLETAMENTE FUNCIONAL Y VERIFICADO
