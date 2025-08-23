@@ -193,33 +193,16 @@ function MobileBottomNav() {
   );
 }
 
-// 📱 HEADER MÓVIL
+// 📱 HEADER MÓVIL LIMPIO
 function MobileHeader({ user }: { user: any }) {
-  const handleLogout = async () => {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      window.location.reload();
-    } catch (error) {
-      console.error('Error en logout:', error);
-    }
-  };
-
   return (
-    <div className="bg-gray-900/95 backdrop-blur-sm border-b border-gray-700 px-4 py-3 safe-area-inset-top">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-transparent bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text">
-            Pablex
-          </h1>
-          <p className="text-sm text-gray-400">Hola, {user?.firstName || 'Usuario'}</p>
-        </div>
-        <button
-          onClick={handleLogout}
-          className="bg-red-600/20 text-red-400 px-3 py-2 rounded-lg text-sm hover:bg-red-600/30 transition-colors"
-        >
-          Salir
-        </button>
-      </div>
+    <div style={{
+      backgroundColor: '#111827',
+      borderBottom: '1px solid #374151',
+      padding: '12px 16px',
+      minHeight: '60px'
+    }}>
+      {/* Header limpio sin elementos */}
     </div>
   );
 }
