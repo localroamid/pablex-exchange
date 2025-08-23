@@ -19,6 +19,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sum } from "drizzle-orm";
+import crypto from "crypto";
 
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
@@ -294,13 +295,52 @@ export class DatabaseStorage implements IStorage {
   async insertTransaction(transaction: any): Promise<any> {
     return this.createTransaction({
       userId: transaction.userId,
-      type: transaction.type as 'deposit' | 'withdrawal' | 'buy' | 'sell',
-      cryptoId: transaction.cryptoId,
+      type: transaction.type as 'deposit' | 'withdrawal' | 'buy' | 'sell' | 'real_swap' | 'conversion',
+      toCryptoId: transaction.cryptoId || transaction.toCryptoId,
+      fromCryptoId: transaction.fromCryptoId,
       amount: transaction.amount,
       status: transaction.status as 'pending' | 'completed' | 'failed',
       txHash: transaction.txHash,
+      commissionRate: transaction.commission || "0",
       commission: transaction.commission || "0"
     });
+  }
+
+  // 📱 CREAR PORTFOLIO INICIAL PARA NUEVO USUARIO
+  async createInitialPortfolio(userId: string) {
+    try {
+      console.log('📱 [STORAGE] Creando portfolio inicial para usuario:', userId);
+      
+      // Lista de cryptos por defecto
+      const defaultCryptos = [
+        'bitcoin',
+        'ethereum', 
+        'pablex',
+        'binancecoin',
+        'usdt',
+        'cardano',
+        'solana',
+        'dogecoin'
+      ];
+
+      // Crear entradas de portfolio con saldo 0
+      const portfolioEntries = defaultCryptos.map(cryptoId => ({
+        id: crypto.randomUUID(),
+        userId,
+        cryptoId,
+        balance: '0.00000000',
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }));
+
+      await db.insert(portfolios).values(portfolioEntries);
+      
+      console.log('✅ [STORAGE] Portfolio inicial creado con', defaultCryptos.length, 'cryptos');
+      return portfolioEntries;
+    } catch (error) {
+      console.error('❌ [STORAGE] Error creando portfolio inicial:', error);
+      throw error;
+    }
   }
 }
 

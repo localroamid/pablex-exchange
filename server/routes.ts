@@ -654,6 +654,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 📝 REGISTRO DE USUARIO NUEVO
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      const { username, password, firstName, email } = req.body;
+      
+      if (!username || !password || !firstName) {
+        return res.status(400).json({ error: 'Username, password y nombre requeridos' });
+      }
+
+      // Verificar si el usuario ya existe
+      const [existingUser] = await db
+        .select()
+        .from(userSessions)
+        .where(eq(userSessions.username, username))
+        .limit(1);
+
+      if (existingUser) {
+        return res.status(400).json({ error: 'El usuario ya existe' });
+      }
+
+      // Crear nuevo usuario
+      const userId = crypto.randomUUID();
+      const passwordHash = crypto.createHash('sha256').update(password).digest('hex');
+      
+      // Insertar en tabla de usuarios
+      await db.insert(users).values({
+        id: userId,
+        firstName,
+        email: email || null,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+
+      // Insertar en tabla de sesiones de usuario
+      await db.insert(userSessions).values({
+        userId,
+        username,
+        passwordHash,
+        isActive: true,
+        createdAt: new Date(),
+        lastLoginAt: new Date()
+      });
+
+      // Crear portfolios iniciales para el nuevo usuario
+      await storage.createInitialPortfolio(userId);
+
+      console.log('✅ [REGISTRO] Usuario creado exitosamente:', userId, username);
+      
+      res.json({ 
+        success: true, 
+        message: 'Usuario creado exitosamente',
+        userId,
+        username 
+      });
+
+    } catch (error) {
+      console.error('❌ [REGISTRO] Error:', error);
+      res.status(500).json({ error: 'Error creando usuario' });
+    }
+  });
+
   // 🔥 ENDPOINT CRÍTICO: Obtener información del usuario DESDE LA SESIÓN
   // Ahora devuelve el usuario correcto de la sesión activa
   app.get('/api/auth/user', async (req: any, res) => {
