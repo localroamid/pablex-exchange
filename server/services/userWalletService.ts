@@ -195,16 +195,37 @@ export class UserWalletService {
    * Desencripta una clave privada
    */
   decryptPrivateKey(encryptedPrivateKey: string): string {
+    // NUEVO: Detectar y manejar claves privadas directas (no encriptadas)
+    // Formato válido de clave privada: 0x seguido de 64 caracteres hexadecimales
+    const privateKeyRegex = /^0x[a-fA-F0-9]{64}$/;
+    if (privateKeyRegex.test(encryptedPrivateKey)) {
+      console.log('🔍 Detected direct private key format, using directly');
+      return encryptedPrivateKey;
+    }
+
+    // Formato viejo sin encriptar (64 caracteres sin 0x)
+    if (encryptedPrivateKey.length === 64 && /^[a-fA-F0-9]{64}$/.test(encryptedPrivateKey)) {
+      console.log('🔍 Detected old unencrypted private key format, adding 0x prefix');
+      return '0x' + encryptedPrivateKey;
+    }
+
+    // Intentar desencriptar formato encriptado normal
     const parts = encryptedPrivateKey.split(':');
     if (parts.length !== 2) {
       throw new Error('Invalid encrypted private key format');
     }
-    const iv = Buffer.from(parts[0], 'hex');
-    const encryptedText = parts[1];
-    const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(this.encryptionKey, 'utf8').slice(0, 32), iv);
-    let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
-    return decrypted;
+    
+    try {
+      const iv = Buffer.from(parts[0], 'hex');
+      const encryptedText = parts[1];
+      const decipher = crypto.createDecipheriv('aes-256-cbc', Buffer.from(this.encryptionKey, 'utf8').slice(0, 32), iv);
+      let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
+      decrypted += decipher.final('utf8');
+      return decrypted;
+    } catch (error) {
+      console.error('❌ Error decrypting private key:', error);
+      throw new Error('Failed to decrypt private key');
+    }
   }
 
   /**
