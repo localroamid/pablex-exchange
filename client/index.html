@@ -11,8 +11,43 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Pablex">
     <link rel="manifest" href="/manifest.json">
-    <title>Pablex Exchange - Real BSC Crypto Trading - v2.0-FIXED</title>
+    <title>Pablex Exchange - Real BSC Crypto Trading - v2.1-MOBILE</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // 🔄 Auto-refresh notification for mobile users
+        const APP_VERSION = 'v2.1-MOBILE';
+        const LAST_VERSION_KEY = 'pablex_version';
+        
+        // Check if this is a new version
+        const lastVersion = localStorage.getItem(LAST_VERSION_KEY);
+        if (lastVersion && lastVersion !== APP_VERSION) {
+            // New version detected - show notification
+            setTimeout(() => {
+                if (confirm('🎉 Nueva versión disponible con navegación móvil mejorada!\n\n¿Quieres recargar para ver las mejoras?')) {
+                    localStorage.setItem(LAST_VERSION_KEY, APP_VERSION);
+                    window.location.reload(true);
+                }
+            }, 1000);
+        } else if (!lastVersion) {
+            // First time - store version
+            localStorage.setItem(LAST_VERSION_KEY, APP_VERSION);
+        }
+        
+        // Auto-update detection every 30 seconds
+        setInterval(() => {
+            fetch('/api/health', { cache: 'no-cache' })
+                .then(res => res.text())
+                .then(data => {
+                    if (data.includes('v2.1') && !document.title.includes('v2.1')) {
+                        // Version mismatch detected
+                        if (confirm('📱 Actualización disponible - Navegación móvil mejorada!\n\n¿Recargar ahora?')) {
+                            window.location.reload(true);
+                        }
+                    }
+                })
+                .catch(() => {}); // Ignore errors
+        }, 30000);
+    </script>
     <style>
         * {
             margin: 0;
