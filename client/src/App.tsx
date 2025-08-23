@@ -157,17 +157,17 @@ function MobileBottomNav() {
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-gray-900/95 backdrop-blur-sm border-t border-gray-700 safe-area-inset">
-      <div className="flex">
+    <div className="fixed bottom-0 left-0 right-0 bg-gray-900/95 backdrop-blur-sm border-t border-gray-700 safe-area-inset z-50">
+      <div className="flex justify-around items-center px-2 pb-safe">
         {navItems.map((item) => (
           <Link key={item.path} href={item.path}>
-            <a className={`flex-1 flex flex-col items-center py-2 px-1 transition-colors ${
+            <a className={`flex flex-col items-center py-3 px-3 min-w-0 transition-colors ${
               location === item.path
                 ? 'text-blue-400'
                 : 'text-gray-400 hover:text-white'
             }`}>
-              <span className="text-lg mb-1">{item.icon}</span>
-              <span className="text-xs font-medium text-center leading-tight">{item.label}</span>
+              <span className="text-base mb-1">{item.icon}</span>
+              <span className="text-xs font-medium text-center leading-tight whitespace-nowrap">{item.label}</span>
             </a>
           </Link>
         ))}
@@ -210,7 +210,7 @@ function MobileHeader({ user }: { user: any }) {
 // 📱 CONTENIDO PRINCIPAL MÓVIL
 function MobileAppContent({ user }: { user: any }) {
   return (
-    <div className="min-h-screen bg-black text-white pb-20">
+    <div className="min-h-screen bg-black text-white pb-28 overflow-x-hidden">
       <MobileHeader user={user} />
       
       <div className="p-4">
