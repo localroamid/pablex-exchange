@@ -3055,7 +3055,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`💸 Transfiriendo ${amount} ${crypto.toUpperCase()} del usuario ${userId}`);
 
         // 3. Crear transacción de transferencia
-        const transferTx = await db.insert(transactions).values({
+        const transferTx = await db.insert(transactionsTable).values({
           userId: userId,
           type: 'withdrawal',
           status: 'completed',
