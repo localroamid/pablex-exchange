@@ -6,6 +6,41 @@ Pablex is a cryptocurrency exchange platform built with a React frontend and Exp
 
 Preferred communication style: Simple, everyday language.
 
+# Pablo's Owner Account
+
+## ✅ CUENTA ESPECIAL DE DUEÑO CREADA
+- **Username**: pablo_owner
+- **Password**: pablex123  
+- **User ID**: ca517813-c49c-462d-85bd-6bfd0810c427
+- **Role**: Dueño del Exchange Pablex
+
+## 🔐 WALLETS BSC PERSONALES
+**Estas son las wallets BSC que Pablo puede manejar personalmente:**
+
+### 🪙 PABLEX Token Wallet
+- **Dirección**: 0xB1bE2e4B8cFa87EF8Bb18757B415aA8F1A9A6AB6
+- **Red**: BSC (BEP-20)
+- **BSCScan**: https://bscscan.com/address/0xB1bE2e4B8cFa87EF8Bb18757B415aA8F1A9A6AB6
+
+### 💵 USDT Wallet  
+- **Dirección**: 0x6bA81985a66Cff39C7e8CEBc6dA95f245f6f14c4
+- **Red**: BSC (BEP-20)
+- **BSCScan**: https://bscscan.com/address/0x6bA81985a66Cff39C7e8CEBc6dA95f245f6f14c4
+
+### ⚡ BNB Wallet
+- **Dirección**: 0xeD555fCF02B55d711c6be03476B2d1EeC575126E
+- **Red**: BSC Nativa
+- **BSCScan**: https://bscscan.com/address/0xeD555fCF02B55d711c6be03476B2d1EeC575126E
+
+## 🔧 ENDPOINTS ESPECIALES
+- **Obtener claves privadas**: `GET /api/owner/private-keys/ca517813-c49c-462d-85bd-6bfd0810c427`
+- **Transferir ganancias**: `POST /api/exchange/transfer-earnings`
+
+## 🛡️ INSTRUCCIONES DE SEGURIDAD
+- 🚨 Las claves privadas dan acceso completo a los fondos
+- 💡 Usar en MetaMask, Trust Wallet o cualquier wallet BSC compatible  
+- 🌐 Red: Binance Smart Chain (BSC) - Chain ID: 56
+
 # Recent Changes
 
 ## Complete Automatic Trading System with Failover (August 21, 2025)

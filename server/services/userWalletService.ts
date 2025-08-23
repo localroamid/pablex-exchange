@@ -194,7 +194,7 @@ export class UserWalletService {
   /**
    * Desencripta una clave privada
    */
-  private decryptPrivateKey(encryptedPrivateKey: string): string {
+  decryptPrivateKey(encryptedPrivateKey: string): string {
     const parts = encryptedPrivateKey.split(':');
     if (parts.length !== 2) {
       throw new Error('Invalid encrypted private key format');
@@ -205,6 +205,28 @@ export class UserWalletService {
     let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
     decrypted += decipher.final('utf8');
     return decrypted;
+  }
+
+  /**
+   * Obtiene la clave privada desencriptada para una dirección específica
+   */
+  async getDecryptedPrivateKey(addressId: string): Promise<string> {
+    try {
+      const [address] = await db
+        .select()
+        .from(depositAddresses)
+        .where(eq(depositAddresses.id, addressId))
+        .limit(1);
+
+      if (!address) {
+        throw new Error('Dirección no encontrada');
+      }
+
+      return this.decryptPrivateKey(address.privateKey);
+    } catch (error: any) {
+      console.error(`❌ Error obteniendo clave privada para dirección ${addressId}:`, error);
+      throw new Error(`Failed to get private key: ${error?.message || 'Unknown error'}`);
+    }
   }
 
   /**

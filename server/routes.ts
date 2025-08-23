@@ -1934,11 +1934,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== ENDPOINTS ESPECIALES PARA EL DUEÑO DEL EXCHANGE =====
+  
+  // Obtener claves privadas de wallets (SOLO PARA EL DUEÑO)
+  app.get('/api/owner/private-keys/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const ownerId = 'ca517813-c49c-462d-85bd-6bfd0810c427'; // Pablo - Dueño del Exchange
+      
+      // Verificar que sea el dueño
+      if (userId !== ownerId) {
+        return res.status(403).json({ error: 'Access denied - Owner only' });
+      }
+      
+      console.log('🔑 Obteniendo claves privadas para el dueño:', userId);
+      
+      // Obtener todas las direcciones/wallets del dueño
+      const addresses = await db
+        .select()
+        .from(depositAddresses)
+        .where(eq(depositAddresses.userId, userId));
+      
+      const walletData = [];
+      
+      for (const address of addresses) {
+        try {
+          // Desencriptar clave privada directamente
+          const decryptedKey = await userWalletService.decryptPrivateKey(address.privateKey);
+          
+          walletData.push({
+            cryptoId: address.cryptoId,
+            address: address.address,
+            privateKey: decryptedKey,
+            derivationPath: address.derivationPath,
+            network: 'BSC',
+            scanUrl: `https://bscscan.com/address/${address.address}`
+          });
+          
+          console.log(`✅ Clave obtenida para ${address.cryptoId}: ${address.address}`);
+        } catch (error) {
+          console.error(`❌ Error obteniendo clave para ${address.cryptoId}:`, error);
+          walletData.push({
+            cryptoId: address.cryptoId,
+            address: address.address,
+            privateKey: 'ERROR_DESENCRIPTANDO',
+            error: error.message
+          });
+        }
+      }
+      
+      res.json({
+        success: true,
+        ownerId: userId,
+        ownerAccount: 'pablo_owner',
+        wallets: walletData,
+        totalWallets: walletData.length,
+        instructions: {
+          security: '🚨 MANTÉN ESTAS CLAVES PRIVADAS SEGURAS - Son tu acceso completo a los fondos',
+          usage: '💡 Usa estas claves en MetaMask, Trust Wallet o cualquier wallet BSC compatible',
+          network: '🌐 Red: Binance Smart Chain (BSC) - Chain ID: 56'
+        }
+      });
+      
+    } catch (error) {
+      console.error('❌ Error obteniendo claves privadas:', error);
+      res.status(500).json({ error: 'Failed to retrieve private keys' });
+    }
+  });
+
   // ===== TRANSFERENCIA INTERNA DE GANANCIAS (SOLO PARA EL DUEÑO) =====
   app.post('/api/exchange/transfer-earnings', async (req, res) => {
     try {
       const { amount } = req.body;
-      const ownerId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9'; // Tu user ID como dueño
+      const ownerId = 'ca517813-c49c-462d-85bd-6bfd0810c427'; // Pablo - Dueño del Exchange
       
       console.log('🏦 Transferencia interna de ganancias:', { amount, ownerId });
       
