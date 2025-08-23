@@ -219,8 +219,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== MIDDLEWARE DE AUTENTICACIÓN PARA APK =====
+  const isAuthenticatedAPK = (req: any, res: any, next: any) => {
+    console.log('🔍 [AUTH] Verificando sesión APK:', {
+      sessionId: req.sessionID,
+      userId: req.session?.userId,
+      username: req.session?.username,
+      sessionExists: !!req.session
+    });
+
+    if (!req.session?.userId) {
+      console.log('🚫 [AUTH] Acceso denegado - no hay sesión activa');
+      return res.status(401).json({ error: 'Authentication required' });
+    }
+
+    console.log('✅ [AUTH] Sesión válida para usuario:', req.session.userId);
+    req.userId = req.session.userId; // Agregar userId al request para compatibilidad
+    next();
+  };
+
+  // ===== ENDPOINT DE VERIFICACIÓN DE USUARIO PARA APK =====
+  app.get('/api/auth/user', (req: any, res) => {
+    console.log('🔍 [AUTH] Verificando usuario actual:', {
+      sessionId: req.sessionID,
+      userId: req.session?.userId,
+      username: req.session?.username
+    });
+
+    if (!req.session?.userId) {
+      console.log('🚫 [AUTH] No hay usuario autenticado');
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    // Devolver datos del usuario desde la sesión
+    res.json({
+      id: req.session.userId,
+      username: req.session.username,
+      authenticated: true
+    });
+  });
+
   // API para portfolio completo con saldos reales (PROTEGIDA)
-  app.get('/api/portfolio', requireAuth, async (req: any, res) => {
+  app.get('/api/portfolio', isAuthenticatedAPK, async (req: any, res) => {
     try {
       // 🔥 USAR EL USERID DE LA SESIÓN EN LUGAR DE HARDCODED
       const userId = req.userId; // Viene del middleware requireAuth

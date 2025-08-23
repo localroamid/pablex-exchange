@@ -26,12 +26,12 @@ app.use(express.urlencoded({ extended: false }));
 app.use(session({
   secret: 'pablex-session-secret-2025', // En producción usar variable de entorno
   resave: false,
-  saveUninitialized: false,
+  saveUninitialized: true, // true para crear sesión automáticamente
   cookie: {
     secure: false, // false para APK local y HTTPS
     httpOnly: false, // false para permitir acceso en APK
-    maxAge: 24 * 60 * 60 * 1000, // 24 horas
-    sameSite: 'none' // Importante para APK cross-origin
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días para APK
+    sameSite: 'lax' // lax es mejor para APK cross-origin
   }
 }));
 
