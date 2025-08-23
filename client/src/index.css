@@ -408,7 +408,42 @@ button:active, .tap-highlight:active {
 }
 
 .pb-safe {
-  padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+/* 📱 FORCE MOBILE LAYOUT */
+* {
+  box-sizing: border-box !important;
+}
+
+html {
+  height: 100% !important;
+  overflow-x: hidden !important;
+}
+
+body {
+  height: 100% !important;
+  overflow-x: hidden !important;
+  position: relative !important;
+}
+
+/* 📱 MOBILE NAVIGATION FORCED */
+@media screen and (max-width: 768px) {
+  .mobile-nav-fix {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 64px !important;
+    z-index: 9999 !important;
+    background: rgba(17, 24, 39, 0.95) !important;
+    backdrop-filter: blur(20px) !important;
+    border-top: 1px solid rgba(55, 65, 81, 0.5) !important;
+  }
+  
+  .mobile-content-fix {
+    padding-bottom: 80px !important;
+  }
 }
 
 /* Force mobile viewport */
