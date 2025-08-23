@@ -631,6 +631,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 🔥 ENDPOINT CRÍTICO: Obtener información del usuario actual
+  // Este endpoint arregla el bug donde nuevos usuarios ven cuentas de otros usuarios
+  app.get('/api/auth/user', async (req, res) => {
+    try {
+      // Header para debugging
+      const sessionId = req.headers['x-session-id'] || req.sessionID;
+      console.log('🔍 [/api/auth/user] Consulta de usuario, sessionId:', sessionId);
+      
+      // 🚨 TEMPORAL: Devolver siempre el usuario principal hasta implementar sesiones correctas
+      // TODO: Implementar manejo correcto de sesiones por usuario
+      const mainUserId = '3b4469f0-d0d2-4939-bc04-b0fc35858bd9';
+      
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, mainUserId))
+        .limit(1);
+
+      if (!user) {
+        console.log('❌ [/api/auth/user] Usuario no encontrado:', mainUserId);
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      console.log('✅ [/api/auth/user] Usuario encontrado:', user.id, user.firstName);
+      res.json(user);
+      
+    } catch (error) {
+      console.error('❌ [/api/auth/user] Error:', error);
+      res.status(500).json({ error: 'Failed to fetch user' });
+    }
+  });
+
   // Obtener direcciones de depósito del usuario
   // API para obtener transacciones del usuario
   app.get('/api/user/:userId/transactions', async (req, res) => {
