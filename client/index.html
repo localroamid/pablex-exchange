@@ -1155,11 +1155,27 @@
         /* Mobile Responsive */
         @media (max-width: 768px) {
             .header {
-                padding: 0 16px;
+                padding: 0.5rem 0.75rem;
+                height: 50px;
+            }
+            
+            .logo {
+                display: none;
             }
             
             .nav-menu {
-                display: none;
+                display: flex !important;
+                gap: 4px;
+                margin-left: auto;
+                justify-content: flex-end;
+            }
+            
+            .nav-item {
+                font-size: 8px !important;
+                padding: 0.15rem 0.25rem !important;
+                white-space: nowrap;
+                max-width: 35px;
+                text-align: center;
             }
             
             .main-container {
@@ -1965,11 +1981,11 @@
         <div class="header-left">
             <div class="logo"></div>
             <nav class="nav-menu" id="navMenu" style="display: none;">
-                <a href="#" class="nav-item" onclick="switchView('portfolio')">Portfolio</a>
-                <a href="#" class="nav-item" onclick="switchView('trading')">Trading</a>
-                <a href="#" class="nav-item" onclick="switchView('converter')">💱 Convertidor</a>
-                <a href="#" class="nav-item" onclick="switchView('withdrawals')">Retiros</a>
-                <a href="#" class="nav-item" onclick="switchView('transactions')">Transacciones</a>
+                <a href="#" class="nav-item" onclick="switchView('portfolio')" style="font-size: 9px;">Port</a>
+                <a href="#" class="nav-item" onclick="switchView('trading')" style="font-size: 9px;">Trade</a>
+                <a href="#" class="nav-item" onclick="switchView('converter')" style="font-size: 9px;">💱 Conv</a>
+                <a href="#" class="nav-item" onclick="switchView('withdrawals')" style="font-size: 9px;">Ret</a>
+                <a href="#" class="nav-item" onclick="switchView('transactions')" style="font-size: 9px;">Trans</a>
             </nav>
         </div>
         <div class="header-right">
