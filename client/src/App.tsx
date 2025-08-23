@@ -193,16 +193,30 @@ function MobileBottomNav() {
   );
 }
 
-// 📱 HEADER MÓVIL LIMPIO
+// 📱 HEADER MÓVIL CON MENÚ A LA DERECHA
 function MobileHeader({ user }: { user: any }) {
   return (
     <div style={{
       backgroundColor: '#111827',
       borderBottom: '1px solid #374151',
-      padding: '12px 16px',
-      minHeight: '60px'
+      padding: '8px 16px',
+      minHeight: '50px',
+      display: 'flex',
+      justifyContent: 'flex-end',
+      alignItems: 'center'
     }}>
-      {/* Header limpio sin elementos */}
+      <div style={{
+        display: 'flex',
+        gap: '16px',
+        fontSize: '12px',
+        color: '#9ca3af'
+      }}>
+        <span>Portfolio</span>
+        <span>Trading</span>
+        <span>Convertidor</span>
+        <span>Retiro</span>
+        <span>Transacciones</span>
+      </div>
     </div>
   );
 }
