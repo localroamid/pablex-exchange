@@ -23,8 +23,14 @@ app.use(express.urlencoded({ extended: false }));
 
 // 🔐 SISTEMA DE SESIONES PARA AUTENTICACIÓN - COMPATIBLE CON APK ANDROID
 // Esto arregla el bug donde todos los usuarios ven la misma cuenta
+// Environment variable validation for production deployment
+const sessionSecret = process.env.SESSION_SECRET || 'pablex-session-secret-2025';
+if (!process.env.SESSION_SECRET && process.env.NODE_ENV === 'production') {
+  console.warn('⚠️  WARNING: SESSION_SECRET environment variable is not set in production!');
+}
+
 app.use(session({
-  secret: 'pablex-session-secret-2025', // En producción usar variable de entorno
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: true, // true para crear sesión automáticamente
   cookie: {
@@ -36,6 +42,8 @@ app.use(session({
 }));
 
 console.log('🔐 Sistema de sesiones configurado correctamente');
+console.log(`📋 Environment: ${process.env.NODE_ENV || 'development'}`);
+console.log(`🔑 Session secret source: ${process.env.SESSION_SECRET ? 'environment variable' : 'default'}`);
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -97,13 +105,23 @@ app.use((req, res, next) => {
     host: "0.0.0.0",
     reusePort: true,
   }, () => {
+    console.log(`✅ Server successfully started on port ${port}`);
+    console.log(`🌐 Server accessible at: http://0.0.0.0:${port}`);
+    console.log(`🏥 Health check available at: http://0.0.0.0:${port}/api/health`);
     log(`serving on port ${port}`);
     
-    // Iniciar monitor automático de depósitos
-    try {
-      depositMonitor.start();
-    } catch (error) {
-      console.error('❌ Error iniciando monitor de depósitos:', error);
-    }
+    // Iniciar monitor automático de depósitos con manejo mejorado de errores
+    setTimeout(async () => {
+      try {
+        console.log('🔍 Iniciando monitor de depósitos...');
+        await depositMonitor.start();
+        console.log('✅ Monitor de depósitos iniciado correctamente');
+      } catch (error) {
+        console.error('❌ Error iniciando monitor de depósitos:', error);
+        console.log('⚠️  La aplicación continuará funcionando sin el monitor automático');
+        console.log('💡 Los depósitos se pueden procesar manualmente si es necesario');
+        // No lanzar el error para evitar que falle el deployment
+      }
+    }, 1000); // Delay para permitir que el servidor se estabilice completamente
   });
 })();

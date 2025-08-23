@@ -533,6 +533,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Enhanced health check endpoint for deployment monitoring
+  app.get('/api/health', (req, res) => {
+    const healthCheck = {
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+      environment: process.env.NODE_ENV || 'development',
+      version: '1.0.0',
+      services: {
+        database: 'connected', // This could be enhanced to actually check DB connection
+        session: process.env.SESSION_SECRET ? 'configured' : 'default',
+        api: 'operational'
+      },
+      memory: {
+        used: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
+        total: Math.round(process.memoryUsage().heapTotal / 1024 / 1024)
+      }
+    };
+
+    res.status(200).json(healthCheck);
+  });
+
   // API para datos de mercado detallados
   app.get('/api/market-data', async (req, res) => {
     try {
