@@ -149,11 +149,11 @@ function MobileBottomNav() {
   const [location] = useLocation();
 
   const navItems = [
-    { path: '/', icon: '💼', label: 'Portfolio' },
-    { path: '/trading', icon: '📈', label: 'Trading' },
+    { path: '/', icon: '💼', label: 'Cartera' },
+    { path: '/trading', icon: '📈', label: 'Trade' },
     { path: '/convertidor', icon: '💱', label: 'Swap' },
     { path: '/retiros', icon: '📤', label: 'Retiro' },
-    { path: '/transacciones', icon: '📋', label: 'Historial' },
+    { path: '/transacciones', icon: '📋', label: 'Movs' },
   ];
 
   return (
@@ -161,13 +161,13 @@ function MobileBottomNav() {
       <div className="flex">
         {navItems.map((item) => (
           <Link key={item.path} href={item.path}>
-            <a className={`flex-1 flex flex-col items-center py-3 px-2 transition-colors ${
+            <a className={`flex-1 flex flex-col items-center py-2 px-1 transition-colors ${
               location === item.path
                 ? 'text-blue-400'
                 : 'text-gray-400 hover:text-white'
             }`}>
-              <span className="text-xl mb-1">{item.icon}</span>
-              <span className="text-xs font-medium">{item.label}</span>
+              <span className="text-lg mb-1">{item.icon}</span>
+              <span className="text-xs font-medium text-center leading-tight">{item.label}</span>
             </a>
           </Link>
         ))}
