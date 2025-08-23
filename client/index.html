@@ -2099,20 +2099,6 @@
                 </div>
             </div>
 
-            <!-- Demo Login Section -->
-            <div id="userLoginDemo" style="background: linear-gradient(135deg, #f0f8ff 0%, #e6f3ff 100%); padding: 20px; margin: 15px 0; border-radius: 12px; border: 2px solid #007bff; box-shadow: 0 4px 8px rgba(0,123,255,0.1);">
-                <h3 style="color: #007bff; margin-bottom: 10px;">🎯 Demo Login - Selecciona Usuario</h3>
-                <p style="color: #666; margin: 8px 0; font-size: 14px;">Para ver balances de usuarios, haz clic en cualquier botón:</p>
-                <div style="display: flex; gap: 12px; flex-wrap: wrap; margin: 15px 0;">
-                    <button onclick="loginAsUser('pablo')" style="background: #28a745; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">👨‍💼 Pablo</button>
-                    <button onclick="loginAsUser('apa10')" style="background: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">🧑‍💻 apa10</button>
-                    <button onclick="loginAsUser('Reychel')" style="background: #ffc107; color: black; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">👩‍💼 Reychel</button>
-                    <button onclick="loginAsUser('luis')" style="background: #17a2b8; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">🧑‍🔧 luis</button>
-                    <button onclick="loginAsUser('roberto')" style="background: #6c757d; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">👨‍💻 roberto</button>
-                    <button onclick="loginAsUser('Javier')" style="background: #dc3545; color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">👨‍🎓 Javier</button>
-                </div>
-                <div id="loginStatus" style="margin: 12px 0; font-weight: bold; padding: 8px; background: rgba(255,255,255,0.8); border-radius: 6px; text-align: center;"></div>
-            </div>
 
             <div class="portfolio-grid" id="portfolioGrid">
                 <!-- Crypto cards will be populated here -->
@@ -4171,44 +4157,6 @@
             }, 1000);
         });
 
-        // ===== FUNCIÓN DEMO LOGIN =====
-        async function loginAsUser(username) {
-            const statusDiv = document.getElementById('loginStatus');
-            statusDiv.innerHTML = `⏳ Conectando como ${username}...`;
-            statusDiv.style.color = '#007bff';
-
-            try {
-                const response = await fetch(`/api/auth/demo-login/${username}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    statusDiv.innerHTML = `✅ ¡Conectado como ${username}!`;
-                    statusDiv.style.color = '#28a745';
-                    
-                    // Establecer estado de login
-                    appState.isLoggedIn = true;
-                    appState.currentUser = username;
-                    
-                    // Cargar datos del usuario
-                    await loadUserData();
-                    
-                    console.log(`✅ Demo login exitoso como ${username}`);
-                } else {
-                    statusDiv.innerHTML = `❌ Error: ${result.error}`;
-                    statusDiv.style.color = '#dc3545';
-                }
-            } catch (error) {
-                console.error('Error en demo login:', error);
-                statusDiv.innerHTML = `❌ Error conectando usuario`;
-                statusDiv.style.color = '#dc3545';
-            }
-        }
     </script>
 
 </body>
