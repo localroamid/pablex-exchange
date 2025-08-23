@@ -1,0 +1,54 @@
+C:\Windows\system32>cd "C:\PablexExchange"
+
+C:\PablexExchange>
+C:\PablexExchange>npm run build
+
+> rest-express@1.0.0 build
+> vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+
+vite v5.4.19 building for production...
+transforming (1) index.htmlBrowserslist: browsers data (caniuse-lite) is 10 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 2 modules transformed.
+../dist/public/index.html  146.57 kB │ gzip: 22.72 kB
+✓ built in 1.85s
+
+  dist\index.js  161.5kb
+
+Done in 61ms
+
+C:\PablexExchange>
+C:\PablexExchange>npx cap sync android
+√ Copying web assets from public to android\app\src\main\assets\public in 17.85ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.78ms
+√ copy android in 210.51ms
+√ Updating Android plugins in 56.08ms
+[info] Found 6 Capacitor plugins for android:
+       @capacitor/app@7.0.2
+       @capacitor/haptics@7.0.2
+       @capacitor/keyboard@7.0.2
+       @capacitor/preferences@7.0.2
+       @capacitor/splash-screen@7.0.2
+       @capacitor/status-bar@7.0.2
+√ update android in 814.82ms
+[info] Sync finished in 1.395s
+
+C:\PablexExchange>
+C:\PablexExchange>cd android
+
+C:\PablexExchange\android>gradlew assembleRelease
+
+> Configure project :app
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+> Configure project :capacitor-cordova-android-plugins
+WARNING: Using flatDir should be avoided because it doesn't support any meta-data formats.
+
+BUILD SUCCESSFUL in 21s
+337 actionable tasks: 32 executed, 305 up-to-date
+<=============> 100% EXECUTING [19s]                                                                                    C:\PablexExchange\android>C:\PablexExchange\android\app\build\outputs\apk\release
+"C:\PablexExchange\android\app\build\outputs\apk\release" no se reconoce como un comando interno o externo,
+programa o archivo por lotes ejecutable.
+
+C:\PablexExchange\android>
