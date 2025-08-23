@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">1d69d0e7-4b5f-4c41-a529-3622ce38c16c-00-1cb24m7n1ud0c.janeway.replit.dev</domain>
+        <domain includeSubdomains="true">replit.dev</domain>
+        <domain includeSubdomains="true">global.replit.dev</domain>
+        <domain includeSubdomains="true">janeway.replit.dev</domain>
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+    </domain-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system"/>
+        </trust-anchors>
+    </base-config>
+</network-security-config>

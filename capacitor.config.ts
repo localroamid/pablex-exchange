@@ -6,8 +6,9 @@ const config: CapacitorConfig = {
   webDir: 'dist/public',
   server: {
     androidScheme: 'https',
-    url: 'https://a24c21a6-cc5b-45e6-b3b6-ad8be9e13700-00-9lf33bh59n6q.global.replit.dev',
-    cleartext: true
+    url: 'https://1d69d0e7-4b5f-4c41-a529-3622ce38c16c-00-1cb24m7n1ud0c.janeway.replit.dev',
+    cleartext: true,
+    allowNavigation: ['*']
   },
   plugins: {
     SplashScreen: {

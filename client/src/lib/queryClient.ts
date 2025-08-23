@@ -20,9 +20,13 @@ export async function apiRequest(
   
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers: { 
+      "Content-Type": "application/json",
+      ...(data ? {} : {})
+    },
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
+    mode: 'cors'
   });
 
   await throwIfResNotOk(res);
@@ -43,6 +47,7 @@ export const getQueryFn: <T>(options: {
     
     const res = await fetch(url, {
       credentials: "include",
+      mode: 'cors'
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {

@@ -21,16 +21,17 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// 🔐 SISTEMA DE SESIONES PARA AUTENTICACIÓN
+// 🔐 SISTEMA DE SESIONES PARA AUTENTICACIÓN - COMPATIBLE CON APK ANDROID
 // Esto arregla el bug donde todos los usuarios ven la misma cuenta
 app.use(session({
   secret: 'pablex-session-secret-2025', // En producción usar variable de entorno
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: false, // true en producción con HTTPS
-    httpOnly: true,
-    maxAge: 24 * 60 * 60 * 1000 // 24 horas
+    secure: false, // false para APK local y HTTPS
+    httpOnly: false, // false para permitir acceso en APK
+    maxAge: 24 * 60 * 60 * 1000, // 24 horas
+    sameSite: 'none' // Importante para APK cross-origin
   }
 }));
 
