@@ -93,6 +93,27 @@
             gap: 32px;
         }
         
+        /* Force show menu on mobile */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: flex !important;
+                gap: 4px !important;
+                margin-left: auto !important;
+                justify-content: flex-end !important;
+            }
+            
+            .nav-item {
+                font-size: 8px !important;
+                padding: 4px 6px !important;
+                white-space: nowrap !important;
+                max-width: 35px !important;
+                text-align: center !important;
+                background: rgba(255,255,255,0.1) !important;
+                border-radius: 4px !important;
+                margin: 0 1px !important;
+            }
+        }
+        
         .nav-item {
             color: #848e9c;
             text-decoration: none;
@@ -1980,7 +2001,7 @@
     <div class="header">
         <div class="header-left">
             <div class="logo"></div>
-            <nav class="nav-menu" id="navMenu" style="display: none;">
+            <nav class="nav-menu" id="navMenu" style="display: flex !important; gap: 4px; justify-content: flex-end; margin-left: auto;">
                 <a href="#" class="nav-item" onclick="switchView('portfolio')" style="font-size: 9px;">Port</a>
                 <a href="#" class="nav-item" onclick="switchView('trading')" style="font-size: 9px;">Trade</a>
                 <a href="#" class="nav-item" onclick="switchView('converter')" style="font-size: 9px;">💱 Conv</a>
