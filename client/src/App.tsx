@@ -144,7 +144,7 @@ function MobileLogin() {
   );
 }
 
-// 📱 NAVEGACIÓN MÓVIL BOTTOM BAR
+// 📱 NAVEGACIÓN MÓVIL SIMPLE
 function MobileBottomNav() {
   const [location] = useLocation();
 
@@ -157,39 +157,39 @@ function MobileBottomNav() {
   ];
 
   return (
-    <div 
-      className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700"
-      style={{
-        zIndex: '999999',
-        height: '70px',
-        paddingBottom: '10px'
-      }}
-    >
-      <div 
-        className="flex items-center justify-around h-full px-2"
-        style={{ width: '100%' }}
-      >
-        {navItems.map((item) => (
-          <Link key={item.path} href={item.path}>
-            <a 
-              className={`flex flex-col items-center justify-center py-2 transition-colors ${
-                location === item.path
-                  ? 'text-blue-400'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-              style={{ 
-                minWidth: '60px',
-                maxWidth: '60px',
-                fontSize: '11px'
-              }}
-            >
-              <span style={{ fontSize: '16px', marginBottom: '4px' }}>{item.icon}</span>
-              <span style={{ fontSize: '10px', textAlign: 'center' }}>{item.label}</span>
-            </a>
-          </Link>
-        ))}
-      </div>
-    </div>
+    <nav style={{
+      position: 'fixed',
+      bottom: '0px',
+      left: '0px',
+      right: '0px',
+      height: '60px',
+      backgroundColor: '#1f2937',
+      borderTop: '1px solid #374151',
+      zIndex: 99999,
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-around',
+      padding: '0 8px'
+    }}>
+      {navItems.map((item) => (
+        <Link key={item.path} href={item.path}>
+          <a style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '60px',
+            height: '50px',
+            textDecoration: 'none',
+            color: location === item.path ? '#60a5fa' : '#9ca3af',
+            fontSize: '10px'
+          }}>
+            <span style={{ fontSize: '18px', marginBottom: '2px' }}>{item.icon}</span>
+            <span>{item.label}</span>
+          </a>
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -227,10 +227,10 @@ function MobileHeader({ user }: { user: any }) {
 // 📱 CONTENIDO PRINCIPAL MÓVIL
 function MobileAppContent({ user }: { user: any }) {
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden" style={{paddingBottom: '85px'}}>
+    <div style={{minHeight: '100vh', backgroundColor: '#000000', color: 'white', overflowX: 'hidden', paddingBottom: '70px'}}>
       <MobileHeader user={user} />
       
-      <div className="p-3">
+      <div style={{padding: '12px'}}>
         <Route path="/">
           <div>
             <h2 className="text-2xl font-bold mb-6 text-center">💼 Mi Billetera</h2>
