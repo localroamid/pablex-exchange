@@ -1,4 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { getApiBaseUrl } from "@/config/environment";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -9,9 +10,14 @@ async function throwIfResNotOk(res: Response) {
 
 export async function apiRequest(
   method: string,
-  url: string,
+  endpoint: string,
   data?: unknown | undefined,
 ): Promise<Response> {
+  const baseUrl = getApiBaseUrl();
+  const url = baseUrl ? `${baseUrl}${endpoint}` : endpoint;
+  
+  console.log('🌐 API Request:', url);
+  
   const res = await fetch(url, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
@@ -29,7 +35,13 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
+    const endpoint = queryKey.join("/") as string;
+    const baseUrl = getApiBaseUrl();
+    const url = baseUrl ? `${baseUrl}${endpoint}` : endpoint;
+    
+    console.log('🌐 Query Request:', url);
+    
+    const res = await fetch(url, {
       credentials: "include",
     });
 
