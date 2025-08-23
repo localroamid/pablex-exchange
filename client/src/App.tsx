@@ -149,32 +149,42 @@ function MobileBottomNav() {
   const [location] = useLocation();
 
   const navItems = [
-    { path: '/', icon: '💼', label: 'Cartera' },
-    { path: '/trading', icon: '📈', label: 'Trade' },
+    { path: '/', icon: '💼', label: 'Home' },
+    { path: '/trading', icon: '📈', label: 'Buy' },
     { path: '/convertidor', icon: '💱', label: 'Swap' },
-    { path: '/retiros', icon: '📤', label: 'Retiro' },
-    { path: '/transacciones', icon: '📋', label: 'Movs' },
+    { path: '/retiros', icon: '📤', label: 'Send' },
+    { path: '/transacciones', icon: '📋', label: 'Log' },
   ];
 
   return (
     <div 
-      className="fixed bottom-0 left-0 right-0 bg-gray-900/95 backdrop-blur-sm border-t border-gray-700 z-50"
+      className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-700"
       style={{
-        paddingBottom: 'max(12px, env(safe-area-inset-bottom))',
-        paddingLeft: 'env(safe-area-inset-left)',
-        paddingRight: 'env(safe-area-inset-right)'
+        zIndex: '999999',
+        height: '70px',
+        paddingBottom: '10px'
       }}
     >
-      <div className="flex items-center justify-center h-16">
+      <div 
+        className="flex items-center justify-around h-full px-2"
+        style={{ width: '100%' }}
+      >
         {navItems.map((item) => (
           <Link key={item.path} href={item.path}>
-            <a className={`flex flex-col items-center justify-center py-1 px-2 min-w-0 flex-1 max-w-16 transition-colors ${
-              location === item.path
-                ? 'text-blue-400'
-                : 'text-gray-400 hover:text-white'
-            }`}>
-              <span className="text-sm mb-1">{item.icon}</span>
-              <span className="text-xs font-medium text-center leading-none whitespace-nowrap overflow-hidden text-ellipsis">{item.label}</span>
+            <a 
+              className={`flex flex-col items-center justify-center py-2 transition-colors ${
+                location === item.path
+                  ? 'text-blue-400'
+                  : 'text-gray-400 hover:text-white'
+              }`}
+              style={{ 
+                minWidth: '60px',
+                maxWidth: '60px',
+                fontSize: '11px'
+              }}
+            >
+              <span style={{ fontSize: '16px', marginBottom: '4px' }}>{item.icon}</span>
+              <span style={{ fontSize: '10px', textAlign: 'center' }}>{item.label}</span>
             </a>
           </Link>
         ))}
@@ -217,7 +227,7 @@ function MobileHeader({ user }: { user: any }) {
 // 📱 CONTENIDO PRINCIPAL MÓVIL
 function MobileAppContent({ user }: { user: any }) {
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden" style={{paddingBottom: '80px'}}>
+    <div className="min-h-screen bg-black text-white overflow-x-hidden" style={{paddingBottom: '85px'}}>
       <MobileHeader user={user} />
       
       <div className="p-3">
