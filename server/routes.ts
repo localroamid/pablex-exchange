@@ -592,6 +592,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 👤 VERIFICAR USUARIO AUTENTICADO (para useAuth hook)
+  app.get('/api/auth/user', async (req, res) => {
+    try {
+      if (!req.session || !req.session.userId) {
+        return res.status(401).json({ error: 'No hay sesión activa' });
+      }
+
+      const user = await storage.getUser(req.session.userId);
+      if (!user) {
+        return res.status(401).json({ error: 'Usuario no encontrado' });
+      }
+
+      console.log('👤 [AUTH] Usuario verificado:', user.username);
+      res.json({
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        createdAt: user.createdAt
+      });
+    } catch (error) {
+      console.error('❌ [AUTH] Error verificando usuario:', error);
+      res.status(500).json({ error: 'Error del servidor' });
+    }
+  });
+
   // Registro de usuario simple (sin wallet externa)
   app.post('/api/auth/register', async (req, res) => {
     try {
