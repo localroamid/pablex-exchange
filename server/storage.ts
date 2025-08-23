@@ -306,6 +306,16 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
+  // 🔍 BUSCAR USUARIO POR EMAIL
+  async getUserByEmail(email: string): Promise<any | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+    return user;
+  }
+
   // 📱 CREAR PORTFOLIO INICIAL PARA NUEVO USUARIO
   async createInitialPortfolio(userId: string) {
     try {

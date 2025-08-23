@@ -525,6 +525,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ============ NUEVAS APIs PARA SISTEMA BSC REAL ============
 
+  // 💰 MIGRACIÓN DE FONDOS ANTIGUOS (Solo para Pablo)
+  app.post('/api/migrate/funds', async (req, res) => {
+    try {
+      const { username, email } = req.body;
+      
+      // Solo permitir migración para pablo
+      if (username !== 'pablo') {
+        return res.status(400).json({ error: 'Migración no disponible para este usuario' });
+      }
+
+      console.log('🔄 [MIGRATE] Iniciando migración de fondos para pablo...');
+      
+      // Buscar usuario antiguo
+      const oldUser = await storage.getUserByEmail('pablo@pablex.local');
+      if (!oldUser) {
+        return res.status(404).json({ error: 'Usuario antiguo no encontrado' });
+      }
+
+      // Buscar usuario nuevo por username
+      const newUser = await storage.getUserByUsername(username);
+      if (!newUser) {
+        return res.status(404).json({ error: 'Usuario nuevo no encontrado' });
+      }
+
+      // Buscar fondos del usuario antiguo
+      const oldPortfolio = await storage.getPortfolioItem(oldUser.id, 'usdt');
+      if (!oldPortfolio || parseFloat(oldPortfolio.balance) === 0) {
+        return res.status(404).json({ error: 'No se encontraron fondos para migrar' });
+      }
+
+      const amount = parseFloat(oldPortfolio.balance);
+      console.log(`💰 [MIGRATE] Migrando $${amount} USDT de ${oldUser.id} a ${newUser.id}`);
+
+      // Transferir balance al nuevo usuario
+      await storage.updateUserBalance(newUser.id, 'usdt', amount);
+
+      // Limpiar balance del usuario antiguo
+      await storage.upsertPortfolioItem({
+        userId: oldUser.id,
+        cryptoId: 'usdt',
+        balance: '0.00000000'
+      });
+
+      // Crear registro de migración
+      await storage.createTransaction({
+        userId: newUser.id,
+        type: 'deposit',
+        toCryptoId: 'usdt',
+        amount: amount.toString(),
+        status: 'completed',
+        txHash: 'MIGRATION_' + Date.now(),
+        commissionRate: '0'
+      });
+
+      console.log('✅ [MIGRATE] Migración completada exitosamente');
+      
+      res.json({ 
+        success: true, 
+        message: `$${amount} USDT migrados exitosamente`,
+        amount: amount
+      });
+    } catch (error) {
+      console.error('❌ [MIGRATE] Error en migración:', error);
+      res.status(500).json({ error: 'Error en la migración' });
+    }
+  });
+
   // Registro de usuario simple (sin wallet externa)
   app.post('/api/auth/register', async (req, res) => {
     try {
