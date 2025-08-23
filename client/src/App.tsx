@@ -37,7 +37,7 @@ function MobileLogin() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage(isLogin ? '✅ Bienvenido a Pablex!' : '✅ Cuenta creada exitosamente!');
+        setMessage(isLogin ? '✅ Bienvenido al Exchange!' : '✅ Cuenta creada exitosamente!');
         setTimeout(() => window.location.reload(), 1000);
       } else {
         setMessage(`❌ ${data.error || 'Error en la autenticación'}`);
@@ -55,7 +55,7 @@ function MobileLogin() {
         {/* Logo */}
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-transparent bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text">
-            💰 Pablex
+            💰 Exchange
           </h1>
           <p className="text-gray-300 mt-2">Tu Exchange de Confianza</p>
         </div>
