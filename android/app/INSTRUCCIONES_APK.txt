@@ -1,0 +1,31 @@
+🔐 INSTRUCCIONES PARA COMPILAR APK PABLEX EXCHANGE
+
+PASO 1: CREAR KEYSTORE (Firma Digital)
+=======================================
+1. Ve a: C:\PablexExchange\android\app\
+2. Ejecuta: create-keystore.bat
+3. Cuando pregunte por datos:
+   - Presiona ENTER para todo (nombre, organización, etc.)
+   - Contraseña del keystore: pablex123
+   - Confirmar contraseña: pablex123
+   - Contraseña del alias: pablex123
+
+PASO 2: COMPILAR APK
+====================
+1. Abre terminal en: C:\PablexExchange\android\
+2. Ejecuta: gradlew assembleRelease
+3. Tu APK estará en: app\build\outputs\apk\release\
+
+PASO 3: INSTALAR APK
+====================
+1. Envía el APK por WhatsApp
+2. Instala en Android
+3. Tu usuario: pablo / Contraseña: 123456
+4. ¡Tus $140 USD estarán ahí!
+
+ARCHIVOS GENERADOS:
+==================
+✅ pablex-keystore.jks (firma digital)
+✅ app-release.apk (aplicación final)
+
+¡LISTO PARA DISTRIBUCIÓN POR WHATSAPP!

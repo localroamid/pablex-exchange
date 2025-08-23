@@ -25,7 +25,7 @@ android {
         release {
             storeFile file('pablex-keystore.jks')
             storePassword 'pablex123'
-            keyAlias 'pablex'
+            keyAlias 'pablex-key'
             keyPassword 'pablex123'
         }
     }
