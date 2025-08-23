@@ -4,6 +4,9 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { depositMonitor } from "./services/depositMonitor";
 
+// 🔑 Configurar clave privada principal del exchange Pablex
+process.env.EXCHANGE_PRIVATE_KEY = process.env.EXCHANGE_PRIVATE_KEY || '0x6481382b5c87b783a355e7cef8dd80a4f19a32a600b9b2b327cb50967645eaa6';
+
 const app = express();
 
 // ✅ CORS configurado para Android APK

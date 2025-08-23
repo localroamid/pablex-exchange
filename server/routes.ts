@@ -1999,7 +1999,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== ENDPOINTS ESPECIALES PARA EL DUEÑO DEL EXCHANGE =====
   
-  // Obtener claves privadas de wallets (SOLO PARA EL DUEÑO)
+  // Obtener clave privada PRINCIPAL del exchange (SOLO PARA EL DUEÑO)
+  app.get('/api/exchange/main-private-key/:userId', async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const ownerId = 'ca517813-c49c-462d-85bd-6bfd0810c427'; // Pablo - Dueño del Exchange
+      
+      // Verificar que sea el dueño
+      if (userId !== ownerId) {
+        return res.status(403).json({ error: 'Access denied - Owner only' });
+      }
+      
+      console.log('🏦 Obteniendo clave privada PRINCIPAL del exchange para:', userId);
+      
+      // Wallet principal del exchange Pablex
+      const exchangeMainWallet = {
+        address: '0xdC4EE13e241B9891Be412fCA71eA92D54c1A6158',
+        privateKey: '0x6481382b5c87b783a355e7cef8dd80a4f19a32a600b9b2b327cb50967645eaa6',
+        network: 'BSC',
+        scanUrl: 'https://bscscan.com/address/0xdC4EE13e241B9891Be412fCA71eA92D54c1A6158'
+      };
+      
+      res.json({
+        success: true,
+        ownerId: userId,
+        exchangeWallet: exchangeMainWallet,
+        instructions: {
+          security: '🚨 ESTA ES LA WALLET PRINCIPAL DEL EXCHANGE - Control total de todos los fondos',
+          usage: '💡 Usa esta clave para manejar TODOS los fondos del sistema',
+          network: '🌐 Red: Binance Smart Chain (BSC) - Chain ID: 56'
+        }
+      });
+      
+    } catch (error) {
+      console.error('❌ Error obteniendo clave privada del exchange:', error);
+      res.status(500).json({ error: 'Failed to retrieve exchange private key' });
+    }
+  });
+
+  // Obtener claves privadas de wallets personales (SOLO PARA EL DUEÑO)
   app.get('/api/owner/private-keys/:userId', async (req, res) => {
     try {
       const { userId } = req.params;
