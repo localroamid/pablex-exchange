@@ -37,7 +37,7 @@ function MobileLogin() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage(isLogin ? '✅ Bienvenido al Exchange!' : '✅ Cuenta creada exitosamente!');
+        setMessage(isLogin ? '✅ Bienvenido a Pablex!' : '✅ Cuenta creada exitosamente!');
         setTimeout(() => window.location.reload(), 1000);
       } else {
         setMessage(`❌ ${data.error || 'Error en la autenticación'}`);
@@ -207,15 +207,17 @@ function MobileHeader({ user }: { user: any }) {
     }}>
       <div style={{
         display: 'flex',
-        gap: '16px',
-        fontSize: '12px',
-        color: '#9ca3af'
+        gap: '8px',
+        fontSize: '9px',
+        color: '#9ca3af',
+        flexWrap: 'nowrap',
+        overflow: 'hidden'
       }}>
-        <span>Portfolio</span>
-        <span>Trading</span>
-        <span>Convertidor</span>
-        <span>Retiro</span>
-        <span>Transacciones</span>
+        <span style={{whiteSpace: 'nowrap'}}>Portfolio</span>
+        <span style={{whiteSpace: 'nowrap'}}>Trading</span>
+        <span style={{whiteSpace: 'nowrap'}}>Convert</span>
+        <span style={{whiteSpace: 'nowrap'}}>Retiro</span>
+        <span style={{whiteSpace: 'nowrap'}}>Trans</span>
       </div>
     </div>
   );
