@@ -3191,6 +3191,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 🔐 POST /api/decrypt-key - Desencripta clave privada temporalmente 
+  app.post('/api/decrypt-key', (req, res) => {
+    try {
+      const { encryptedKey } = req.body;
+      const decryptedKey = userWalletService.decryptPrivateKey(encryptedKey);
+      res.json({ 
+        success: true,
+        privateKey: decryptedKey,
+        address: '0xb3FB8f5d84eB1FFe0A0cd780D5Cb7f4AE5689C40'
+      });
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
