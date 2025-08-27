@@ -1,0 +1,16 @@
+node_modules/
+*.log
+.DS_Store
+.vscode/
+.idea/
+*.md
+android/
+attached_assets/
+cookies*.txt
+test_*.txt
+TUTORIAL_*.md
+COMANDOS_*.md
+INSTRUCCIONES_*.md
+NUEVA_*.md
+pablo_*.txt
+original-pablex.html
