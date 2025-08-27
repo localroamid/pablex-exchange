@@ -16,29 +16,14 @@ export class BlockchainMonitor {
   async startMonitoring() {
     if (this.isRunning) return;
     
-    try {
-      this.isRunning = true;
-      console.log('🔍 Iniciando monitor de blockchain BSC...');
-      
-      // Obtener último bloque verificado con manejo de errores mejorado
-      await this.initializeLastBlock();
-      
-      // Iniciar loop de monitoreo
-      this.monitorLoop();
-      
-      console.log('✅ Monitor de blockchain BSC iniciado correctamente');
-    } catch (error) {
-      console.error('❌ Error crítico iniciando monitor de blockchain:', error);
-      this.isRunning = false;
-      // No relanzar el error para evitar que falle el deployment
-      console.log('⚠️  El monitor se reiniciará automáticamente en 30 segundos...');
-      
-      // Intentar reiniciar después de un delay
-      setTimeout(() => {
-        console.log('🔄 Reintentando inicialización del monitor...');
-        this.startMonitoring();
-      }, 30000);
-    }
+    this.isRunning = true;
+    console.log('🔍 Iniciando monitor de blockchain BSC...');
+    
+    // Obtener último bloque verificado
+    await this.initializeLastBlock();
+    
+    // Iniciar loop de monitoreo
+    this.monitorLoop();
   }
 
   private async initializeLastBlock() {

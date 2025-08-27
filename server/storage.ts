@@ -19,7 +19,6 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sum } from "drizzle-orm";
-import crypto from "crypto";
 
 export interface IStorage {
   // User operations (mandatory for Replit Auth)
@@ -216,14 +215,6 @@ export class DatabaseStorage implements IStorage {
     return deposit;
   }
 
-  async getTransactionByHash(txHash: string): Promise<any | undefined> {
-    const [transaction] = await db
-      .select()
-      .from(transactions)
-      .where(eq(transactions.txHash, txHash));
-    return transaction;
-  }
-
   async createBlockchainDeposit(deposit: any): Promise<any> {
     const [created] = await db
       .insert(blockchainDeposits)
@@ -245,35 +236,25 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserBalance(userId: string, cryptoId: string, amount: number): Promise<void> {
-    console.log(`🔧 DEBUG updateUserBalance: userId=${userId}, cryptoId=${cryptoId}, amount=${amount}`);
-    
     // Buscar portfolio existente
     const existingPortfolio = await this.getPortfolioItem(userId, cryptoId);
-    console.log(`🔧 DEBUG existingPortfolio:`, existingPortfolio);
     
     if (existingPortfolio) {
       // Sumar al balance existente
-      const currentBalance = parseFloat(existingPortfolio.balance);
-      const newBalance = (currentBalance + amount).toString();
-      console.log(`🔧 DEBUG updating balance: ${currentBalance} + ${amount} = ${newBalance}`);
-      
-      const result = await this.upsertPortfolioItem({
+      const newBalance = (parseFloat(existingPortfolio.balance) + amount).toString();
+      await this.upsertPortfolioItem({
         userId,
         cryptoId,
         balance: newBalance
       });
-      console.log(`🔧 DEBUG upsert result:`, result);
     } else {
       // Crear nuevo portfolio
-      console.log(`🔧 DEBUG creating new portfolio with balance: ${amount}`);
-      const result = await this.upsertPortfolioItem({
+      await this.upsertPortfolioItem({
         userId,
         cryptoId,
         balance: amount.toString()
       });
-      console.log(`🔧 DEBUG create result:`, result);
     }
-    console.log(`✅ DEBUG updateUserBalance completed`);
   }
 
   // Real trading functions implementation
@@ -295,62 +276,13 @@ export class DatabaseStorage implements IStorage {
   async insertTransaction(transaction: any): Promise<any> {
     return this.createTransaction({
       userId: transaction.userId,
-      type: transaction.type as 'deposit' | 'withdrawal' | 'buy' | 'sell' | 'real_swap' | 'conversion',
-      toCryptoId: transaction.cryptoId || transaction.toCryptoId,
-      fromCryptoId: transaction.fromCryptoId,
+      type: transaction.type as 'deposit' | 'withdrawal' | 'trade',
+      cryptoId: transaction.cryptoId,
       amount: transaction.amount,
       status: transaction.status as 'pending' | 'completed' | 'failed',
       txHash: transaction.txHash,
-      commissionRate: transaction.commission || "0",
       commission: transaction.commission || "0"
     });
-  }
-
-  // 🔍 BUSCAR USUARIO POR EMAIL
-  async getUserByEmail(email: string): Promise<any | undefined> {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, email))
-      .limit(1);
-    return user;
-  }
-
-  // 📱 CREAR PORTFOLIO INICIAL PARA NUEVO USUARIO
-  async createInitialPortfolio(userId: string) {
-    try {
-      console.log('📱 [STORAGE] Creando portfolio inicial para usuario:', userId);
-      
-      // Lista de cryptos por defecto
-      const defaultCryptos = [
-        'bitcoin',
-        'ethereum', 
-        'pablex',
-        'binancecoin',
-        'usdt',
-        'cardano',
-        'solana',
-        'dogecoin'
-      ];
-
-      // Crear entradas de portfolio con saldo 0
-      const portfolioEntries = defaultCryptos.map(cryptoId => ({
-        id: crypto.randomUUID(),
-        userId,
-        cryptoId,
-        balance: '0.00000000',
-        createdAt: new Date(),
-        updatedAt: new Date()
-      }));
-
-      await db.insert(portfolios).values(portfolioEntries);
-      
-      console.log('✅ [STORAGE] Portfolio inicial creado con', defaultCryptos.length, 'cryptos');
-      return portfolioEntries;
-    } catch (error) {
-      console.error('❌ [STORAGE] Error creando portfolio inicial:', error);
-      throw error;
-    }
   }
 }
 

@@ -307,29 +307,15 @@ export default function WithdrawPage() {
               📊 Información del retiro:
             </h3>
             <p style={{ color: '#9ca3af', fontSize: '14px', margin: '5px 0' }}>
-              • Comisión: 0.5% (mínimo $2.00 USD)
+              • Comisión: 0.1% del monto
             </p>
             <p style={{ color: '#9ca3af', fontSize: '14px', margin: '5px 0' }}>
               • Tiempo estimado: 1-2 minutos
             </p>
             {formData.amount && (
-              (() => {
-                const amount = parseFloat(formData.amount);
-                const percentageCommission = amount * 0.005; // 0.5%
-                const minimumCommissionUSD = 2.0; // $2 USD mínimo
-                const commission = Math.max(percentageCommission, minimumCommissionUSD);
-                const netAmount = amount - commission;
-                return (
-                  <div>
-                    <p style={{ color: '#f59e0b', fontSize: '14px', margin: '10px 0 5px 0' }}>
-                      Comisión: ${commission.toFixed(2)} USD
-                    </p>
-                    <p style={{ color: '#10b981', fontSize: '14px', margin: '5px 0 0 0' }}>
-                      Recibirás: {netAmount.toFixed(6)} {formData.cryptoId.toUpperCase()}
-                    </p>
-                  </div>
-                );
-              })()
+              <p style={{ color: '#10b981', fontSize: '14px', margin: '10px 0 0 0' }}>
+                Recibirás: {(parseFloat(formData.amount) * 0.999).toFixed(6)} {formData.cryptoId.toUpperCase()}
+              </p>
             )}
           </div>
 

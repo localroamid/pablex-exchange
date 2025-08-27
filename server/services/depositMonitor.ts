@@ -126,21 +126,9 @@ class DepositMonitor {
 
   private async getBNBTransactions(address: string): Promise<BSCTransaction[]> {
     try {
-      // ✅ USAR TU API KEY REAL BSC/ETHERSCAN
-      const apiKey = process.env.BSCSCAN_API_KEY;
-      
-      if (!apiKey) {
-        console.error('❌ FALTA API KEY: BSCSCAN_API_KEY no configurada');
-        console.log('ℹ️  Configura tu API key real para detección automática');
-        return [];
-      }
-
-      console.log(`🔍 Consultando Etherscan API V2 para BSC ${address} con API key: ${apiKey.substring(0, 8)}...`);
-      
-      // ✅ USAR ETHERSCAN API V2 CON TU NUEVA KEY
-      const response = await axios.get(`https://api.etherscan.io/v2/api`, {
+      // Usar API pública de BSC (sin API key para evitar límites)
+      const response = await axios.get(`https://api.bscscan.com/api`, {
         params: {
-          chainid: 56, // BSC Chain ID
           module: 'account',
           action: 'txlist',
           address: address,
@@ -148,16 +136,13 @@ class DepositMonitor {
           endblock: 'latest',
           page: 1,
           offset: 10,
-          sort: 'desc',
-          apikey: apiKey
+          sort: 'desc'
         },
         timeout: 10000
       });
 
-      console.log(`📡 BSCScan respuesta status: ${response.data?.status}, mensaje: ${response.data?.message}`);
-
       if (response.data?.status === '1' && Array.isArray(response.data.result)) {
-        const validTxs = response.data.result
+        return response.data.result
           .filter((tx: any) => tx.to?.toLowerCase() === address.toLowerCase())
           .filter((tx: any) => parseFloat(tx.value) > 0)
           .map((tx: any) => ({
@@ -166,46 +151,19 @@ class DepositMonitor {
             from: tx.from,
             value: tx.value
           }));
-        
-        console.log(`✅ Encontradas ${validTxs.length} transacciones BNB válidas para ${address}`);
-        return validTxs;
-      }
-
-      if (response.data?.status === '0') {
-        console.error(`❌ BSCScan ERROR: ${response.data?.message || 'Error desconocido'}`);
-        console.log(`ℹ️  SOLUCIÓN TEMPORAL: Usa procesamiento manual hasta que se active la API`);
-        console.log(`ℹ️  Para procesar depósito manualmente, proporciona el hash de transacción`);
       }
 
       return [];
-    } catch (error: any) {
-      console.error(`❌ ERROR DETALLADO consultando BNB para ${address}:`, {
-        message: error.message,
-        response: error.response?.data,
-        status: error.response?.status
-      });
+    } catch (error) {
+      console.log(`⚠️ No se pudieron obtener transacciones BNB para ${address}`);
       return [];
     }
   }
 
   private async getTokenTransactions(address: string, contractAddress: string): Promise<BSCTransaction[]> {
     try {
-      // ✅ USAR TU API KEY REAL BSC/ETHERSCAN
-      const apiKey = process.env.BSCSCAN_API_KEY;
-      
-      if (!apiKey) {
-        console.error('❌ FALTA API KEY: BSCSCAN_API_KEY no configurada');
-        console.log('ℹ️  Configura tu API key real para detección automática');
-        return [];
-      }
-
-      console.log(`🔍 Consultando Etherscan API V2 tokens para BSC ${address}, contrato: ${contractAddress}`);
-      console.log(`🔑 Usando API key: ${apiKey.substring(0, 8)}...`);
-      
-      // ✅ USAR ETHERSCAN API V2 CON TU NUEVA KEY
-      const response = await axios.get(`https://api.etherscan.io/v2/api`, {
+      const response = await axios.get(`https://api.bscscan.com/api`, {
         params: {
-          chainid: 56, // BSC Chain ID
           module: 'account',
           action: 'tokentx',
           contractaddress: contractAddress,
@@ -214,16 +172,13 @@ class DepositMonitor {
           endblock: 'latest',
           page: 1,
           offset: 10,
-          sort: 'desc',
-          apikey: apiKey
+          sort: 'desc'
         },
         timeout: 10000
       });
 
-      console.log(`📡 BSCScan TOKEN respuesta status: ${response.data?.status}, mensaje: ${response.data?.message}`);
-
       if (response.data?.status === '1' && Array.isArray(response.data.result)) {
-        const validTxs = response.data.result
+        return response.data.result
           .filter((tx: any) => tx.to?.toLowerCase() === address.toLowerCase())
           .filter((tx: any) => parseFloat(tx.value) > 0)
           .map((tx: any) => ({
@@ -236,25 +191,11 @@ class DepositMonitor {
             tokenName: tx.tokenName,
             tokenDecimal: tx.tokenDecimal
           }));
-        
-        console.log(`✅ Encontradas ${validTxs.length} transacciones TOKEN válidas para ${address}`);
-        return validTxs;
-      }
-
-      if (response.data?.status === '0') {
-        console.error(`❌ BSCScan TOKEN ERROR: ${response.data?.message || 'Error desconocido'}`);
-        console.log(`ℹ️  SOLUCIÓN TEMPORAL: Usa procesamiento manual hasta que se active la API`);
-        console.log(`ℹ️  Para procesar depósito manualmente, proporciona el hash de transacción`);
       }
 
       return [];
-    } catch (error: any) {
-      console.error(`❌ ERROR DETALLADO consultando tokens para ${address}:`, {
-        message: error.message,
-        response: error.response?.data,
-        status: error.response?.status,
-        contractAddress
-      });
+    } catch (error) {
+      console.log(`⚠️ No se pudieron obtener transacciones token para ${address}`);
       return [];
     }
   }
@@ -270,15 +211,7 @@ class DepositMonitor {
       // Verificar si ya procesamos esta transacción
       const existingDeposit = await storage.getDepositByTxHash(tx.hash);
       if (existingDeposit) {
-        // Verificar si el balance fue actualizado correctamente
-        const hasTransaction = await storage.getTransactionByHash(tx.hash);
-        if (hasTransaction && hasTransaction.status === 'completed') {
-          console.log(`⏭️ Transacción ${tx.hash} ya procesada completamente`);
-          return; // Ya procesada completamente
-        } else {
-          console.log(`🔄 Depósito ${tx.hash} registrado pero balance no actualizado - completando proceso...`);
-          // Solo actualizar balance, no crear nuevo depósito
-        }
+        return; // Ya procesada
       }
 
       // Calcular monto en formato decimal correcto
@@ -306,44 +239,37 @@ class DepositMonitor {
       console.log(`   Cantidad: ${amount}`);
       console.log(`   Dirección: ${toAddress}`);
 
-      // Solo registrar depósito si no existe
-      if (!existingDeposit) {
-        await storage.createBlockchainDeposit({
-          userId,
-          cryptoId,
-          addressId,
-          txHash: tx.hash,
-          fromAddress: tx.from,
-          toAddress: toAddress,
-          amount,
-          blockNumber: 0, // BSC API no siempre retorna block number
-          confirmations: 6, // Asumimos confirmado si aparece en la API
-          status: 'confirmed'
-        });
-      }
+      // Registrar depósito en blockchain_deposits
+      await storage.createBlockchainDeposit({
+        userId,
+        cryptoId,
+        addressId,
+        txHash: tx.hash,
+        fromAddress: tx.from,
+        toAddress: toAddress,
+        amount,
+        blockNumber: 0, // BSC API no siempre retorna block number
+        confirmations: 6, // Asumimos confirmado si aparece en la API
+        status: 'confirmed'
+      });
 
-      // Solo crear transacción si no existe
-      const existingTransaction = await storage.getTransactionByHash(tx.hash);
-      if (!existingTransaction) {
-        await storage.createTransaction({
-          userId,
-          type: 'deposit',
-          status: 'completed',
-          fromCryptoId: cryptoId,
-          toCryptoId: cryptoId,
-          fromAmount: amount,
-          toAmount: amount,
-          price: '1.0',
-          commission: '0',
-          commissionRate: '0',
-          txHash: tx.hash
-        });
-      }
+      // Crear transacción de depósito
+      await storage.createTransaction({
+        userId,
+        type: 'deposit',
+        status: 'completed',
+        fromCryptoId: cryptoId,
+        toCryptoId: cryptoId,
+        fromAmount: amount,
+        toAmount: amount,
+        price: 1.0,
+        commission: '0',
+        commissionRate: 0,
+        txHash: tx.hash
+      });
 
-      // Actualizar balance del usuario (siempre se ejecuta)
-      console.log(`🔧 ACTUALIZANDO BALANCE: ${amount} ${cryptoId.toUpperCase()} para usuario ${userId}`);
+      // Actualizar balance del usuario
       await storage.updateUserBalance(userId, cryptoId, parseFloat(amount));
-      console.log(`✅ BALANCE ACTUALIZADO EXITOSAMENTE`);
 
       console.log(`✅ Depósito procesado automáticamente: ${amount} ${cryptoId.toUpperCase()}`);
 
